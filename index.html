@@ -70,6 +70,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .panel ul{margin:0 0 12px;padding-left:20px}
 .panel li{margin-bottom:4px}
 .go{width:100%;height:52px;border-radius:14px;border:0;background:var(--orange);color:#1a1206;font-weight:800;font-size:17px;margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .go{height:auto;min-height:52px;padding:6px 8px;font-size:15px;line-height:1.2}
 .go.alt{background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-weight:600}
 #dg{width:100%;height:250px;display:block;border:1px solid var(--muted);border-radius:10px;margin:4px 0 12px}
 .sit{font-weight:600}
@@ -101,7 +103,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <header>
     <div id="clock">1:00</div>
     <div id="leg">Reste sous la ligne de départ</div>
-    <button class="hb" id="rulesBtn" aria-label="Voir les règles">Règles</button>
+    <button class="hb" id="rulesBtn" aria-label="Pause : reprendre, recommencer, abandonner ou lire les règles">Pause</button>
   </header>
   <main id="main">
     <canvas id="c"></canvas>
@@ -131,6 +133,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent.</li>
     <li><b>◀ ▶</b> pour barrer, le bouton orange pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
     <li>Le jeu commence au <b>signal d’une minute</b> (règle 26). Sois juste sous la ligne au coup de départ.</li>
+    <li>Le bouton <b>Pause</b>, en haut à droite, permet de recommencer, d’abandonner ou de relire les règles.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
   </ul>
   <p class="note" style="margin-top:10px">Jeu simplifié : il juge les règles 10 à 15, 18, 22, 29, 31 et 44, pas toutes les finesses (règles 16, 17, 19…).</p>
@@ -146,7 +149,10 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 </div></div>
 
 <div class="sheet" id="rules"><div class="panel">
-  <h2>Les règles du jeu</h2>
+  <h2>Pause</h2>
+  <button class="go" id="rgo">Reprendre la régate</button>
+  <div class="two"><button class="go alt" id="restart">Recommencer ce parcours</button><button class="go alt" id="quit">Abandonner et changer de parcours</button></div>
+  <h2 style="margin-top:22px">Les règles du jeu</h2>
   <p class="note">Résumé simplifié des Règles de course à la voile (chapitres 2 à 4). Le texte officiel fait foi.</p>
   <dl class="rules" id="rlist"></dl>
   <button class="go" id="rclose">Reprendre</button>
@@ -702,6 +708,10 @@ $('cok').addEventListener('click',()=>{$('card').classList.remove('on');G.paused
 function renderRules(){$('rlist').innerHTML=ORDER.map(k=>`<dt><span class="num s">${k==='29'?'29.1':k}</span>${R[k][0]}${G.seen.has(k)?'&nbsp;<span class="seen">(vue en course)</span>':''}</dt><dd>${R[k][1]}</dd>`).join('')+'<dt>Définitions</dt><dd><b>Tribord amures</b> : le vent arrive par la droite du bateau (bôme à gauche). <b>Engagés</b> : aucun des deux n’est entièrement derrière la ligne perpendiculaire au tableau arrière de l’autre (lignes pointillées). <b>Zone</b> : cercle de 3 longueurs autour de la bouée.</dd>'}
 let wasPaused=false;
 $('rulesBtn').addEventListener('click',()=>{wasPaused=G.paused;G.paused=true;renderRules();$('rules').classList.add('on')});
+function closePause(){$('rules').classList.remove('on')}
+$('restart').addEventListener('click',()=>{closePause();reset();G.paused=false;last=performance.now();toast('Nouveau départ sur le même parcours')});
+$('quit').addEventListener('click',()=>{closePause();reset();renderCfg();$('intro').classList.add('on')});
+$('rgo').addEventListener('click',()=>$('rclose').click());
 $('rclose').addEventListener('click',()=>{$('rules').classList.remove('on');if($('intro').classList.contains('on')||$('card').classList.contains('on')||$('end').classList.contains('on'))return;G.paused=wasPaused&&false;last=performance.now()});
 $('again').addEventListener('click',()=>{$('end').classList.remove('on');renderCfg();$('intro').classList.add('on')});
 
