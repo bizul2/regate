@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <rect width="512" height="512" fill="#34495a"/>
-<circle cx="330" cy="150" r="118" fill="none" stroke="#ffffff" stroke-width="7" stroke-dasharray="16 14" opacity=".85"/>
-<circle cx="330" cy="150" r="30" fill="#e3905c" stroke="#000" stroke-width="5"/>
-<g transform="translate(196 318) rotate(-40) scale(.82)">
-<path d="M0,-150 Q68,-64 54,50 L40,150 L-40,150 L-54,50 Q-68,-64 0,-150 Z" fill="#5b86c9" stroke="#000" stroke-width="7" stroke-linejoin="round"/>
-<path d="M0,-43 Q55,40 26,215 Q22,90 0,-43 Z" fill="#ffffff" stroke="#000" stroke-width="6" stroke-linejoin="round"/>
-</g>
+<path d="M0 392 H512 V512 H0 Z" fill="#2c3e4d"/>
+<path d="M232 86 Q150 210 104 346 L232 346 Z" fill="#ffffff"/>
+<path d="M250 118 Q330 220 372 346 L250 346 Z" fill="#e9eef1"/>
+<rect x="236" y="80" width="9" height="276" rx="4" fill="#e9eef1"/>
+<path d="M88 360 H404 Q392 396 360 410 H138 Q104 398 88 360 Z" fill="#5b86c9"/>
+<circle cx="452" cy="404" r="21" fill="#e3905c"/>
+<path d="M40 440 q22 -12 44 0 t44 0 M300 456 q22 -12 44 0 t44 0 M170 478 q22 -12 44 0 t44 0" fill="none" stroke="#8fb0c2" stroke-width="7" stroke-linecap="round"/>
 </svg>
