@@ -50,6 +50,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ctl{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;background:var(--band);padding:10px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px)}
 .ctl button{height:72px;border-radius:16px;border:0;background:#ffffff1c;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:none}
 .ctl button b{font-size:24px;font-weight:800;font-stretch:75%;line-height:1}
+.ctl .ar{width:34px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ctl button small{font-size:13px;opacity:.85}
 .ctl button.on{background:#ffffff40}
 #tk{background:var(--orange);color:#1a1206}
@@ -109,9 +110,9 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div class="pill" id="row"></div>
   </main>
   <div class="ctl">
-    <button id="lb" aria-label="Tourner à gauche"><b>◀</b><small id="ll">Gauche</small></button>
+    <button id="lb" aria-label="Tourner à gauche"><svg class="ar" viewBox="0 0 32 24" aria-hidden="true"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg><small id="ll">Gauche</small></button>
     <button id="tk" aria-label="Virer ou empanner"><b id="tkb">Virer</b><small id="tks">de bord</small></button>
-    <button id="rb" aria-label="Tourner à droite"><b>▶</b><small id="rl">Droite</small></button>
+    <button id="rb" aria-label="Tourner à droite"><svg class="ar" viewBox="0 0 32 24" aria-hidden="true"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg><small id="rl">Droite</small></button>
   </div>
 </div>
 
@@ -425,7 +426,7 @@ function step(dt){
   interactions(dt);
   for(const b of boats){phys(b,b.player?playerCmd(b):aiCmd(b),dt);progress(b)}
   if(!G.ff)for(const b of boats){const[fx,fy]=fwd(b),sx=b.x-fx*2,sy=b.y-fy*2,f=b.foam,l=f[f.length-1];
-    if(!l||Math.hypot(sx-l.x,sy-l.y)>.5)f.push({x:sx,y:sy,t:G.t,v:b.v});while(f.length&&G.t-f[0].t>3.5)f.shift()}
+    if(!l||Math.hypot(sx-l.x,sy-l.y)>.5)f.push({x:sx,y:sy,t:G.t,v:b.v});while(f.length&&G.t-f[0].t>2.5)f.shift()}
   G.histT+=dt;if(G.histT>=.5){G.histT=0;for(const b of boats){b.hist.push({x:b.x,y:b.y,h:b.h,tack:b.tack});if(b.hist.length>14)b.hist.shift()}}
 }
 
@@ -558,10 +559,10 @@ function water(x0,x1,y0,y1,k,now){
   cx.globalAlpha=1;
 }
 function foam(g,b,k){
-  const f=b.foam,T=3.5;if(!f||f.length<2)return;
+  const f=b.foam,T=2.5;if(!f||f.length<2)return;
   g.strokeStyle=C.glint;g.lineCap='round';
   for(let i=1;i<f.length;i++){const a=(G.t-f[i].t)/T;if(a>=1)continue;
-    g.globalAlpha=.8*(1-a)*Math.min(1,f[i].v/2.5);g.lineWidth=.45+a*1.7;
+    g.globalAlpha=.32*(1-a)*Math.min(1,f[i].v/2.5);g.lineWidth=.3+a*.8;
     g.beginPath();g.moveTo(f[i-1].x,f[i-1].y);g.lineTo(f[i].x,f[i].y);g.stroke()}
   g.globalAlpha=1;g.lineCap='butt';
 }
