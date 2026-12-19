@@ -96,6 +96,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 .seg button.on{background:var(--navy);color:light-dark(#fff,#0f1519);font-weight:700}
 .seg button:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
 .mode{margin:4px 0 12px}
+.ia{width:26px;height:19px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .sclist{list-style:none;padding:0!important;margin:0 0 12px!important;display:grid;gap:8px}
 .sclist button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:1.5px solid var(--ink);border-radius:14px;padding:10px 12px;min-height:56px}
 .sclist button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
@@ -148,7 +149,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <button class="go" id="startBtn">Départ</button>
   <ul style="margin-top:14px">
     <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>.</li>
-    <li><b>◀ ▶</b> pour barrer, le bouton orange pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
+    <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton orange pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
     <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ.</li>
     <li>Le bouton <b>Pause</b>, en haut à droite, permet de recommencer, d’abandonner ou de relire les règles.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
