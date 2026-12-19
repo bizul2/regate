@@ -593,6 +593,7 @@ function draw(now){
   drawBoat(cx,P,C.blue,k,null,fl);
   cx.fillStyle=C.muted;cx.font=`${11/k}px Arial`;cx.textAlign='left';cx.textBaseline='middle';
   for(const b of boats)if(!b.player&&!b.fin)cx.fillText(kn(b)+' nd',b.x+3,b.y+3.2);
+  if(!P.fin){cx.fillStyle=C.ink;cx.font=`700 ${12/k}px Arial`;cx.fillText(kn(P)+' nd',P.x+3,P.y+3.2)}
   for(const b of boats)if(b.bubble&&G.t<b.bubble.until)bubble(cx,b.x+5,b.y-5.5,b.bubble.txt,k,b.x+1.2,b.y-1.2);
   if(P.pen>0){cx.strokeStyle=C.red;cx.lineWidth=2.5/k;cx.beginPath();cx.arc(P.x,P.y,3.4,-Math.PI/2,-Math.PI/2+Math.min(1,Math.abs(P.penAcc)/P.pen)*Math.PI*2);cx.stroke()}
   // HUD
