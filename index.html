@@ -238,7 +238,7 @@ const tk=b=>b.tack==='S'?'tribord amures':'bâbord amures';
 
 /* state */
 let G,boats,P,pairs,CFG,cam={x:0,y:30};
-function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,pbx:x,pby:y,px:x,pens:0}}
+function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0}}
 function reset(){
   CFG={...CFG0,...(saved.cfg||{})};buildCourse(CFG);
   G={t:-60,paused:true,ff:false,histT:0,sig:{},seen:new Set(saved.seen||[]),done:false};
@@ -424,6 +424,8 @@ function step(dt){
   if(!G.ff)signals();
   interactions(dt);
   for(const b of boats){phys(b,b.player?playerCmd(b):aiCmd(b),dt);progress(b)}
+  if(!G.ff)for(const b of boats){const[fx,fy]=fwd(b),sx=b.x-fx*2,sy=b.y-fy*2,f=b.foam,l=f[f.length-1];
+    if(!l||Math.hypot(sx-l.x,sy-l.y)>.5)f.push({x:sx,y:sy,t:G.t,v:b.v});while(f.length&&G.t-f[0].t>3.5)f.shift()}
   G.histT+=dt;if(G.histT>=.5){G.histT=0;for(const b of boats){b.hist.push({x:b.x,y:b.y,h:b.h,tack:b.tack});if(b.hist.length>14)b.hist.shift()}}
 }
 
@@ -555,16 +557,13 @@ function water(x0,x1,y0,y1,k,now){
   }
   cx.globalAlpha=1;
 }
-function wake(g,b,k){
-  if(b.v<.6)return;
-  const[fx,fy]=fwd(b),len=1.2+b.v*.8;
-  g.strokeStyle=C.glint;g.lineWidth=1.8/k;g.globalAlpha=Math.min(.6,b.v/6);g.lineCap='round';
-  g.beginPath();
-  for(const sd of[-1,1]){
-    const sx=b.x-fx*2.1+fy*sd*-.55,sy=b.y-fy*2.1+fx*sd*.55,an=.4*sd,bx=-fx*Math.cos(an)+fy*Math.sin(an),by=-fx*Math.sin(an)-fy*Math.cos(an);
-    g.moveTo(sx,sy);g.lineTo(sx+bx*len,sy+by*len);
-  }
-  g.stroke();g.globalAlpha=1;g.lineCap='butt';
+function foam(g,b,k){
+  const f=b.foam,T=3.5;if(!f||f.length<2)return;
+  g.strokeStyle=C.glint;g.lineCap='round';
+  for(let i=1;i<f.length;i++){const a=(G.t-f[i].t)/T;if(a>=1)continue;
+    g.globalAlpha=.8*(1-a)*Math.min(1,f[i].v/2.5);g.lineWidth=.45+a*1.7;
+    g.beginPath();g.moveTo(f[i-1].x,f[i-1].y);g.lineTo(f[i].x,f[i].y);g.stroke()}
+  g.globalAlpha=1;g.lineCap='butt';
 }
 function draw(now){
   if(!W)return;
@@ -573,7 +572,7 @@ function draw(now){
   cx.setTransform(DPR*k,0,0,DPR*k,DPR*ox,DPR*oy);
   const x0=-ox/k,x1=(W-ox)/k,y0=-oy/k,y1=(H-oy)/k;
   water(x0,x1,y0,y1,k,now);
-  for(const b of boats)wake(cx,b,k);
+  for(const b of boats)foam(cx,b,k);
   scenery(cx,k,true);
   // tracks
   cx.lineWidth=1/k;cx.setLineDash([1.5/k,3/k]);
