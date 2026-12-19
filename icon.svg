@@ -3,11 +3,11 @@
 <g fill="none" stroke="#5d7a8e" stroke-width="6" stroke-linecap="round">
 <path d="M40 120 q16 -10 32 0"/><path d="M300 470 q16 -10 32 0"/><path d="M70 420 q16 -10 32 0"/><path d="M440 300 q16 -10 32 0"/>
 </g>
-<circle cx="395" cy="122" r="82" fill="none" stroke="#c9d6de" stroke-width="6" stroke-dasharray="14 12"/>
-<circle cx="395" cy="122" r="28" fill="#e3905c" stroke="#1d2428" stroke-width="6"/>
+<circle cx="395" cy="122" r="82" fill="none" stroke="#dbe5ea" stroke-width="6" stroke-dasharray="14 12"/>
+<circle cx="395" cy="122" r="30" fill="#f59a4f" stroke="#0f1519" stroke-width="7"/>
 <g transform="translate(196 300) rotate(28) scale(.8)">
 <path d="M0 -175 Q-20 0 -60 140 Q-10 150 30 175" fill="none" stroke="#8fb0c2" stroke-width="5" opacity="0"/>
-<path d="M0,-170 Q78,-70 64,62 L46,170 L-46,170 L-64,62 Q-78,-70 0,-170 Z" fill="#5b86c9" stroke="#1d2428" stroke-width="8" stroke-linejoin="round"/>
+<path d="M0,-170 Q78,-70 64,62 L46,170 L-46,170 L-64,62 Q-78,-70 0,-170 Z" fill="#78a6ee" stroke="#0f1519" stroke-width="9" stroke-linejoin="round"/>
 <path d="M0,-58 Q150,-20 175,118 Q72,40 0,-58 Z" fill="#ffffff" stroke="#1d2428" stroke-width="7" stroke-linejoin="round"/>
 <circle cx="0" cy="-58" r="9" fill="#1d2428"/>
 </g>
