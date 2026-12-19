@@ -8,18 +8,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Régate">
-<meta name="theme-color" content="#1f2a8a">
+<meta name="theme-color" content="#34495a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---paper:light-dark(#ffffff,#0f1420);--ink:light-dark(#17191e,#e6e9f0);--muted:light-dark(#8a8f99,#7a8294);
---navy:#1f2a8a;--band:light-dark(#1f2a8a,#151c5c);--ripple:light-dark(#d5deec,#222b40);
---blue:#3f7df0;--pblue:light-dark(#e6eefc,#24345c);--yel:#fbea4f;--pyel:light-dark(#fdfbe2,#4a4420);
---grn:#7fd38a;--pgrn:light-dark(#edf9ee,#20402a);--pink:#f59ab0;--ppink:light-dark(#fdeff3,#4a2632);
---orange:#ef8645;--red:#d63b3b;--green:#178a4b}
+--paper:light-dark(#ffffff,#121b20);--ink:light-dark(#1d2428,#e3eaee);--muted:light-dark(#86929a,#7f8f98);
+--navy:light-dark(#3d5a73,#7d9cb6);--band:light-dark(#34495a,#1b2830);
+--sea:light-dark(#e4eef0,#0f1d24);--ripple:light-dark(#b4cbd2,#28434f);--glint:light-dark(#ffffff,#5f8796);--gust:light-dark(rgba(60,105,125,.11),rgba(150,200,215,.07));
+--blue:#5b86c9;--pblue:light-dark(#e7eef8,#243447);--yel:#ecd76a;--pyel:light-dark(#fbf7e3,#3f3a22);
+--grn:#8fc59c;--pgrn:light-dark(#edf6ef,#213629);--pink:#e3a2b2;--ppink:light-dark(#fbf0f2,#3d2a30);
+--orange:#e3905c;--red:#b9524f;--green:#3d8660}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -57,8 +58,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sheet.on{display:flex}
 .panel{background:var(--paper);color:var(--ink);border-radius:18px;width:min(100%,540px);max-height:100%;overflow:auto;padding:20px 20px 18px;-webkit-user-select:text;user-select:text}
 .panel h1{font-size:44px;line-height:1.02;margin:0 0 10px;font-weight:800;font-stretch:70%;letter-spacing:-.01em;color:var(--navy)}
-:root[data-theme=dark] .panel h1{color:#9fb2ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel h1{color:#9fb2ff}}
+:root[data-theme=dark] .panel h1{color:#a9c0d4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel h1{color:#a9c0d4}}
 .panel h2{font-size:26px;line-height:1.05;margin:0;font-weight:800;font-stretch:75%}
 .ch{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .num{flex:none;display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 6px;border:1.5px solid var(--ink);border-radius:23px;font:400 20px/1 Arial,sans-serif;background:var(--paper)}
@@ -210,7 +211,7 @@ function save(){try{localStorage.setItem('regate-regles',JSON.stringify(saved))}
 
 /* colours from CSS */
 const C={},probe=$('probe');
-function readColors(){for(const k of ['paper','ink','muted','navy','ripple','blue','pblue','yel','pyel','grn','pgrn','pink','ppink','orange','red','green']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
+function readColors(){for(const k of ['paper','ink','muted','navy','ripple','sea','glint','gust','blue','pblue','yel','pyel','grn','pgrn','pink','ppink','orange','red','green']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
 readColors();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
 const themeObs=new MutationObserver(readColors);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -526,15 +527,53 @@ function scenery(g,k,dense){
   for(const m of CM){buoy(g,m.x,m.y,m.r,k);g.fillStyle=C.ink;g.fillText(m.n,m.x+m.r+1.2,m.y-m.r-1)}
 }
 const fr=x=>x-Math.floor(x);
+const hsh=(i,j,q)=>fr(Math.sin(i*127.1+j*311.7+q*74.7)*43758.5);
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+function water(x0,x1,y0,y1,k,now){
+  const tt=calm.matches?0:now/1000;
+  // risées : taches plus sombres qui descendent avec le vent
+  const GS=70,gd=tt*1.6;
+  for(let i=Math.floor(x0/GS)-1;i<=x1/GS+1;i++)for(let j=Math.floor((y0-gd)/GS)-1;j<=(y1-gd)/GS+1;j++){
+    if(hsh(i,j,3)<.4)continue;
+    const gx=i*GS+hsh(i,j,4)*GS,gy=j*GS+hsh(i,j,5)*GS+gd,rr=16+hsh(i,j,6)*24;
+    const gr=cx.createRadialGradient(gx,gy,0,gx,gy,rr);gr.addColorStop(0,C.gust);gr.addColorStop(1,'rgba(0,0,0,0)');
+    cx.fillStyle=gr;cx.beginPath();cx.arc(gx,gy,rr,0,7);cx.fill();
+  }
+  // vaguelettes qui scintillent et dérivent sous le vent
+  const S=6.5,rd=tt*.9,P3=[[],[],[]];
+  for(let i=Math.floor(x0/S)-1;i<=x1/S+1;i++)for(let j=Math.floor((y0-rd)/S)-1;j<=(y1-rd)/S+1;j++){
+    const ph=.5+.5*Math.sin(tt*1.3+hsh(i,j,8)*6.283);
+    P3[Math.min(2,ph*3|0)].push([i*S+hsh(i,j,1)*S,j*S+hsh(i,j,2)*S+rd,.6+hsh(i,j,7)*1.2]);
+  }
+  for(let q=0;q<3;q++){
+    cx.globalAlpha=.25+.3*q;
+    for(const[col,dy,lw]of[[C.ripple,0,1.3],[C.glint,.32,1.1]]){
+      cx.strokeStyle=col;cx.lineWidth=lw/k;cx.beginPath();
+      for(const[px,py,w]of P3[q]){cx.moveTo(px-w,py+dy);cx.quadraticCurveTo(px,py+dy-w*.6,px+w,py+dy)}
+      cx.stroke();
+    }
+  }
+  cx.globalAlpha=1;
+}
+function wake(g,b,k){
+  if(b.v<.6)return;
+  const[fx,fy]=fwd(b),len=1.2+b.v*.8;
+  g.strokeStyle=C.glint;g.lineWidth=1.8/k;g.globalAlpha=Math.min(.6,b.v/6);g.lineCap='round';
+  g.beginPath();
+  for(const sd of[-1,1]){
+    const sx=b.x-fx*2.1+fy*sd*-.55,sy=b.y-fy*2.1+fx*sd*.55,an=.4*sd,bx=-fx*Math.cos(an)+fy*Math.sin(an),by=-fx*Math.sin(an)-fy*Math.cos(an);
+    g.moveTo(sx,sy);g.lineTo(sx+bx*len,sy+by*len);
+  }
+  g.stroke();g.globalAlpha=1;g.lineCap='butt';
+}
 function draw(now){
   if(!W)return;
-  const k=ppm;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle=C.paper;cx.fillRect(0,0,W,H);
+  const k=ppm;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle=C.sea;cx.fillRect(0,0,W,H);
   const ox=W/2-cam.x*k,oy=H*.55-cam.y*k;
   cx.setTransform(DPR*k,0,0,DPR*k,DPR*ox,DPR*oy);
-  const x0=-ox/k,x1=(W-ox)/k,y0=-oy/k,y1=(H-oy)/k,S=13;
-  cx.strokeStyle=C.ripple;cx.lineWidth=1.4/k;cx.beginPath();
-  for(let i=Math.floor(x0/S)-1;i<=x1/S+1;i++)for(let j=Math.floor(y0/S)-1;j<=y1/S+1;j++){const px=i*S+fr(Math.sin(i*127.1+j*311.7)*43758.5)*S,py=j*S+fr(Math.sin(i*269.5+j*183.3)*43758.5)*S;cx.moveTo(px-1,py);cx.quadraticCurveTo(px,py-.7,px+1,py)}
-  cx.stroke();
+  const x0=-ox/k,x1=(W-ox)/k,y0=-oy/k,y1=(H-oy)/k;
+  water(x0,x1,y0,y1,k,now);
+  for(const b of boats)wake(cx,b,k);
   scenery(cx,k,true);
   // tracks
   cx.lineWidth=1/k;cx.setLineDash([1.5/k,3/k]);
@@ -649,9 +688,9 @@ function renderCfg(){
     else pts.push([0,8])}
   let h=`<text x="12" y="20" font-size="12" fill="currentColor">Vent</text><path d="M24 26 v22 m-5 -7 l5 7 l5 -7" stroke="currentColor" fill="none" stroke-width="1.5"/>`;
   h+=`<line x1="${X(pin.x)}" y1="${Y(0)}" x2="${X(cb.x)}" y2="${Y(0)}" stroke="currentColor" stroke-dasharray="2 3"/>`;
-  h+=`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#3f7df0" stroke-dasharray="4 3"/>`;
-  for(const m of CM)h+=`<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="4.5" fill="#ef8645" stroke="currentColor"/><text x="${X(m.x)+7}" y="${Y(m.y)-6}" font-size="12" fill="currentColor">${m.n}</text>`;
-  h+=`<circle cx="${X(pin.x)}" cy="${Y(0)}" r="3.5" fill="#ef8645" stroke="currentColor"/><rect x="${X(cb.x)}" y="${Y(0)-5}" width="16" height="10" rx="4" fill="#ccc" stroke="currentColor"/>`;
+  h+=`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#5b86c9" stroke-dasharray="4 3"/>`;
+  for(const m of CM)h+=`<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="4.5" fill="#e3905c" stroke="currentColor"/><text x="${X(m.x)+7}" y="${Y(m.y)-6}" font-size="12" fill="currentColor">${m.n}</text>`;
+  h+=`<circle cx="${X(pin.x)}" cy="${Y(0)}" r="3.5" fill="#e3905c" stroke="currentColor"/><rect x="${X(cb.x)}" y="${Y(0)-5}" width="16" height="10" rx="4" fill="#ccc" stroke="currentColor"/>`;
   h+=`<text x="${X(0)}" y="${Y(0)+18}" font-size="11" text-anchor="middle" fill="currentColor">départ et arrivée</text>`;
   $('prev').innerHTML=h;
   $('prev').setAttribute('aria-label','Parcours : '+LEGS.map(l=>l.t==='fin'?'arrivée':l.t==='gate'?'porte 4':'bouée '+l.m.n).join(', '));
