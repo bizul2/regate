@@ -160,13 +160,14 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div class="opt"><span>Vent</span><div class="seg" data-k="wind"><button data-v="stable">Stable</button><button data-v="osc">Qui tourne</button></div></div>
     <div class="opt"><span>Risées</span><div class="seg" data-k="gust"><button data-v="non">Aucune</button><button data-v="oui">Visibles sur l’eau</button></div></div>
     <div class="opt"><span>Concurrents</span><div class="seg" data-k="lvl"><button data-v="debutant">Débutants</button><button data-v="club">Club</button><button data-v="expert">Experts</button></div></div>
+    <div class="opt"><span>Ligne de départ</span><div class="seg" data-k="line"><button data-v="equerre">Perpendiculaire au vent</button><button data-v="biais">Biaisée</button></div></div>
     <div class="opt"><span>Séquence de départ</span><div class="seg" data-k="seq"><button data-v="court">1 minute</button><button data-v="complet">5 minutes</button></div></div>
   </div>
   <button class="go" id="startBtn">Départ</button>
   <ul style="margin-top:14px">
     <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, la traînée claire sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
     <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton orange pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
-    <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ.</li>
+    <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
     <li>Le bouton <b>Pause</b>, en haut à droite, permet de recommencer, d’abandonner ou de relire les règles.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
   </ul>
@@ -223,12 +224,12 @@ const $=id=>document.getElementById(id);
 const D=Math.PI/180, L=4.2, ZONE=3*L, SPD=1.5;
 const pin={x:-32,y:0}, cb={x:32,y:0};
 let mark={x:0,y:-180,n:'1',r:.9},CM=[],LEGS=[],MARKS=[];
-const CFG0={top:'simple',bot:'mark',laps:2,len:'moyen',wind:'stable',gust:'oui',lvl:'club',seq:'court'};
+const CFG0={top:'simple',bot:'mark',laps:2,len:'moyen',wind:'stable',gust:'oui',line:'biais',lvl:'club',seq:'court'};
 const LVL={debutant:{sk:.9,ign:.35,hd:0,gr:[3,6]},club:{sk:.96,ign:.2,hd:7,gr:[1.5,3]},expert:{sk:1,ign:.08,hd:4,gr:[.5,1.5]}};
-function buildCourse(c){
+function buildCourse(c,wb=0){
   const Dw={court:120,moyen:180,long:250}[c.len]||180;
-  mark={x:0,y:-Dw,n:'1',r:.9};
-  const off={x:-45,y:-Dw+6,n:'1a',r:.75},m4={x:0,y:-30,n:'4',r:.8},gS={x:-15,y:-30,n:'4S',r:.8},gP={x:15,y:-30,n:'4P',r:.8};
+  mark={x:Math.round(Dw*Math.sin(wb*D)),y:-Math.round(Dw*Math.cos(wb*D)),n:'1',r:.9}; // la bouée au vent reste dans l'axe du vent moyen
+  const off={x:mark.x-45,y:mark.y+6,n:'1a',r:.75},m4={x:0,y:-30,n:'4',r:.8},gS={x:-15,y:-30,n:'4S',r:.8},gP={x:15,y:-30,n:'4P',r:.8};
   CM=[mark];if(c.top==='offset')CM.push(off);if(c.laps>1)CM.push(...(c.bot==='gate'?[gS,gP]:[m4]));
   LEGS=[];
   for(let l=0;l<c.laps;l++){
@@ -244,7 +245,7 @@ function legText(lg){if(!lg)return'';const lap=CFG.laps>1&&lg.lap?` (tour ${lg.l
   return{top:'Bouée 1 à bâbord'+lap,off:'Dégagement 1a, à laisser à bâbord',bot:'Bouée 4, à laisser à bâbord',gate:'Porte : passe entre 4S et 4P, puis contourne l’une des deux',fin:'Redescends et coupe la ligne d’arrivée'}[lg.t]}
 const n180=a=>((a+180)%360+360)%360-180;
 const rel=h=>n180(h-(G?G.wd:0)),absH=x=>n180(x+(G?G.wd:0));
-function windAt(t){if(G.sc||CFG.wind!=='osc')return 0;return 10*Math.sin(t*2*Math.PI/70+G.ph1)+4*Math.sin(t*2*Math.PI/27+G.ph2)}
+function windAt(t){const b=G.wb||0;if(G.sc||CFG.wind!=='osc')return b;return b+10*Math.sin(t*2*Math.PI/70+G.ph1)+4*Math.sin(t*2*Math.PI/27+G.ph2)}
 /* risées : taches de vent plus fort qui dérivent sous le vent, apparaissent et s'effacent */
 const GS=60,hsh=(i,j,q)=>{const x=Math.sin(i*127.1+j*311.7+q*74.7)*43758.5;return x-Math.floor(x)};
 const gustsOn=()=>G&&!G.sc&&CFG.gust==='oui';
@@ -330,10 +331,13 @@ const tk=b=>b.tack==='S'?'tribord amures':'bâbord amures';
 let G,boats,P,pairs,CFG,cam={x:0,y:30};
 function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffH:0,script:null,forceIgn:false}}
 function reset(){
-  CFG={...CFG0,...(saved.cfg||{})};buildCourse(CFG);
-  G={t:CFG.seq==='complet'?-300:-60,paused:true,ff:false,histT:0,sig:{},seen:new Set(saved.seen||[]),done:false,wd:0,ph1:Math.random()*6.3,ph2:Math.random()*6.3,xUntil:-1,sc:null,gx:Math.random()*600,gy:Math.random()*600};G.wd=windAt(G.t);
+  CFG={...CFG0,...(saved.cfg||{})};
+  const wb=CFG.line==='biais'?(Math.random()<.5?-1:1)*Math.round(5+Math.random()*7):0;buildCourse(CFG,wb);
+  G={wb,t:CFG.seq==='complet'?-300:-60,paused:true,ff:false,histT:0,sig:{},seen:new Set(saved.seen||[]),done:false,wd:0,ph1:Math.random()*6.3,ph2:Math.random()*6.3,xUntil:-1,sc:null,gx:Math.random()*600,gy:Math.random()*600};G.wd=windAt(G.t);
   boats=[mk(SPECS[0],0,0,40,90),mk(SPECS[1],1,14,32,-95),mk(SPECS[2],2,30,46,95),mk(SPECS[3],3,44,30,-95)];
-  const lv=LVL[CFG.lvl]||LVL.club;for(const b of boats)if(!b.player){b.sk=lv.sk;b.hd=lv.hd;b.goR=lv.gr[0]+Math.random()*lv.gr[1]}
+  const lv=LVL[CFG.lvl]||LVL.club;for(const b of boats)if(!b.player){b.sk=lv.sk;b.hd=lv.hd;b.goR=lv.gr[0]+Math.random()*lv.gr[1];
+    // les bons régatiers partent du côté favorisé ; on attend au vent de sa cible, puis on y descend tribord amures
+    if(wb&&CFG.lvl!=='debutant'){const tgt=Math.sign(wb)*(CFG.lvl==='expert'?8+Math.random()*20:2+Math.random()*18);b.sx=Math.min(56,tgt+26)}}
   P=boats[0];pairs={};cam={x:P.x,y:P.y};
 }
 reset();
@@ -451,7 +455,7 @@ function playerCmd(b){const c=inR-inL;if(c){b.auto=null;return c}return b.auto?b
 function aim(b,p){
   const brg=rel(Math.atan2(p.x-b.x,-(p.y-b.y))/D),a=rel(b.h);
   if(Math.abs(brg)<44){let s=a>=0?1:-1;
-    if(b.hd&&G.t-b.lastTackT>8&&!b.tacking){if(s<0&&G.wd<-b.hd)s=1;else if(s>0&&G.wd>b.hd)s=-1}
+    if(b.hd&&G.t-b.lastTackT>8&&!b.tacking){const sh=G.wd-G.wb;if(s<0&&sh<-b.hd)s=1;else if(s>0&&sh>b.hd)s=-1}
     if(b.hd&&gustsOn()&&G.t-b.lastTackT>12&&!b.tacking&&s===(a>=0?1:-1)){const look=h=>{const[fx,fy]=FW(absH(h));let g=0;for(const r of[12,24,36])g+=gustAt(b.x+fx*r,b.y+fy*r);return g};
       if(look(-s*44)>look(s*44)+.9)s=-s}
     if(s<0&&b.x<p.x-b.lane)s=1;else if(s>0&&b.x>p.x+b.lane)s=-1;return s*44}
@@ -537,7 +541,9 @@ function signals(){
   if(!s.warn){s.warn=1;if(t<-200){horn(.8);toast('Avertissement : pavillon de classe envoyé, un son (règle 26)')}}
   if(t>=-240&&!s.prep){s.prep=1;if(t<-200){horn(.8);toast('Préparatoire : pavillon P envoyé, un son')}}
   if(t>=-60&&!s.one){s.one=1;horn(1.8);toast('Une minute : pavillon P amené, son long (règle 26)')}
+  if(G.wb&&t>=-52&&!s.bh){s.bh=1;toast(`Ligne biaisée : le vent vient du ${String((G.wb+360)%360).padStart(3,'0')}°. Quelle extrémité est la plus au vent ?`)}
   if(t>=-10&&!s.ten){s.ten=1;toast('Dix secondes !')}
+  if(G.wb&&t>=7&&!s.ba){s.ba=1;const end=G.wb>0?'côté comité':'côté bouée',gain=Math.round(Math.abs(64*Math.sin(G.wb*D)));toast(`La ligne était biaisée de ${Math.abs(G.wb)}° : l’extrémité ${end} était favorisée, environ ${gain} m d’avance.`)}
   if(t<0&&t>=-10){const sec=Math.ceil(-t);if((sec<=5||sec===10)&&s.bp!==sec){s.bp=sec;sfx('beep')}}
   if(t>=0&&!s.go){s.go=1;horn(.8);
     const oc=[];for(const b of boats){const[fx,fy]=fwd(b),by=b.y+fy*L/2,bx=b.x+fx*L/2;if(by<0&&bx>pin.x-15&&bx<cb.x+15){b.ocs=true;oc.push(b)}}
@@ -661,7 +667,7 @@ const SC=[
 function startSc(i){
   const sc=SC[i];CFG={...CFG0,gust:'non',wind:'stable'};buildCourse(CFG);
   const t0=sc.t0??30;
-  G={t:t0,paused:true,ff:false,histT:0,sig:{warn:1,prep:1,one:1,ten:t0>-10?1:0,go:t0>=0?1:0},seen:new Set(saved.seen||[]),done:false,wd:0,ph1:0,ph2:0,gx:0,gy:0,xOn:false,sc:{...sc,i,t0,fail:null,brief:true}};
+  G={t:t0,paused:true,ff:false,histT:0,sig:{warn:1,prep:1,one:1,ten:t0>-10?1:0,go:t0>=0?1:0},seen:new Set(saved.seen||[]),done:false,wd:0,wb:0,ph1:0,ph2:0,gx:0,gy:0,xOn:false,sc:{...sc,i,t0,fail:null,brief:true}};
   boats=sc.boats().map(([si,x,y,h,o={}])=>{const b=mk(SPECS[si],si,x,y,h);Object.assign(b,{started:t0>=0,leg:sc.leg||0,v:polar(Math.abs(h))*SPD,lastTackT:-99},o);b.v*=b.sk;b.tack=h>=0?'P':'S';
     const[fx,fy]=FW(h);for(let k=8;k>=1;k--)b.hist.push({x:x-fx*b.v*k*.5,y:y-fy*b.v*k*.5,h,tack:b.tack,wd:0});return b});
   P=boats[0];pairs={};cam={x:P.x,y:P.y};
@@ -919,7 +925,7 @@ function hud(){
   let st=`${P.tacking?'En virement':P.tack==='S'?'Tribord amures':'Bâbord amures'}, ${allure}`;
   if(P.gu>.3)st+=', dans une risée';
   if(P.sh>.15&&P.shBy)st+=`, dans le dévent de ${P.shBy.name}`;
-  const sh=Math.round(G.wd);if(CFG.wind==='osc'&&!G.sc&&twa<75&&Math.abs(sh)>=3)st+=`, ${(P.tack==='S')===(sh>0)?'adonnante':'refusante'} de ${Math.abs(sh)}°`;
+  const sh=Math.round(G.wd-G.wb);if(CFG.wind==='osc'&&!G.sc&&twa<75&&Math.abs(sh)>=3)st+=`, ${(P.tack==='S')===(sh>0)?'adonnante':'refusante'} de ${Math.abs(sh)}°`;
   $('cap').textContent=String(Math.round((P.h+360)%360)%360).padStart(3,'0')+'°';$('spd').textContent=kn(P)+' nd';$('twa').textContent=Math.round(twa)+'°';
   const lofL=a>=0?'Lofer':'Abattre',lofR=a>=0?'Abattre':'Lofer';
   const tkb=P.pen>0?'Tours':twa<=95?'Virer':'Empanner',tks=P.pen>0?`pénalité ${Math.floor(Math.abs(P.penAcc)/360)}/${P.pen/360}`:twa<=95?'de bord':'vent arrière';
