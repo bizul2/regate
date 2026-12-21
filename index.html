@@ -1197,7 +1197,7 @@ function renderCfg(){
   $('prev').setAttribute('aria-label','Parcours : '+LEGS.map(l=>l.t==='fin'?(c.fin==='bleue'?'arrivée sous le comité':'arrivée'):l.t==='gate'?'porte 4':l.m.n==='D'?'bouée de départ':'bouée '+l.m.n).join(', '));
 }
 for(const sg of document.querySelectorAll('.seg[data-k]'))sg.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const c=cfgNow();c[sg.dataset.k]=sg.dataset.k==='laps'?+bt.dataset.v:bt.dataset.v;saved.cfg=c;save();renderCfg()});
-renderCfg();setMode(saved.mode||'tu');
+renderCfg();setMode(/[?&]tuto/.test(location.search)?'tu':saved.mode||'tu');
 $('tuGo').addEventListener('click',()=>{const n=saved.tu||0;startTu(n>=TU.length?0:n)});
 $('startBtn').addEventListener('click',()=>{tuOff();reset();audio();$('intro').classList.remove('on');G.paused=false;last=performance.now()});
 $('cok').addEventListener('click',()=>{$('card').classList.remove('on');$('cok').textContent='Continuer';if(G.tu&&G.tu.fail){tuStep(G.tu.i);toast('On recommence l’étape');G.paused=false;last=performance.now();return}if(G.sc){if(G.sc.brief){G.sc.brief=false;audio();}else if(G.sc.fail){scEnd();return}}G.paused=false;last=performance.now()});
