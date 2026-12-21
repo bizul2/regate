@@ -196,7 +196,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <ul style="margin-top:14px">
     <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, la traînée claire sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
     <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton orange pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
-    <li>Au portant, le bouton <b>Spi</b> hisse ou affale le spinnaker : il fait gagner jusqu’à 20 % de vitesse, mais il freine et couche le bateau au près. Affale-le avant la bouée du bas. La <b>loupe</b> passe en vue large pour voir le parcours et choisir ton côté.</li>
+    <li>Au portant, le bouton <b>Spi</b> hisse ou affale le spinnaker : il fait gagner jusqu’à 20 % de vitesse, mais il freine et couche le bateau au près. Affale-le avant la bouée du bas. Tu peux aussi t’entraîner à l’envoyer avant le départ, comme en vrai. La <b>loupe</b> passe en vue large pour voir le parcours et choisir ton côté.</li>
     <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
     <li>Le bouton <b>Pause</b>, en haut à droite, permet de recommencer, d’abandonner ou de relire les règles.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
@@ -1073,7 +1073,7 @@ function hud(){
   let rk='';if(!G.sc&&!G.tu&&G.t>=0&&P.started&&!P.fin){
     const sc=b=>b.fin!=null?1e7-b.fin:!b.started?-1e6:b.leg*1e4-legDist(b),ord=[...boats].sort((x,y)=>sc(y)-sc(x)),i=ord.indexOf(P);
     rk=`${i+1}${i?'e':'er'} sur ${boats.length}`;if(i>0&&ord[i-1].fin==null&&ord[i-1].started&&ord[i-1].leg===P.leg){const gp=Math.round(sc(ord[i-1])-sc(P));rk+=`, ${gp} m derrière ${ord[i-1].name}`}}
-  const spv=CFG.spi!=='non'&&!G.sc&&P.started&&!P.fin,spo=!!P.spiOn;
+  const spv=CFG.spi!=='non'&&!G.sc&&!P.fin,spo=!!P.spiOn;
   const key=[leg,st,lofL,tkb,tks,rk,spv,spo].join('|');
   if(key!==lastHud){lastHud=key;$('leg').textContent=leg;$('st').textContent=st;$('ll').textContent=lofL;$('rl').textContent=lofR;$('tkb').textContent=tkb;$('tks').textContent=tks;$('tk').classList.toggle('pen',P.pen>0);$('rk').hidden=!rk;$('rk').textContent=rk;
     $('spb').hidden=!spv;$('spb').classList.toggle('on',spo);$('spt').textContent=spo?'Affaler':'Hisser';$('spb').setAttribute('aria-label',spo?'Affaler le spi':'Hisser le spi');
@@ -1098,7 +1098,7 @@ function hold(id,set){const e=$(id);
 hold('lb',v=>inL=v);hold('rb',v=>inR=v);
 // loupe : vue rapprochée ou vue large du parcours
 function zoomUI(){const z=!!saved.zoom;$('zbp').setAttribute('d',z?'M7 10h6M10 7v6':'M7 10h6');$('zb').setAttribute('aria-label',z?'Vue rapprochée : revenir près de ton bateau':'Vue large : voir plus loin sur le parcours')}
-function toggleSpi(){if(G.paused||!P.started||P.fin||G.sc||CFG.spi==='non')return;P.spiOn=!P.spiOn;if(P.spiOn&&Math.abs(rel(P.h))<100)toast('Le spi se hisse au portant : abats d’abord')}
+function toggleSpi(){if(G.paused||P.fin||G.sc||CFG.spi==='non')return;P.spiOn=!P.spiOn;if(P.spiOn&&Math.abs(rel(P.h))<100)toast('Le spi se hisse au portant : abats d’abord')}
 $('spb').addEventListener('click',()=>{toggleSpi();$('spb').blur()});
 $('zb').addEventListener('click',()=>{saved.zoom=!saved.zoom;save();zoomUI();$('zb').blur()});zoomUI();
 function virer(){
