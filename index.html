@@ -93,6 +93,9 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .more{display:flex;align-items:center;gap:4px;margin:0 auto 2px;padding:4px 12px;border:0;background:transparent;color:var(--navy);font-size:14px;font-weight:600;transition:opacity .25s}.more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.6s ease-in-out infinite}.more.off{opacity:0;pointer-events:none}
 @keyframes nudge{50%{transform:translateY(3px)}}@media (prefers-reduced-motion:reduce){.more svg{animation:none}}
 :root[data-theme=dark] .more{color:#a9c0d4}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .more{color:#a9c0d4}}
+.hw{margin-top:22px}#rh[hidden]+#pctl+.hw{margin-top:0}
+#rclose{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 14px -2px var(--paper),0 22px 0 4px var(--paper)}
+.go.help{height:44px;font-size:15px;margin:0 0 14px}
 .go.alt{background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-weight:600}
 #dg,#jdg{width:100%;height:250px;display:block;border:1px solid var(--muted);border-radius:10px;margin:4px 0 12px}
 .sit{font-weight:600}
@@ -180,7 +183,8 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   </div>
   <div id="raceBox">
   <p>Choisis ton parcours, puis prends le départ face à tes concurrents. Ils t’apprennent les règles de course en naviguant.</p>
-  <p class="note">Première fois ? Commence par le <b>Tutoriel</b>. Pendant la course, le bouton <b>Pause</b> explique les commandes et les règles.</p>
+  <p class="note">Première fois ? Commence par le <b>Tutoriel</b>, ou lis le mode d’emploi.</p>
+  <button class="go alt help" id="helpBtn" type="button">Mode d’emploi et règles</button>
   <svg class="course" id="prev" viewBox="0 0 320 190" role="img" aria-label="Schéma du parcours choisi"></svg>
   <div class="cfg" id="cfg">
     <div class="opt"><span>Bouée au vent</span><div class="seg" data-k="top"><button data-v="simple">Simple</button><button data-v="offset">Avec dégagement 1a</button></div></div>
@@ -223,13 +227,13 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 </div></div>
 
 <div class="sheet" id="rules"><div class="panel">
-  <h2>Pause</h2>
-  <button class="go" id="rgo">Reprendre la régate</button>
+  <h2 id="rh">Pause</h2>
+  <div id="pctl"><button class="go" id="rgo">Reprendre la régate</button>
   <button class="go alt" id="skip" hidden>Aller au signal d’une minute</button>
   <button class="go alt" id="snd">Couper le son</button>
   <button class="go alt" id="thTxt">Passer en sombre</button>
-  <div class="two"><button class="go alt" id="restart">Recommencer ce parcours</button><button class="go alt" id="quit">Abandonner et changer de parcours</button></div>
-  <h2 style="margin-top:22px">Comment jouer</h2>
+  <div class="two"><button class="go alt" id="restart">Recommencer ce parcours</button><button class="go alt" id="quit">Abandonner et changer de parcours</button></div></div>
+  <h2 class="hw">Comment jouer</h2>
   <ul>
     <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, le nuage de points sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
     <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton turquoise pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
@@ -1181,7 +1185,9 @@ $('startBtn').addEventListener('click',()=>{tuOff();reset();audio();$('intro').c
 $('cok').addEventListener('click',()=>{$('card').classList.remove('on');$('cok').textContent='Continuer';if(G.tu&&G.tu.fail){tuStep(G.tu.i);toast('On recommence l’étape');G.paused=false;last=performance.now();return}if(G.sc){if(G.sc.brief){G.sc.brief=false;audio();}else if(G.sc.fail){scEnd();return}}G.paused=false;last=performance.now()});
 function renderRules(){$('rlist').innerHTML=ORDER.map(k=>`<dt><span class="num s">${k==='29'?'29.1':k}</span>${R[k][0]}${G.seen.has(k)?'&nbsp;<span class="seen">(vue en course)</span>':''}</dt><dd>${R[k][1]}</dd>`).join('')+'<dt>Définitions</dt><dd><b>Tribord amures</b> : le vent arrive par la droite du bateau (bôme à gauche). <b>Engagés</b> : aucun des deux n’est entièrement derrière la ligne perpendiculaire au tableau arrière de l’autre (lignes pointillées). <b>Zone</b> : cercle de 3 longueurs autour de la bouée.</dd>'}
 let wasPaused=false;
-$('rulesBtn').addEventListener('click',()=>{wasPaused=G.paused;G.paused=true;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc);$('restart').textContent=G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.tu?'Quitter le tutoriel':G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
+// mode d'emploi depuis le menu : la même fiche, sans les boutons de course
+$('helpBtn').addEventListener('click',()=>{renderRules();$('rh').hidden=true;$('pctl').hidden=true;$('rclose').textContent='Retour au menu';$('rules').classList.add('on');$('rules').querySelector('.panel').scrollTop=0});
+$('rulesBtn').addEventListener('click',()=>{$('rh').hidden=false;$('pctl').hidden=false;$('rclose').textContent='Reprendre';wasPaused=G.paused;G.paused=true;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc);$('restart').textContent=G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.tu?'Quitter le tutoriel':G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
 const sndTxt=()=>{$('snd').textContent=saved.mute?'Remettre le son':'Couper le son'};sndTxt();
 $('snd').addEventListener('click',()=>{saved.mute=!saved.mute;save();sndTxt();if(!saved.mute)sfx('beep')});
 $('skip').addEventListener('click',()=>{G.t=-60;G.sig.warn=G.sig.prep=1;$('rclose').click()});
