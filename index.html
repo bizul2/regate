@@ -496,8 +496,9 @@ function interactions(dt){
 function givePen(b,deg){b.pen+=deg;b.pens++;b.penDir=rel(b.h)>=0?1:-1}
 
 /* control */
-let inL=0,inR=0;
-function playerCmd(b){const c=inR-inL;if(c){b.auto=null;return c}return b.auto?b.auto.dir:0}
+let inL=0,inR=0,inT0=0,inLast=0;
+// barre progressive : un appui bref tourne de 1 à 2°, puis la rotation accélère jusqu'à pleine vitesse en 0,7 s
+function playerCmd(b){const c=inR-inL;if(c){b.auto=null;if(c!==inLast)inT0=G.t;inLast=c;return c*Math.min(1,.12+(G.t-inT0)/.8)}inLast=0;return b.auto?b.auto.dir:0}
 function aim(b,p){
   const brg=rel(Math.atan2(p.x-b.x,-(p.y-b.y))/D),a=rel(b.h);
   const ch=b.ch||44;if(Math.abs(brg)<ch){let s=a>=0?1:-1;
