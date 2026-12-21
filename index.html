@@ -475,14 +475,27 @@ function aiRel(b){
   if(!b.started){if(b.y<16&&(b.x>cb.x-3||b.x<pin.x+3))return aim(b,{x:b.x>0?cb.x-9:pin.x+9,y:18});const lx=Math.max(pin.x+6,Math.min(cb.x-6,b.x));if(b.y<1)b.back=true;else if(b.y>8)b.back=false;return aim(b,{x:lx,y:b.back?14:-12})}
   if(b.clr){if(dist(b,b.clr)<6)b.clr=null;else return aim(b,b.clr)}
   const lg=LEGS[b.leg];
-  if(lg.t==='top'){const m=lg.m,w=b.sub?{x:m.x-1,y:m.y-5}:{x:m.x+4,y:m.y+1};if(!b.sub&&dist(b,w)<5)b.sub=1;return aim(b,w)}
-  if(lg.t==='off')return aim(b,{x:lg.m.x-3,y:lg.m.y-4});
-  if(lg.t==='bot'){const m=lg.m,w=b.sub?{x:m.x+3,y:m.y+6}:{x:m.x-5,y:m.y-1};if(!b.sub&&dist(b,w)<5)b.sub=1;return aim(b,w)}
-  if(lg.t==='gate'){if(!b.gs)b.gs=dist(b,lg.a)<dist(b,lg.b)?'a':'b';const g=lg[b.gs],sg=b.gs==='a'?1:-1;
-    if(!b.sub)return aim(b,b.y>g.y-1&&(b.x-g.x)*sg>-1?{x:g.x+sg*7,y:g.y-10}:{x:g.x+sg*5,y:g.y+7});
-    if(b.sub===1){const w={x:g.x-sg*5,y:g.y+5};if(dist(b,w)<5)b.sub=2;return aim(b,w)}
-    return aim(b,{x:g.x-sg*6,y:g.y-9})}
+  if(lg.t==='gate'){if(!b.gs){if(b.y<lg.a.y-35)return aim(b,{x:b.fx*.6,y:lg.a.y-30});b.gs=dist(b,lg.a)<dist(b,lg.b)?'a':'b'}return rounding(b,lg,lg[b.gs],b.gs==='a'?-1:1)}
+  if(lg.t!=='fin')return rounding(b,lg,lg.m,1);
   return aim(b,{x:b.fx,y:20});
+}
+/* contournement d'une bouée : on vise le point de passage, puis on tourne autour à 3,5 m (side 1 = bouée à bâbord) */
+function rounding(b,lg,m,side){
+  const w=G.wb*D,U={x:Math.sin(w),y:-Math.cos(w)};
+  let A=lg.t==='top'?U:lg.t==='off'?{x:m.x-mark.x,y:m.y-mark.y}:{x:-U.x,y:-U.y};const al=Math.hypot(A.x,A.y)||1;A={x:A.x/al,y:A.y/al};
+  const rx=-A.y*side,ry=A.x*side,R=3.5,pp={x:m.x+rx*R,y:m.y+ry*R};
+  const dx=b.x-m.x,dy=b.y-m.y,d=Math.hypot(dx,dy)||1,along=dx*A.x+dy*A.y,side2=dx*rx+dy*ry;
+  if(b.orb&&d>16)b.orb=0;
+  if(!b.orb){
+    if(dist(b,pp)<4||(d<8&&along>-1&&side2>0))b.orb=1;
+    else{
+      if(d<20&&along>-2&&side2<0)b.back2=1;else if(along<-7||d>=20)b.back2=0; // passé du mauvais côté : on revient sous la bouée
+      return aim(b,b.back2?{x:m.x-A.x*9+rx*2,y:m.y-A.y*9+ry*2}:pp)}
+  }
+  const ux=dx/d,uy=dy/d,c=1.4*(R-d)/R,vx=side*uy+c*ux,vy=-side*ux+c*uy;
+  let a=rel(Math.atan2(vx,-vy)/D);
+  if(Math.abs(a)<44)a=(lg.t==='top'||lg.t==='off'?-side:(b.ra>=0?1:-1))*44;
+  return a;
 }
 function aiCmd(b){
   let near=null;
@@ -529,7 +542,7 @@ function progress(b){
       if(b.py>=y&&b.y<y){if(b.sub&&(b.x<lg.a.x||b.x>lg.b.x)){done=true;m=b.x<lg.a.x?lg.a:lg.b}else if(b.sub){b.sub=0;if(b.player&&!G.ff)toast('Contourne une des bouées de la porte (règle 28)')}}}
     else if(b.pby<0&&by>=0&&inLine(bx)){b.fin=G.t;if(b.pen>0)b.dsq=true;if(b.player&&!G.ff&&!G.sc){horn(.5);finish()}}
     if(done){
-      b.leg++;b.sub=0;b.gs=null;
+      b.leg++;b.sub=0;b.gs=null;b.orb=0;b.back2=0;
       b.clr=lg.t==='top'||lg.t==='off'?{x:m.x-6,y:m.y+6}:lg.t==='bot'?{x:m.x+7,y:m.y+3}:null;
       if(b.player&&!G.ff){sfx('ding');toast(lg.t==='gate'?`Porte passée par ${m.n}. `+legText(LEGS[b.leg]):`Bouée ${m.n} passée. `+legText(LEGS[b.leg]))}}
   }
@@ -809,6 +822,7 @@ function scenery(g,k,dense){
 }
 const fr=x=>x-Math.floor(x);
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
+let wOx=0,wOy=0,wLast=0;
 function water(x0,x1,y0,y1,k,now){
   const tt=calm.matches?0:now/1000;
   const wdx=-Math.sin(G.wd*D),wdy=Math.cos(G.wd*D),gon=gustsOn();
@@ -818,7 +832,8 @@ function water(x0,x1,y0,y1,k,now){
     cx.globalAlpha=a*(.55+.45*Math.min(1,a*1.5));cx.fillStyle=gr;cx.beginPath();cx.arc(0,0,1,0,7);cx.fill();cx.restore()});
   cx.globalAlpha=1;
   // vaguelettes qui scintillent et dérivent sous le vent ; dans les risées, des « pattes de chat » plus sombres
-  const S=6.5,rd=tt*.9,rdx=wdx*rd,rdy=wdy*rd,P3=[[],[],[]],PW=[];
+  if(!calm.matches){const d=Math.min(.1,Math.max(0,(now-wLast)/1000));wOx+=wdx*.5*d;wOy+=wdy*.5*d}wLast=now; // dérive lente et continue : pas de saut quand le vent tourne
+  const S=6.5,rdx=wOx,rdy=wOy,P3=[[],[],[]],PW=[];
   for(let i=Math.floor((x0-rdx)/S)-1;i<=(x1-rdx)/S+1;i++)for(let j=Math.floor((y0-rdy)/S)-1;j<=(y1-rdy)/S+1;j++){
     const ph=.5+.5*Math.sin(tt*1.3+hsh(i,j,8)*6.283),px=i*S+hsh(i,j,1)*S+rdx,py=j*S+hsh(i,j,2)*S+rdy,w=.6+hsh(i,j,7)*1.2;
     P3[Math.min(2,ph*3|0)].push([px,py,w]);
