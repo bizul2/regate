@@ -89,6 +89,7 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .go{width:100%;height:52px;border-radius:14px;border:0;background:var(--act);color:#fff;font-weight:800;font-size:17px;margin-top:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two .go{height:auto;min-height:52px;padding:6px 8px;font-size:15px;line-height:1.2}
+#startBtn,#tuGo{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 14px -2px var(--paper),0 22px 0 4px var(--paper)}
 .go.alt{background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-weight:600}
 #dg,#jdg{width:100%;height:250px;display:block;border:1px solid var(--muted);border-radius:10px;margin:4px 0 12px}
 .sit{font-weight:600}
@@ -192,7 +193,6 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div class="opt"><span>Ligne de départ</span><div class="seg" data-k="line"><button data-v="equerre">Perpendiculaire au vent</button><button data-v="biais">Biaisée</button></div></div>
     <div class="opt"><span>Séquence de départ</span><div class="seg" data-k="seq"><button data-v="court">1 minute</button><button data-v="complet">5 minutes</button></div></div>
   </div>
-  <button class="go" id="startBtn">Départ</button>
   <ul style="margin-top:14px">
     <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, le nuage de points sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
     <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton turquoise pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
@@ -202,6 +202,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
   </ul>
   <p class="note" style="margin-top:10px">Jeu simplifié : il juge les règles 10 à 18, 22, 28, 29, 31 et 44, pas toutes les finesses (règles 19, 20…).</p>
+  <button class="go" id="startBtn">Départ</button>
   </div>
 </div></div>
 
