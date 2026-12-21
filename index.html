@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Régate">
 <meta name="theme-color" content="#34495a">
 <link rel="manifest" href="manifest.webmanifest">
+<script>try{const h=document.documentElement,t=/[?&]demo/.test(location.search)?"light":JSON.parse(localStorage.getItem("regate-regles")||"{}").theme;if(t==="light"||t==="dark")h.dataset.theme=t}catch(e){}</script>
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
@@ -49,6 +50,11 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #zb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .pill{background:var(--paper);border:1px solid var(--ink);border-radius:16px;padding:4px 11px;font-size:13.5px;line-height:1.3;box-shadow:0 1px 0 var(--ink)}
 #row{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(94%,440px);text-align:center;font-size:15px;font-weight:600;padding:8px 14px;border-radius:14px;display:none;pointer-events:none}
+#tuc{position:absolute;left:10px;right:68px;bottom:12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:9px 12px 10px;font-size:14.5px;line-height:1.35;box-shadow:0 1px 0 var(--ink);pointer-events:none}
+#tuc b{display:block;font-size:13px;color:var(--navy);margin-bottom:2px}
+#tuc.ok{border-color:var(--green);background:var(--green);color:#fff}#tuc.ok b{color:#fff}
+main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
+.tulist{margin:10px 0 0;padding-left:22px;display:grid;gap:4px}.tulist li.done{color:var(--muted)}.tulist li.done::after{content:' ✓';color:var(--green);font-weight:700}
 #row.bad{background:var(--red);color:#fff;border-color:var(--red)}
 #row.ok{background:var(--green);color:#fff;border-color:var(--green)}
 #pen{display:none;background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
@@ -68,6 +74,10 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .panel h1{font-size:44px;line-height:1.02;margin:0 0 10px;font-weight:800;font-stretch:70%;letter-spacing:-.01em;color:var(--navy)}
 :root[data-theme=dark] .panel h1{color:#a9c0d4}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .panel h1{color:#a9c0d4}}
+.thb{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.thb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#intro .panel{position:relative}#thb2{position:absolute;top:14px;right:14px;border-radius:22px;background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
+#intro .panel h1{padding-right:46px}
 .panel h2{font-size:26px;line-height:1.05;margin:0;font-weight:800;font-stretch:75%}
 .ch{display:flex;align-items:center;gap:12px;margin-bottom:8px}
 .num{flex:none;display:inline-grid;place-items:center;min-width:46px;height:46px;padding:0 6px;border:1.5px solid var(--ink);border-radius:23px;font:400 20px/1 Arial,sans-serif;background:var(--paper)}
@@ -135,6 +145,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div id="hud"><div class="inst"><div><small>Cap</small><b id="cap">090°</b></div><div><small>Vitesse</small><b id="spd">0,0 nd</b></div><div><small>Angle au vent</small><b id="twa">90°</b></div></div><div class="pill" id="st">Tribord amures, au près</div><div class="pill" id="rk" hidden></div><div class="pill" id="pen"></div></div>
     <div id="toast"></div>
     <div class="pill" id="row"></div>
+    <div id="tuc" hidden><b id="tut"></b><span id="tux"></span></div>
     <button id="spb" hidden aria-label="Hisser le spi"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M5 19 C3 9 8 3 12 2 C16 3 21 9 19 19 C15 16 9 16 5 19Z"/></svg><span id="spt">Hisser</span></button>
     <button id="zb" aria-label="Vue large : voir plus loin sur le parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path id="zbp" d="M7 10h6"/></svg></button>
   </main>
@@ -146,8 +157,14 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 </div>
 
 <div class="sheet on" id="intro"><div class="panel">
+  <button class="thb" id="thb2" aria-label="Passer en sombre"></button>
   <h1>Régate des règles</h1>
-  <div class="seg mode" id="mode"><button data-m="race">Régate</button><button data-m="sc">Situations</button><button data-m="ju">Jury</button></div>
+  <div class="seg mode" id="mode"><button data-m="tu">Tutoriel</button><button data-m="race">Régate</button><button data-m="sc">Situations</button><button data-m="ju">Jury</button></div>
+  <div id="tuBox" hidden>
+  <p>Dix petites étapes pour apprendre à mener ton bateau : barrer, virer, empanner, envoyer le spi, contourner une bouée et laisser passer un bateau prioritaire. Chaque étape se valide toute seule quand tu l’as réussie.</p>
+  <ol class="tulist" id="tulist"></ol>
+  <button class="go" id="tuGo">Commencer le tutoriel</button>
+  </div>
   <div id="juBox" hidden>
   <p>Tu présides le jury. Chaque schéma montre deux bateaux en trois positions, à 2 secondes d’intervalle, comme dans une réclamation. À toi de dire qui est en faute, et selon quelle règle.</p>
   <p class="note" id="juScore"></p>
@@ -214,6 +231,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <button class="go" id="rgo">Reprendre la régate</button>
   <button class="go alt" id="skip" hidden>Aller au signal d’une minute</button>
   <button class="go alt" id="snd">Couper le son</button>
+  <button class="go alt" id="thTxt">Passer en sombre</button>
   <div class="two"><button class="go alt" id="restart">Recommencer ce parcours</button><button class="go alt" id="quit">Abandonner et changer de parcours</button></div>
   <h2 style="margin-top:22px">Les règles du jeu</h2>
   <p class="note">Résumé simplifié des Règles de course à la voile (chapitres 2 à 4). Le texte officiel fait foi.</p>
@@ -614,7 +632,7 @@ function flag(g,x,y,w,h,ty){g.save();g.translate(x,y);g.lineWidth=Math.max(w,h)/
 function step(dt){
   G.t+=dt;G.wd=windAt(G.t);G.gx-=Math.sin(G.wd*D)*1.7*dt;G.gy+=Math.cos(G.wd*D)*1.7*dt;
   if(!G.ff)signals();
-  interactions(dt);if(G.sc)scTick();
+  interactions(dt);if(G.sc)scTick();if(G.tu)tuTick(dt);
   for(const b of boats){phys(b,b.player?playerCmd(b):aiCmd(b),dt);progress(b)}
   if(!G.ff)for(const b of boats){const[fx,fy]=fwd(b),sx=b.x-fx*2,sy=b.y-fy*2,f=b.foam,l=f[f.length-1];
     if(!l||Math.hypot(sx-l.x,sy-l.y)>.5)f.push({x:sx,y:sy,t:G.t,v:b.v});while(f.length&&G.t-f[0].t>2.5)f.shift()}
@@ -653,7 +671,8 @@ function incident(fault,other,rule,kind){
     default:sit='';
   }
   let ver;
-  if(fault.player&&G.sc)ver='Ce qu’il fallait faire : '+G.sc.obj;
+  if(fault.player&&G.tu)ver=`${other.name} était prioritaire : écarte-toi plus tôt, en abattant franchement pour passer derrière lui. On recommence l’étape.`;
+  else if(fault.player&&G.sc)ver='Ce qu’il fallait faire : '+G.sc.obj;
   else if(fault.player&&kind==='luff')ver='Tu as lofé alors que la règle 17 te l’interdisait. Pénalité : fais deux tours (règle 44.2) avec le bouton « Tours ».';
   else if(fault.player){ver=(kind==='forced'?`${other.name} a dû changer de route pour t’éviter : tu ne t’es pas maintenu à l’écart. `:'Contact ! ')+'Pénalité : fais deux tours (règle 44.2) avec le bouton « Tours ».'}
   else ver=`${fault.name} est en faute et fait ses deux tours (règle 44.2). Prioritaire, tu devais quand même éviter le contact si possible (règle 14).`;
@@ -661,6 +680,7 @@ function incident(fault,other,rule,kind){
   learn(rule,'44',...(fault.player?[]:['14']));
   const hailer=fault.player?other:other;
   if(G.sc&&!G.sc.fail&&(fault.player||G.sc.rule==='14'))G.sc.fail={rule,me:fault.player};
+  if(G.tu&&fault.player)G.tu.fail=true;
   openCard(rule==='29'?'29.1':rule,R[rule][0],sit,R[rule][1],ver,fault.player,{wd:G.wd,boats:[fault,other].map(b=>({b,pos:threePos(b)})),bubble:{b:1,i:1,txt:HAIL[rule]||'Attention !'},contact:kind==='contact'});
 }
 function markIncident(b,m){
@@ -716,7 +736,7 @@ const SC=[
   obj:'Au départ, la règle 18 ne s’applique pas : ne force pas entre Rose et le comité. Ralentis ou passe derrière elle, et pars sans contact.',
   dur:30,t0:-13,goal:()=>P.started&&G.t>4,end:()=>P.started?null:'Tu n’as pas pris le départ.',boats:()=>{const l=LFT(-44);return[[0,64,30,-44,{started:false}],[3,64+l[0]*6,30+l[1]*6,-44,{started:false}]]}},
 ];
-function startSc(i){
+function startSc(i){tuOff();
   const sc=SC[i];CFG={...CFG0,gust:'non',wind:'stable'};buildCourse(CFG);
   const t0=sc.t0??30;
   G={t:t0,paused:true,ff:false,histT:0,sig:{warn:1,prep:1,one:1,ten:t0>-10?1:0,go:t0>=0?1:0},seen:new Set(saved.seen||[]),done:false,wd:0,wb:0,ph1:0,ph2:0,gx:0,gy:0,xOn:false,sc:{...sc,i,t0,fail:null,brief:true}};
@@ -744,6 +764,50 @@ function scEnd(){
 }
 function renderSc(){const done=saved.sc||{};
   $('sclist').innerHTML=SC.map((c,i)=>`<li><button data-i="${i}"><span class="num">${c.rule}</span><span><b>${c.t}</b><small>${c.sub}</small></span>${done[c.id]?'<span class="ok">Réussi</span>':''}</button></li>`).join('')}
+
+/* tutoriel : des étapes courtes, validées automatiquement */
+const TU=[
+ {n:'Barrer',t:'Le vent vient du haut de l’écran. Les flèches du bas font tourner le bateau : « Lofer » le rapproche du vent, « Abattre » l’en éloigne. Tourne d’au moins 30° d’un côté, puis de l’autre.',
+  set:()=>tuPlace(0,-70,90),chk:(d)=>{const dh=n180(P.h-d.h0);d.l=Math.min(d.l??0,dh);d.r=Math.max(d.r??0,dh);return d.l<-30&&d.r>30}},
+ {n:'Aller au près',t:'Lofe jusqu’au près : en haut, l’« Angle au vent » doit être entre 40° et 52°. Garde ce cap 3 secondes. Plus près du vent, la voile faseye et le bateau s’arrête.',
+  chk:(d,dt,twa)=>{d.k=twa>=40&&twa<=52?(d.k||0)+dt:0;return d.k>=3}},
+ {n:'Virer de bord',t:'Vire de bord : appuie sur le gros bouton orange « Virer ». Le bateau passe face au vent et repart au près sur l’autre amure. Chaque virement coûte un peu de vitesse.',
+  chk:(d,dt,twa)=>{d.tk??=P.tack;return P.tack!==d.tk&&!P.tacking&&twa<90}},
+ {n:'Abattre au vent arrière',t:'Abats jusqu’au vent arrière : l’angle au vent doit dépasser 150°. Le vent pousse alors le bateau par l’arrière.',
+  chk:(d,dt,twa)=>{d.k=twa>150?(d.k||0)+dt:0;return d.k>=1}},
+ {n:'Empanner',t:'Empanne : le bouton orange affiche maintenant « Empanner ». Appuie dessus : la bôme passe d’un bord à l’autre, vent arrière.',
+  chk:(d,dt,twa)=>{d.tk??=P.tack;return P.tack!==d.tk&&twa>110}},
+ {n:'Hisser le spi',t:'Hisse le spi : appuie sur le bouton rond « Hisser », à droite. Il faut 4 secondes pour l’envoyer. Regarde ta vitesse monter.',
+  chk:(d,dt)=>{d.k=P.spi>=.99?(d.k||0)+dt:0;return d.k>=1.5}},
+ {n:'Affaler le spi',t:'Affale le spi avec le même bouton, « Affaler ». Au près, il freine et couche le bateau : on l’affale toujours avant de remonter au vent.',
+  chk:()=>P.spi<=0&&!P.spiOn},
+ {n:'Voir plus loin',t:'Appuie sur la loupe, en bas à droite, pour voir plus loin sur le parcours. Appuie encore pour revenir près de ton bateau.',
+  chk:(d)=>{const z=!!saved.zoom;d.z??=z;if(z!==d.z){d.z=z;d.c=(d.c||0)+1}return d.c>=2}},
+ {n:'Contourner une bouée',t:'Laisse la bouée 1 à bâbord, à ta gauche : passe à sa droite, puis abats autour d’elle. La flèche montre le sens. Si tu la touches, fais un tour de pénalité avec le bouton « Tours ».',
+  set:()=>{tuPlace(mark.x+26,mark.y+22,-46);P.leg=0},chk:()=>P.leg>=1},
+ {n:'Laisser passer un tribord',t:'Tu es bâbord amures. Jaune arrive tribord amures : il est prioritaire (règle 10). Écarte-toi : abats un peu pour passer derrière lui, ou vire tôt.',
+  set:()=>{tuPlace(0,-80,44);const j=mk(SPECS[1],1,41.7,-80,-44);Object.assign(j,{started:true,script:()=>-44,v:polar(44)*SPD,tack:'S'});boats.push(j);pairs={}},
+  chk:(d,dt)=>{d.k=(d.k||0)+dt;const j=boats[1];return j&&d.k>4&&(j.x<P.x-6||d.k>16)}},
+];
+function tuPlace(x,y,h){P.x=x;P.y=y;P.h=h;P.v=polar(Math.abs(rel(h)))*SPD;P.ra=rel(h);P.tack=rel(h)>=0?'P':'S';P.tacking=false;P.auto=null;P.pen=0;P.penAcc=0;P.spi=0;P.spiOn=false;
+  P.hist=[];P.foam=[];P.pbx=P.px=x;P.pby=P.py=y;boats=[P];pairs={};cam={x,y}}
+function startTu(i=0){
+  CFG={...CFG0,gust:'non',wind:'stable',line:'equerre',laps:1,top:'simple',fin:'ligne',spi:'oui',arrow:'oui'};buildCourse(CFG);
+  G={t:0,paused:false,ff:false,histT:0,sig:{warn:1,prep:1,one:1,ten:1,go:1,bh:1,ba:1},seen:new Set(saved.seen||[]),done:false,wd:0,wb:0,ph1:0,ph2:0,gx:0,gy:0,xOn:false,sc:null,tu:{i,d:{},ok:0,fail:false}};
+  boats=[mk(SPECS[0],0,0,-70,90)];P=boats[0];P.started=true;tuPlace(0,-70,90);tuStep(i,true);saved.zoom=false;zoomUI();
+  $('intro').classList.remove('on');$('end').classList.remove('on');$('main').classList.add('tuto');$('tuc').hidden=false;audio();last=performance.now()}
+function tuStep(i,force){const st=TU[i];G.tu.i=i;G.tu.d={};G.tu.ok=0;G.tu.fail=false;if(st.set)st.set();else{boats=[P];pairs={}}
+  if(!st.set&&force){tuPlace(0,-70,i<=2?90:i===3?120:165);if(i===6){P.spi=1;P.spiOn=true}} // reprise en cours de tutoriel : une position qui convient à l’étape
+  G.tu.d.h0=P.h;$('tuc').classList.remove('ok');$('tut').textContent=`Étape ${i+1} sur ${TU.length} : ${st.n}`;$('tux').textContent=st.t}
+function tuTick(dt){const tu=G.tu;if(!tu||G.paused)return;
+  if(tu.ok>0){tu.ok-=dt;if(tu.ok<=0){if(tu.i+1>=TU.length)tuEnd();else tuStep(tu.i+1)}return}
+  const st=TU[tu.i];if(st.chk(tu.d,dt,Math.abs(rel(P.h)))){tu.ok=1.6;sfx('ok');saved.tu=Math.max(saved.tu||0,tu.i+1);save();$('tuc').classList.add('ok');$('tut').textContent='Bravo !';$('tux').textContent=tu.i+1<TU.length?'Étape suivante : '+TU[tu.i+1].n.toLowerCase()+'.':'Tutoriel terminé.'}}
+function tuEnd(){G.done=true;G.paused=true;$('tuc').hidden=true;
+  $('et').textContent='Tutoriel terminé';$('etab').innerHTML='';
+  $('enote').innerHTML='Tu sais barrer, virer, empanner, envoyer le spi, contourner une bouée et laisser passer un bateau prioritaire. Essaie maintenant les <b>Situations</b>, une règle à la fois, ou une <b>Régate</b> contre des concurrents Débutants.';
+  $('scBtns').hidden=true;$('again').textContent='Retour au menu';$('again').classList.remove('alt');$('end').classList.add('on')}
+function renderTu(){const n=saved.tu||0;$('tulist').innerHTML=TU.map((s,i)=>`<li class="${i<n?'done':''}">${s.n}</li>`).join('');
+  $('tuGo').textContent=n>=TU.length?'Refaire le tutoriel':n>0?`Reprendre à l’étape ${n+1}`:'Commencer le tutoriel'}
 
 /* jury : cas à juger sur schéma */
 // chaque bateau : spec, position 1, caps aux positions 1-2-3, distance parcourue entre deux positions
@@ -998,7 +1062,7 @@ function hud(){
   if(G.t<0){const[fx,fy]=fwd(P);leg=P.y+fy*L/2<0?'Au-dessus de la ligne ! Redescends avant le départ':'Départ dans '+fmtC(G.t)+', reste sous la ligne'}
   else if(P.ocs)leg='Rappel ! Repasse sous la ligne (règle 29.1)';
   else if(!P.started)leg='Coupe la ligne de départ entre la bouée et le comité';
-  else leg=G.sc?'Situation : '+G.sc.t:legText(LEGS[P.leg]);
+  else leg=G.tu?'Tutoriel':G.sc?'Situation : '+G.sc.t:legText(LEGS[P.leg]);
   let st=`${P.tacking?'En virement':P.tack==='S'?'Tribord amures':'Bâbord amures'}, ${allure}`;
   if(P.gu>.3)st+=', dans une risée';
   if(P.sh>.15&&P.shBy)st+=`, dans le dévent de ${P.shBy.name}`;
@@ -1006,7 +1070,7 @@ function hud(){
   $('cap').textContent=String(Math.round((P.h+360)%360)%360).padStart(3,'0')+'°';$('spd').textContent=kn(P)+' nd';$('twa').textContent=Math.round(twa)+'°';
   const lofL=a>=0?'Lofer':'Abattre',lofR=a>=0?'Abattre':'Lofer';
   const tkb=P.pen>0?'Tours':twa<=95?'Virer':'Empanner',tks=P.pen>0?`pénalité ${Math.floor(Math.abs(P.penAcc)/360)}/${P.pen/360}`:twa<=95?'de bord':'vent arrière';
-  let rk='';if(!G.sc&&G.t>=0&&P.started&&!P.fin){
+  let rk='';if(!G.sc&&!G.tu&&G.t>=0&&P.started&&!P.fin){
     const sc=b=>b.fin!=null?1e7-b.fin:!b.started?-1e6:b.leg*1e4-legDist(b),ord=[...boats].sort((x,y)=>sc(y)-sc(x)),i=ord.indexOf(P);
     rk=`${i+1}${i?'e':'er'} sur ${boats.length}`;if(i>0&&ord[i-1].fin==null&&ord[i-1].started&&ord[i-1].leg===P.leg){const gp=Math.round(sc(ord[i-1])-sc(P));rk+=`, ${gp} m derrière ${ord[i-1].name}`}}
   const spv=CFG.spi!=='non'&&!G.sc&&P.started&&!P.fin,spo=!!P.spiOn;
@@ -1047,8 +1111,19 @@ $('tk').addEventListener('pointerdown',e=>{e.preventDefault();virer()});
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')inL=1;else if(e.key==='ArrowRight')inR=1;else if(e.key===' '){e.preventDefault();virer()}else if(e.key==='s'||e.key==='S')toggleSpi();else if(e.key==='z'||e.key==='Z')$('zb').click()});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft')inL=0;else if(e.key==='ArrowRight')inR=0});
 
+// clair ou sombre : par défaut le réglage du téléphone ; un appui force l’un ou l’autre, et le choix est gardé
+const DEMO=/[?&]demo/.test(location.search),sysDark=matchMedia('(prefers-color-scheme: dark)');
+const SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',MOON='<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/>';
+const isDark=()=>DEMO?false:saved.theme?saved.theme==='dark':sysDark.matches;
+function applyTheme(){const d=isDark(),h=document.documentElement;if(DEMO)h.dataset.theme='light';else if(saved.theme)h.dataset.theme=saved.theme;else delete h.dataset.theme;
+  for(const b of document.querySelectorAll('.thb')){b.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${d?SUN:MOON}</svg>`;b.setAttribute('aria-label',d?'Passer en clair':'Passer en sombre');b.hidden=DEMO}
+  $('thTxt').textContent=d?'Passer en clair':'Passer en sombre';
+  document.querySelector('meta[name=theme-color]').content=d?'#1b2830':'#34495a';readColors()}
+for(const b of [...document.querySelectorAll('.thb'),$('thTxt')])b.addEventListener('click',()=>{saved.theme=isDark()?'light':'dark';save();applyTheme();b.blur()});
+sysDark.addEventListener('change',()=>{if(!saved.theme)applyTheme()});applyTheme();
+function tuOff(){$('main').classList.remove('tuto');$('tuc').hidden=true}
 function cfgNow(){return{...CFG0,...(saved.cfg||{})}}
-function setMode(m){saved.mode=m;save();for(const bt of $('mode').children)bt.classList.toggle('on',bt.dataset.m===m);$('scBox').hidden=m!=='sc';$('juBox').hidden=m!=='ju';$('raceBox').hidden=m!=='race';if(m==='sc')renderSc();if(m==='ju')renderJu()}
+function setMode(m){saved.mode=m;save();for(const bt of $('mode').children)bt.classList.toggle('on',bt.dataset.m===m);$('scBox').hidden=m!=='sc';$('tuBox').hidden=m!=='tu';if(m==='tu')renderTu();$('juBox').hidden=m!=='ju';$('raceBox').hidden=m!=='race';if(m==='sc')renderSc();if(m==='ju')renderJu()}
 $('mode').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)setMode(bt.dataset.m)});
 $('sclist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)startSc(+bt.dataset.i)});
 function renderCfg(){
@@ -1076,21 +1151,22 @@ function renderCfg(){
   $('prev').setAttribute('aria-label','Parcours : '+LEGS.map(l=>l.t==='fin'?(c.fin==='bleue'?'arrivée sous le comité':'arrivée'):l.t==='gate'?'porte 4':l.m.n==='D'?'bouée de départ':'bouée '+l.m.n).join(', '));
 }
 for(const sg of document.querySelectorAll('.seg[data-k]'))sg.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const c=cfgNow();c[sg.dataset.k]=sg.dataset.k==='laps'?+bt.dataset.v:bt.dataset.v;saved.cfg=c;save();renderCfg()});
-renderCfg();setMode(saved.mode||'race');
-$('startBtn').addEventListener('click',()=>{reset();audio();$('intro').classList.remove('on');G.paused=false;last=performance.now()});
-$('cok').addEventListener('click',()=>{$('card').classList.remove('on');$('cok').textContent='Continuer';if(G.sc){if(G.sc.brief){G.sc.brief=false;audio();}else if(G.sc.fail){scEnd();return}}G.paused=false;last=performance.now()});
+renderCfg();setMode(saved.mode||'tu');
+$('tuGo').addEventListener('click',()=>{const n=saved.tu||0;startTu(n>=TU.length?0:n)});
+$('startBtn').addEventListener('click',()=>{tuOff();reset();audio();$('intro').classList.remove('on');G.paused=false;last=performance.now()});
+$('cok').addEventListener('click',()=>{$('card').classList.remove('on');$('cok').textContent='Continuer';if(G.tu&&G.tu.fail){tuStep(G.tu.i);toast('On recommence l’étape');G.paused=false;last=performance.now();return}if(G.sc){if(G.sc.brief){G.sc.brief=false;audio();}else if(G.sc.fail){scEnd();return}}G.paused=false;last=performance.now()});
 function renderRules(){$('rlist').innerHTML=ORDER.map(k=>`<dt><span class="num s">${k==='29'?'29.1':k}</span>${R[k][0]}${G.seen.has(k)?'&nbsp;<span class="seen">(vue en course)</span>':''}</dt><dd>${R[k][1]}</dd>`).join('')+'<dt>Définitions</dt><dd><b>Tribord amures</b> : le vent arrive par la droite du bateau (bôme à gauche). <b>Engagés</b> : aucun des deux n’est entièrement derrière la ligne perpendiculaire au tableau arrière de l’autre (lignes pointillées). <b>Zone</b> : cercle de 3 longueurs autour de la bouée.</dd>'}
 let wasPaused=false;
-$('rulesBtn').addEventListener('click',()=>{wasPaused=G.paused;G.paused=true;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc);$('restart').textContent=G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
+$('rulesBtn').addEventListener('click',()=>{wasPaused=G.paused;G.paused=true;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc);$('restart').textContent=G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.tu?'Quitter le tutoriel':G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
 const sndTxt=()=>{$('snd').textContent=saved.mute?'Remettre le son':'Couper le son'};sndTxt();
 $('snd').addEventListener('click',()=>{saved.mute=!saved.mute;save();sndTxt();if(!saved.mute)sfx('beep')});
 $('skip').addEventListener('click',()=>{G.t=-60;G.sig.warn=G.sig.prep=1;$('rclose').click()});
 function closePause(){$('rules').classList.remove('on')}
-$('restart').addEventListener('click',()=>{closePause();if(G.sc){startSc(G.sc.i);return}reset();G.paused=false;last=performance.now();toast('Nouveau départ sur le même parcours')});
-$('quit').addEventListener('click',()=>{closePause();const sc=!!G.sc;reset();renderCfg();if(sc)setMode('sc');$('intro').classList.add('on')});
+$('restart').addEventListener('click',()=>{closePause();if(G.tu){tuStep(G.tu.i);G.paused=false;last=performance.now();return}if(G.sc){startSc(G.sc.i);return}reset();G.paused=false;last=performance.now();toast('Nouveau départ sur le même parcours')});
+$('quit').addEventListener('click',()=>{closePause();const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');$('intro').classList.add('on')});
 $('rgo').addEventListener('click',()=>$('rclose').click());
 $('rclose').addEventListener('click',()=>{$('rules').classList.remove('on');if($('intro').classList.contains('on')||$('card').classList.contains('on')||$('end').classList.contains('on'))return;G.paused=wasPaused&&false;last=performance.now()});
-$('again').addEventListener('click',()=>{$('end').classList.remove('on');const sc=!!G.sc;reset();renderCfg();if(sc)setMode('sc');$('intro').classList.add('on')});
+$('again').addEventListener('click',()=>{$('end').classList.remove('on');const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');$('intro').classList.add('on')});
 $('julist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)openJury(+bt.dataset.i)});
 $('jback').addEventListener('click',()=>{$('jury').classList.remove('on');renderCfg();setMode('ju');$('intro').classList.add('on')});
 $('jnext').addEventListener('click',()=>openJury(+$('jury').dataset.i+1));
