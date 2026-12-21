@@ -93,11 +93,11 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .more{display:flex;align-items:center;gap:4px;margin:0 auto 2px;padding:4px 12px;border:0;background:transparent;color:var(--navy);font-size:14px;font-weight:600;transition:opacity .25s}.more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.6s ease-in-out infinite}.more.off{opacity:0;pointer-events:none}
 @keyframes nudge{50%{transform:translateY(3px)}}@media (prefers-reduced-motion:reduce){.more svg{animation:none}}
 :root[data-theme=dark] .more{color:#a9c0d4}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .more{color:#a9c0d4}}
-.hw{margin-top:22px}#rh[hidden]+#pctl+.hw{margin-top:0}
+.panel .hw{margin-top:22px}#rh[hidden]+#pctl+.hw{margin-top:0}
 #rclose{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 14px -2px var(--paper),0 22px 0 4px var(--paper)}
 #rotate{display:none}
 @media (orientation:landscape) and (max-height:500px){
-#rotate{display:flex;position:fixed;inset:0;z-index:999;background:var(--paper);color:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-weight:600;font-size:19px;line-height:1.3;padding:20px}
+#rotate{display:flex;position:fixed;inset:0;z-index:999;touch-action:none;background:var(--paper);color:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-weight:600;font-size:19px;line-height:1.3;padding:20px}
 #rotate svg{width:64px;height:64px;color:var(--navy);animation:rot 2.4s ease-in-out infinite}
 #rotate small{font-weight:400;font-size:15px;color:var(--muted)}}
 @keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
@@ -1159,7 +1159,13 @@ ipan.addEventListener('scroll',moreHint,{passive:true});addEventListener('resize
 $('moreHint').addEventListener('click',()=>{$('cfg').children[Math.min(5,$('cfg').children.length-1)].scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'})});
 // en paysage sur un téléphone : écran « Tourne le téléphone », et la course se met en pause
 const landMQ=matchMedia('(orientation:landscape) and (max-height:500px)');
-landMQ.addEventListener('change',e=>{if(!e.matches)return;inL=inR=0;const open=['intro','card','rules','end','jury'].some(id=>$(id)&&$(id).classList.contains('on'));if(!open&&!G.paused&&!G.done)$('rulesBtn').click()});
+// Safari sur iPhone garde parfois un zoom ou un décalage après une rotation : les appuis tombent alors à côté des boutons.
+// Au retour en portrait, on remet la page à plat (zoom 1, aucun défilement), on relâche la barre et on recalcule l'écran.
+const vpMeta=document.querySelector('meta[name=viewport]'),VP=vpMeta.content;
+function settle(){inL=inR=0;for(const id of['lb','rb'])$(id).classList.remove('on');vpMeta.content=VP+',minimum-scale=1';vpMeta.content=VP;window.scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0;resize();moreHint()}
+function afterTurn(){for(const t of[60,300,700])setTimeout(settle,t)}
+addEventListener('orientationchange',afterTurn);if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!landMQ.matches)settle()});
+landMQ.addEventListener('change',e=>{afterTurn();if(!e.matches)return;inL=inR=0;const open=['intro','card','rules','end','jury'].some(id=>$(id)&&$(id).classList.contains('on'));if(!open&&!G.paused&&!G.done)$('rulesBtn').click()});
 function tuOff(){$('main').classList.remove('tuto');$('tuc').hidden=true}
 function cfgNow(){return{...CFG0,...(saved.cfg||{})}}
 function setMode(m){saved.mode=m;save();requestAnimationFrame(moreHint);for(const bt of $('mode').children)bt.classList.toggle('on',bt.dataset.m===m);$('scBox').hidden=m!=='sc';$('tuBox').hidden=m!=='tu';if(m==='tu')renderTu();$('juBox').hidden=m!=='ju';$('raceBox').hidden=m!=='race';if(m==='sc')renderSc();if(m==='ju')renderJu()}
