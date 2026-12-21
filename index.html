@@ -956,31 +956,29 @@ function water(x0,x1,y0,y1,k,now){
   // et le champ dérive lentement sous le vent. Dans les risées, des « pattes de chat » plus sombres et plus serrées.
   if(!calm.matches){const d=Math.min(.1,Math.max(0,(now-wLast)/1000));wOx+=wdx*.45*d;wOy+=wdy*.45*d}wLast=now;
   const mb=(G.wb||0)*D,vx=-Math.sin(mb),vy=Math.cos(mb),ux=-vy,uy=vx; // v : sous le vent (vent moyen, stable) ; u : le long des crêtes
-  const SU=8.5,SV=4.6,du=wOx*ux+wOy*uy,dv=wOx*vx+wOy*vy;
+  const zq=1/Math.sqrt(zCur),SU=7.5*zq,SV=4.2*zq,du=wOx*ux+wOy*uy,dv=wOx*vx+wOy*vy;
   let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const[x,y]of[[x0,y0],[x1,y0],[x0,y1],[x1,y1]]){const u=x*ux+y*uy,v=x*vx+y*vy;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)}
   // houle de fond : de larges bandes à peine plus foncées, en travers du vent, qui avancent lentement
-  {const SB=15,dvb=dv*1.6;cx.strokeStyle=C.ripple;cx.lineWidth=5.5;cx.globalAlpha=.16;cx.lineJoin='round';cx.beginPath();
+  {const SB=15,dvb=dv*1.6;cx.strokeStyle=C.ripple;cx.lineWidth=6;cx.globalAlpha=.1;cx.lineJoin='round';cx.beginPath();
    for(let j=Math.floor((v0-dvb)/SB)-1;j<=(v1-dvb)/SB+1;j++){const vb=j*SB+dvb;
      for(let u=Math.floor(u0/4)*4-4,m=0;u<=u1+4;u+=4,m++){const o=vb+Math.sin(u*.09+j*1.7)*2.2+Math.sin(u*.031+j)*3,px=u*ux+o*vx,py=u*uy+o*vy;m?cx.lineTo(px,py):cx.moveTo(px,py)}}
    cx.stroke();cx.globalAlpha=1}
   const L3=[[],[],[]],PW=[];
   for(let j=Math.floor((v0-dv)/SV)-1;j<=(v1-dv)/SV+1;j++){const sh=(j&1)*SU*.5;
     for(let i=Math.floor((u0-du-sh)/SU)-1;i<=(u1-du-sh)/SU+1;i++){
-      if(zCur<.7&&hsh(i,j,9)<.5)continue; // en vue large, moins de crêtes pour garder l'eau lisible
       const h1=hsh(i,j,1),h2=hsh(i,j,2),life=(tt/(5+h2*4)+hsh(i,j,8))%1,al=Math.sin(life*Math.PI);if(al<.15)continue;
-      const cu=i*SU+sh+du+(h1-.5)*SU*.6,cv=j*SV+dv+(h2-.5)*SV*.5+life*.6,w=(1.6+hsh(i,j,7)*2.4)*(.8+.2*al),bu=.35+hsh(i,j,6)*.25;
+      const cu=i*SU+sh+du+(h1-.5)*SU*.6,cv=j*SV+dv+(h2-.5)*SV*.5+life*.6,zs=1/Math.sqrt(zCur),w=(1.1+hsh(i,j,7)*1.5)*(.8+.2*al)*zs,bu=(.3+hsh(i,j,6)*.25)*zs;
       const cxw=cu*ux+cv*vx,cyw=cu*uy+cv*vy;
       L3[al<.5?0:al<.85?1:2].push([cxw,cyw,w,bu,hsh(i,j,5)-.5]);
       if(gon){const g=gustAt(cxw,cyw);if(g>.2)PW.push([cxw+ux*w*.9+vx*1.6,cyw+uy*w*.9+vy*1.6,w*.55,bu*.8,0],[cxw-ux*w*.8+vx*2.6,cyw-uy*w*.8+vy*2.6,w*.5,bu*.8,0])}
     }}
-  // une crête : une ligne ondulée « ~ » couchée en travers du vent, qui s'amincit aux deux bouts
-  const crest=(x,y,w,bu,sk,off)=>{const n=8,ph=sk*6;for(let m=0;m<=n;m++){const f=m/n*2-1,e=1-f*f,o=off+Math.sin(ph+f*4.2)*bu*.9*e-bu*.5*e;
-    const px=x+ux*w*f+vx*o,py=y+uy*w*f+vy*o;m?cx.lineTo(px,py):cx.moveTo(px,py)}};
-  cx.lineCap='round';cx.lineJoin='round';
+  // une crête : un trait court à peine bombé vers le vent, un peu dissymétrique (pas d'ondulation : ça faisait des serpents)
+  const crest=(x,y,w,bu,sk,off)=>{cx.moveTo(x-ux*w+vx*off,y-uy*w+vy*off);cx.quadraticCurveTo(x+ux*w*sk+vx*(off-bu),y+uy*w*sk+vy*(off-bu),x+ux*w+vx*off,y+uy*w+vy*off)};
+  const zs0=1/Math.sqrt(zCur);cx.lineCap='round';cx.lineJoin='round';
   if(PW.length){cx.globalAlpha=.4;cx.strokeStyle=C.paw;cx.lineWidth=1.1/k;cx.beginPath();for(const c of PW)crest(c[0],c[1],c[2],c[3],0,0);cx.stroke()}
   for(let q=0;q<3;q++){if(!L3[q].length)continue;
     cx.globalAlpha=.3+.3*q;cx.strokeStyle=C.ripple;cx.lineWidth=1.5/k;cx.beginPath();for(const c of L3[q])crest(c[0],c[1],c[2],c[3],c[4],0);cx.stroke();
-    cx.globalAlpha=.2+.35*q;cx.strokeStyle=C.glint;cx.lineWidth=1/k;cx.beginPath();for(const c of L3[q])crest(c[0],c[1],c[2]*.55,c[3],c[4],-.3);cx.stroke()}
+    cx.globalAlpha=.2+.35*q;cx.strokeStyle=C.glint;cx.lineWidth=1/k;cx.beginPath();for(const c of L3[q])crest(c[0],c[1],c[2]*.6,c[3]*.8,c[4],-.32*zs0);cx.stroke()}
   cx.lineCap='butt';
   cx.globalAlpha=1;
 }
