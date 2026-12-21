@@ -18,7 +18,7 @@
 :root{color-scheme:light dark;
 --paper:light-dark(#ffffff,#121b20);--ink:light-dark(#1d2428,#e3eaee);--muted:light-dark(#86929a,#7f8f98);
 --navy:light-dark(#3d5a73,#7d9cb6);--band:light-dark(#34495a,#1b2830);
---sea:light-dark(#e4eef0,#0f1d24);--ripple:light-dark(#b4cbd2,#28434f);--glint:light-dark(#ffffff,#5f8796);--gust:light-dark(rgba(34,78,104,.26),rgba(150,205,225,.15));--paw:light-dark(#2f5770,#8fb9c9);--shade:light-dark(rgba(255,255,255,.3),rgba(0,0,0,.11));
+--sea:light-dark(#e4eef0,#0f1d24);--ripple:light-dark(#b4cbd2,#28434f);--glint:light-dark(#ffffff,#5f8796);--gust:light-dark(rgba(34,78,104,.26),rgba(150,205,225,.15));--paw:light-dark(#2f5770,#8fb9c9);--lee:light-dark(#7d98a5,#7fa3b2);--shade:light-dark(rgba(255,255,255,.3),rgba(0,0,0,.11));
 --blue:#5b86c9;--pblue:light-dark(#e7eef8,#243447);--yel:#ecd76a;--pyel:light-dark(#fbf7e3,#3f3a22);
 --grn:#8fc59c;--pgrn:light-dark(#edf6ef,#213629);--pink:#e3a2b2;--ppink:light-dark(#fbf0f2,#3d2a30);
 --pur:#ab93d8;--ppur:light-dark(#f2eefa,#30283f);--tea:#6cc3c0;--ptea:light-dark(#e9f6f5,#1f3534);--gry:#aab4be;--pgry:light-dark(#f1f3f5,#2c3136);--snd:#cfa77c;--psnd:light-dark(#f8f1e9,#3a2f24);
@@ -315,7 +315,7 @@ function save(){try{localStorage.setItem('regate-regles',JSON.stringify(saved))}
 
 /* colours from CSS */
 const C={},probe=$('probe');
-function readColors(){for(const k of ['paper','ink','muted','navy','ripple','sea','glint','gust','paw','shade','blue','pblue','yel','pyel','grn','pgrn','pink','ppink','pur','ppur','tea','ptea','gry','pgry','snd','psnd','orange','red','green','fbuoy']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
+function readColors(){for(const k of ['paper','ink','muted','navy','ripple','sea','glint','gust','paw','shade','lee','blue','pblue','yel','pyel','grn','pgrn','pink','ppink','pur','ppur','tea','ptea','gry','pgry','snd','psnd','orange','red','green','fbuoy']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
 readColors();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
 const themeObs=new MutationObserver(readColors);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -995,9 +995,14 @@ function draw(now){
   const x0=-ox/k,x1=(W-ox)/k,y0=-oy/k,y1=(H-oy)/k;
   water(x0,x1,y0,y1,k,now);
   for(const b of boats)foam(cx,b,k);
-  if(!G.sc){const ux=-Math.sin(G.wd*D),uy=Math.cos(G.wd*D),px=uy,py=-ux,F=5*L;cx.fillStyle=C.glint;
-    for(const b of boats){if(b.fin||b.x<x0-F||b.x>x1+F||b.y<y0-F||b.y>y1+F)continue;const g=cx.createLinearGradient(b.x,b.y,b.x+ux*F,b.y+uy*F);g.addColorStop(0,C.shade);g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;
-      cx.beginPath();cx.moveTo(b.x+px*L*.35,b.y+py*L*.35);cx.lineTo(b.x+ux*F+px*L*1.1,b.y+uy*F+py*L*1.1);cx.lineTo(b.x+ux*F-px*L*1.1,b.y+uy*F-py*L*1.1);cx.lineTo(b.x-px*L*.35,b.y-py*L*.35);cx.fill()}}
+  // dévent : un nuage de points qui s'échappe sous le vent de chaque voile, s'élargit et s'estompe en s'éloignant
+  if(!G.sc){const ux=-Math.sin(G.wd*D),uy=Math.cos(G.wd*D),px=uy,py=-ux,F=5*L,tt=calm.matches?0:now/1000,B=[[],[],[],[]];
+    for(const b of boats){if(b.fin||b.x<x0-F||b.x>x1+F||b.y<y0-F||b.y>y1+F)continue;const id=b.id||0;
+      for(let n=0;n<64;n++){const h1=hsh(n,id,11),h2=hsh(n,id,12),h3=hsh(n,id,13),f=(h1+tt*(.07+h3*.05))%1,d=f*F,
+        sp=(h2-.5)*2,lat=sp*(L*.35+f*L*1.05)+Math.sin(tt*.8+n)*.25*f,a=Math.pow(1-f,1.4)*(1-.5*sp*sp)*Math.min(1,f*8);
+        if(a<.06)continue;B[Math.min(3,a*4|0)].push([b.x+ux*d+px*lat,b.y+uy*d+py*lat,.16+.14*h3+f*.12])}}
+    cx.fillStyle=C.lee;for(let q=0;q<4;q++){if(!B[q].length)continue;cx.globalAlpha=.18+.2*q;cx.beginPath();
+      for(const[x,y,r]of B[q]){const rr=Math.max(r,.9/k);cx.moveTo(x+rr,y);cx.arc(x,y,rr,0,6.283)}cx.fill()}cx.globalAlpha=1}
   scenery(cx,k,true);
   // flèche du sens de contournement autour de la prochaine bouée, comme dans les schémas du livret
   if(CFG.arrow!=='non'&&!P.fin){const lg=LEGS[P.leg];for(const[m,side]of markSides(lg)){const{rx,ry}=passVec(lg,m,side),a0=Math.atan2(ry,rx),sw=(lg.t==='off'?150:200)*D,
