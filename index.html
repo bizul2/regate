@@ -836,8 +836,22 @@ function drawBoat(g,s,fill,k,num,flut){
   const ba=twa<32?3+Math.sin(flut||0)*5:Math.min(85,Math.max(14,(twa-20)*.55)),sb=Math.sin(ba*D),cb_=Math.cos(ba*D);
   const ex=sb*side*3.7,ey=-.6+cb_*3.7,mx=ex/2,my=(-.6+ey)/2,nx=cb_*side,ny=-sb,bul=twa<32?.08:.5;
   g.beginPath();g.moveTo(0,-.6);g.quadraticCurveTo(mx+nx*bul,my+ny*bul,ex,ey);g.quadraticCurveTo(mx+nx*bul*.35,my+ny*bul*.35,0,-.6);g.closePath();g.fillStyle=C.paper;g.fill();g.stroke();
-  if(s.spi>.05){const q=s.spi,sd=-side,sp=()=>{g.beginPath();g.moveTo(sd*1.5*q,-1.7);g.quadraticCurveTo(sd*2.7*q,-2.3-3*q,0,-2.3-3.4*q);g.quadraticCurveTo(-sd*2.4*q,-2.3-2.8*q,-sd*1.2*q,-1.6);g.quadraticCurveTo(0,-2.1-.4*q,sd*1.5*q,-1.7);g.closePath()};
-    sp();g.fillStyle=C.paper;g.fill();g.save();g.clip();g.fillStyle=fill;g.beginPath();g.ellipse(sd*.15*q,-2.3-2.4*q,1.25*q,1.1*q,0,0,7);g.fill();g.restore();sp();g.stroke()}
+  if(s.spi>.05){ // spi vu de dessus : il se gonfle sous le vent, perpendiculaire au vent, tangon au vent, écoute sous le vent
+    const q=s.spi,sd=-side,t=(flut||0)*.05,wx=Math.sin(a*D),wy=Math.cos(a*D),nx=-wy,ny=wx;
+    const col=twa<85,luff=!col&&twa<118,br=1+.06*Math.sin(t*2.3)+.03*Math.sin(t*5.1);
+    let cx0=wx*.6*q,cy0=-2.1+wy*.6*q;cy0=Math.min(cy0,-1.5);
+    const hw=2.5*q*(1+.03*Math.sin(t*1.7)),dep=(col?.6+.4*Math.sin(t*9):2.3*br)*q;
+    let E1=[cx0+nx*hw,cy0+ny*hw],E2=[cx0-nx*hw,cy0-ny*hw];if((E1[0]-E2[0])*sd<0)[E1,E2]=[E2,E1]; // E1 côté tangon (au vent)
+    const lc=luff?.45+.35*Math.sin(t*6):0; // le guindant qui fasseye quand on lofe trop
+    const sp=()=>{g.beginPath();g.moveTo(E1[0],E1[1]);
+      g.bezierCurveTo(E1[0]+wx*dep*(1-lc),E1[1]+wy*dep*(1-lc),E2[0]+wx*dep*1.1,E2[1]+wy*dep*1.1,E2[0],E2[1]);
+      g.quadraticCurveTo(cx0+wx*dep*.95,cy0+wy*dep*.95,E1[0],E1[1]);g.closePath()};
+    g.strokeStyle=C.ink;g.lineWidth=1.4/k;g.globalAlpha=.8;g.beginPath();g.moveTo(0,-.6);g.lineTo(E1[0],E1[1]);g.stroke(); // tangon
+    g.lineWidth=.7/k;g.globalAlpha=.45;g.beginPath();g.moveTo(E2[0],E2[1]);g.lineTo(-sd*.55,1.5);g.stroke();g.globalAlpha=1; // écoute
+    sp();g.fillStyle=fill;g.fill();
+    g.save();g.clip();g.strokeStyle=C.paper;g.lineWidth=.32;g.globalAlpha=.85;
+    {const f=.55;g.beginPath();g.moveTo(E1[0]+wx*dep*.3,E1[1]+wy*dep*.3);g.quadraticCurveTo(cx0+wx*dep*(1.05+f*.3),cy0+wy*dep*(1.05+f*.3),E2[0]+wx*dep*.35,E2[1]+wy*dep*.35);g.stroke()}
+    g.restore();g.lineWidth=1/k;g.strokeStyle=C.ink;sp();g.stroke()}
   if(num){g.rotate(-s.h*D);g.fillStyle=C.ink;g.font=`${Math.max(1.4,12/k)}px Arial`;g.textAlign='center';g.textBaseline='middle';g.fillText(num,0,0)}
   g.restore();
 }
