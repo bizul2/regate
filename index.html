@@ -21,6 +21,7 @@
 --blue:#5b86c9;--pblue:light-dark(#e7eef8,#243447);--yel:#ecd76a;--pyel:light-dark(#fbf7e3,#3f3a22);
 --grn:#8fc59c;--pgrn:light-dark(#edf6ef,#213629);--pink:#e3a2b2;--ppink:light-dark(#fbf0f2,#3d2a30);
 --pur:#ab93d8;--ppur:light-dark(#f2eefa,#30283f);--tea:#6cc3c0;--ptea:light-dark(#e9f6f5,#1f3534);--gry:#aab4be;--pgry:light-dark(#f1f3f5,#2c3136);--snd:#cfa77c;--psnd:light-dark(#f8f1e9,#3a2f24);
+--fbuoy:#3f7fd6;
 --orange:#e3905c;--red:#b9524f;--green:#3d8660}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -168,6 +169,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div class="opt"><span>Risées</span><div class="seg" data-k="gust"><button data-v="non">Aucune</button><button data-v="oui">Visibles sur l’eau</button></div></div>
     <div class="opt"><span>Concurrents</span><div class="seg" data-k="lvl"><button data-v="debutant">Débutants</button><button data-v="club">Club</button><button data-v="expert">Experts</button></div></div>
     <div class="opt"><span>Sens de contournement</span><div class="seg" data-k="arrow"><button data-v="oui">Flèche autour de la bouée</button><button data-v="non">Sans flèche</button></div></div>
+    <div class="opt"><span>Arrivée</span><div class="seg" data-k="fin"><button data-v="ligne">Sur la ligne de départ</button><button data-v="bleue">Sous le comité, bouée bleue</button></div></div>
     <div class="opt"><span>Spi au portant</span><div class="seg" data-k="spi"><button data-v="oui">Avec spi</button><button data-v="non">Sans spi</button></div></div>
     <div class="opt"><span>Bateaux en course</span><div class="seg" data-k="n"><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button></div></div>
     <div class="opt"><span>Ligne de départ</span><div class="seg" data-k="line"><button data-v="equerre">Perpendiculaire au vent</button><button data-v="biais">Biaisée</button></div></div>
@@ -233,27 +235,29 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 {
 const $=id=>document.getElementById(id);
 const D=Math.PI/180, L=4.2, ZONE=3*L, SPD=1.5;
-const pin={x:-32,y:0}, cb={x:32,y:0};
+const pin={x:-32,y:0}, cb={x:32,y:0}, FL={x:cb.x+3.5,y0:4.5,y1:26}; // arrivée sous le comité : de son arrière à la bouée bleue
 let mark={x:0,y:-180,n:'1',r:.9},CM=[],LEGS=[],MARKS=[];
-const CFG0={top:'simple',bot:'mark',laps:2,len:'moyen',wind:'stable',gust:'oui',arrow:'oui',line:'biais',lvl:'club',n:'4',spi:'oui',seq:'court'};
+const CFG0={top:'simple',bot:'mark',laps:2,len:'moyen',wind:'stable',gust:'oui',arrow:'oui',line:'biais',lvl:'club',n:'4',spi:'oui',fin:'ligne',seq:'court'};
 const LVL={debutant:{sk:.9,ign:.35,hd:0,gr:[3,6]},club:{sk:.96,ign:.2,hd:7,gr:[1.5,3],ch:45.5,ev:7},expert:{sk:1.03,ign:.08,hd:4,gr:[.1,.6],ch:46,ev:5.5}};
 function buildCourse(c,wb=0){
   const Dw={court:120,moyen:180,long:250}[c.len]||180;
   mark={x:Math.round(Dw*Math.sin(wb*D)),y:-Math.round(Dw*Math.cos(wb*D)),n:'1',r:.9}; // la bouée au vent reste dans l'axe du vent moyen
   const off={x:mark.x-45,y:mark.y+6,n:'1a',r:.75},m4={x:0,y:-30,n:'4',r:.8},gS={x:-15,y:-30,n:'4S',r:.8},gP={x:15,y:-30,n:'4P',r:.8},pM={x:pin.x,y:pin.y,n:'D',r:.6};
-  CM=[mark];if(c.top==='offset')CM.push(off);const bm=c.bot==='pin'?pM:m4;if(c.laps>1)CM.push(...(c.bot==='gate'?[gS,gP]:[bm]));
+  CM=[mark];if(c.top==='offset')CM.push(off);const bm=c.bot==='pin'?pM:m4;if(c.laps>1)CM.push(...(c.bot==='gate'?[gS,gP]:[bm]));if(c.fin==='bleue'&&!CM.includes(pM))CM.push(pM);
   LEGS=[];
   for(let l=0;l<c.laps;l++){
     if(l>0)LEGS.push(c.bot==='gate'?{t:'gate',a:gS,b:gP}:{t:'bot',m:bm});
     LEGS.push({t:'top',m:mark,lap:l+1});if(c.top==='offset')LEGS.push({t:'off',m:off,lap:l+1});
   }
+  if(c.fin==='bleue')LEGS.push({t:'bot',m:pM,last:true}); // on contourne la bouée de départ avant d'aller couper l'arrivée
   LEGS.push({t:'fin'});
   const nm={'1':'la bouée au vent 1','1a':'la bouée de dégagement 1a','4':'la bouée sous le vent 4','4S':'la bouée 4S','4P':'la bouée 4P'};
   MARKS=[...CM.filter(m=>m.n!=='D').map(m=>({x:m.x,y:m.y,r:m.r,n:nm[m.n]})),{x:pin.x,y:pin.y,r:.6,n:'la bouée de départ'},{x:cb.x+3.5,y:-2.2,r:1.6,n:'le bateau comité'},{x:cb.x+3.5,y:0,r:1.9,n:'le bateau comité'},{x:cb.x+3.5,y:2.4,r:1.6,n:'le bateau comité'}];
+  if(c.fin==='bleue')MARKS.push({x:FL.x,y:FL.y1,r:.6,n:'la bouée bleue d’arrivée',late:true});
 }
 const legMarks=lg=>!lg?[]:lg.t==='gate'?[lg.a,lg.b]:lg.m?[lg.m]:[];
 function legText(lg){if(!lg)return'';const lap=CFG.laps>1&&lg.lap?` (tour ${lg.lap}/${CFG.laps})`:'';
-  return{top:'Bouée 1 à bâbord'+lap,off:'Dégagement 1a, à laisser à bâbord',bot:CFG.bot==='pin'?'Bouée de départ, à laisser à bâbord':'Bouée 4, à laisser à bâbord',gate:'Porte : passe entre 4S et 4P, puis contourne l’une des deux',fin:'Redescends et coupe la ligne d’arrivée'}[lg.t]}
+  return{top:'Bouée 1 à bâbord'+lap,off:'Dégagement 1a, à laisser à bâbord',bot:lg.last?'Bouée de départ à bâbord, puis l’arrivée sous le comité':lg.m&&lg.m.n==='D'?'Bouée de départ, à laisser à bâbord':'Bouée 4, à laisser à bâbord',gate:'Porte : passe entre 4S et 4P, puis contourne l’une des deux',fin:CFG.fin==='bleue'?'Coupe l’arrivée entre le comité et la bouée bleue':'Redescends et coupe la ligne d’arrivée'}[lg.t]}
 const n180=a=>((a+180)%360+360)%360-180;
 const rel=h=>n180(h-(G?G.wd:0)),absH=x=>n180(x+(G?G.wd:0));
 function windAt(t){const b=G.wb||0;if(G.sc||CFG.wind!=='osc')return b;return b+10*Math.sin(t*2*Math.PI/70+G.ph1)+4*Math.sin(t*2*Math.PI/27+G.ph2)}
@@ -293,7 +297,7 @@ function save(){try{localStorage.setItem('regate-regles',JSON.stringify(saved))}
 
 /* colours from CSS */
 const C={},probe=$('probe');
-function readColors(){for(const k of ['paper','ink','muted','navy','ripple','sea','glint','gust','paw','shade','blue','pblue','yel','pyel','grn','pgrn','pink','ppink','pur','ppur','tea','ptea','gry','pgry','snd','psnd','orange','red','green']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
+function readColors(){for(const k of ['paper','ink','muted','navy','ripple','sea','glint','gust','paw','shade','blue','pblue','yel','pyel','grn','pgrn','pink','ppink','pur','ppur','tea','ptea','gry','pgry','snd','psnd','orange','red','green','fbuoy']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
 readColors();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
 const themeObs=new MutationObserver(readColors);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
@@ -455,7 +459,7 @@ function interactions(dt){
   // marks (rule 31)
   for(const b of act){
     b.markCool=Math.max(0,b.markCool-dt);if(b.markCool>0)continue;
-    for(const m of MARKS){if(circles(b).some(p=>Math.hypot(p[0]-m.x,p[1]-m.y)<p[2]+m.r)){
+    for(const m of MARKS){if(m.late&&G.t<60)continue;if(circles(b).some(p=>Math.hypot(p[0]-m.x,p[1]-m.y)<p[2]+m.r)){
       b.markCool=5;const px=b.x-m.x,py=b.y-m.y,mm=Math.hypot(px,py)||1;b.x+=px/mm*.8;b.y+=py/mm*.8;b.v*=.4;
       if(b.player&&!G.ff)markIncident(b,m);else givePen(b,360);
       break}}
@@ -498,7 +502,7 @@ function aiRel(b){
   const lg=LEGS[b.leg];
   if(lg.t==='gate'){if(!b.gs){if(b.y<lg.a.y-35)return aim(b,{x:b.fx*.6,y:lg.a.y-30});b.gs=dist(b,lg.a)<dist(b,lg.b)?'a':'b'}return rounding(b,lg,lg[b.gs],b.gs==='a'?-1:1)}
   if(lg.t!=='fin')return rounding(b,lg,lg.m,1);
-  return aim(b,{x:b.fx,y:20});
+  return aim(b,CFG.fin==='bleue'?{x:FL.x+8,y:(FL.y0+FL.y1)/2+b.fx*.25}:{x:b.fx,y:20});
 }
 /* contournement d'une bouée : on vise le point de passage, puis on tourne autour à 3,5 m (side 1 = bouée à bâbord) */
 function passVec(lg,m,side){ // direction d'arrivée A et côté (rx,ry) où le bateau passe
@@ -575,7 +579,7 @@ function progress(b){
     else if(lg.t==='gate'){const y=lg.a.y;
       if(b.py<y&&b.y>=y&&b.x>lg.a.x&&b.x<lg.b.x){b.sub=1;if(b.player&&!G.ff)toast('Dans la porte : contourne 4S ou 4P')}
       if(b.py>=y&&b.y<y){if(b.sub&&(b.x<lg.a.x||b.x>lg.b.x)){done=true;m=b.x<lg.a.x?lg.a:lg.b}else if(b.sub){b.sub=0;if(b.player&&!G.ff)toast('Contourne une des bouées de la porte (règle 28)')}}}
-    else if(b.pby<0&&by>=0&&inLine(bx)){b.fin=G.t;if(b.pen>0)b.dsq=true;if(b.player&&!G.ff&&!G.sc){horn(.5);finish()}}
+    else if(CFG.fin==='bleue'?b.pbx<FL.x&&bx>=FL.x&&by>FL.y0&&by<FL.y1:b.pby<0&&by>=0&&inLine(bx)){b.fin=G.t;if(b.pen>0)b.dsq=true;if(b.player&&!G.ff&&!G.sc){horn(.5);finish()}}
     if(done){
       b.leg++;b.sub=0;b.gs=null;b.orb=0;b.back2=0;b.legT=G.t;
       b.clr=lg.t==='top'||lg.t==='off'?{x:m.x-6,y:m.y+6}:lg.t==='bot'?{x:m.x+7,y:m.y+3}:null;
@@ -853,6 +857,8 @@ function scenery(g,k,dense){
   g.strokeStyle=C.ink;g.setLineDash([2/k,3/k]);g.beginPath();g.moveTo(pin.x,pin.y);g.lineTo(cb.x,cb.y);g.stroke();
   if(dense){g.strokeStyle=C.muted;g.setLineDash([6/k,6/k]);g.globalAlpha=.6;g.beginPath();for(const q of[135,-135]){const an=(G.wd+q)*D;g.moveTo(mark.x,mark.y);g.lineTo(mark.x+Math.sin(an)*155,mark.y-Math.cos(an)*155)}g.stroke();g.globalAlpha=1}
   g.setLineDash([]);
+  if(CFG.fin==='bleue'&&(!G||G.sc==null)&&(g!==cx||G.t>=60)){g.strokeStyle=C.ink;g.setLineDash([2/k,3/k]);g.beginPath();g.moveTo(FL.x,FL.y0);g.lineTo(FL.x,FL.y1);g.stroke();g.setLineDash([]);
+    g.beginPath();g.arc(FL.x,FL.y1,.6,0,7);g.fillStyle=C.fbuoy;g.fill();g.lineWidth=1/k;g.stroke()}
   committee(g,k);buoy(g,pin.x,pin.y,.6,k);
   g.font=`${13/k}px Arial`;g.textAlign='left';g.textBaseline='middle';
   for(const m of CM){if(m.n==='D')continue;buoy(g,m.x,m.y,m.r,k);g.fillStyle=C.ink;g.fillText(m.n,m.x+m.r+1.2,m.y-m.r-1)}
@@ -930,7 +936,7 @@ function draw(now){
   // HUD
   cx.setTransform(DPR,0,0,DPR,0,0);
   // objective arrow
-  const lms=legMarks(LEGS[P.leg]);const tgt=!P.started||P.ocs?{x:Math.max(pin.x+4,Math.min(cb.x-4,P.x)),y:P.ocs?10:0}:lms.length?{x:lms.reduce((s,m)=>s+m.x,0)/lms.length,y:lms[0].y}:{x:0,y:0};
+  const lms=legMarks(LEGS[P.leg]);const tgt=!P.started||P.ocs?{x:Math.max(pin.x+4,Math.min(cb.x-4,P.x)),y:P.ocs?10:0}:lms.length?{x:lms.reduce((s,m)=>s+m.x,0)/lms.length,y:lms[0].y}:CFG.fin==='bleue'?{x:FL.x,y:(FL.y0+FL.y1)/2}:{x:0,y:0};
   const sx=ox+tgt.x*k,sy=oy+tgt.y*k;
   if(sx<0||sx>W||sy<0||sy>H){const ang=Math.atan2(sy-H*.55,sx-W/2),ex=Math.max(22,Math.min(W-22,W/2+Math.cos(ang)*W)),ey=Math.max(70,Math.min(H-60,H*.55+Math.sin(ang)*H));
     cx.save();cx.translate(ex,ey);cx.rotate(ang);cx.fillStyle=C.orange;cx.strokeStyle=C.ink;cx.lineWidth=1;cx.beginPath();cx.moveTo(12,0);cx.lineTo(-8,-9);cx.lineTo(-4,0);cx.lineTo(-8,9);cx.closePath();cx.fill();cx.stroke();cx.restore()}
@@ -966,7 +972,7 @@ function drawDiag(cnv,d){
 }
 
 /* classement : distance qui reste jusqu'à la prochaine marque */
-function legDist(b){const lg=LEGS[b.leg];if(!lg)return 0;if(lg.t==='fin')return Math.abs(b.y);const ms=legMarks(lg);return Math.min(...ms.map(m=>dist(b,m)))}
+function legDist(b){const lg=LEGS[b.leg];if(!lg)return 0;if(lg.t==='fin')return CFG.fin==='bleue'?Math.hypot(b.x-FL.x,b.y-(FL.y0+FL.y1)/2):Math.abs(b.y);const ms=legMarks(lg);return Math.min(...ms.map(m=>dist(b,m)))}
 /* HUD text */
 const fmtC=t=>{const s=Math.max(0,Math.ceil(Math.abs(t)));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 let lastHud='';
@@ -1036,7 +1042,7 @@ function renderCfg(){
   for(const sg of document.querySelectorAll('.seg[data-k]'))for(const bt of sg.children)bt.classList.toggle('on',String(c[sg.dataset.k])===bt.dataset.v);
   $('optBot').classList.toggle('dim',c.laps<2);
   buildCourse(c);
-  const xs=[pin.x,cb.x,...CM.map(m=>m.x)],ys=[0,mark.y],x0=Math.min(...xs)-14,x1=Math.max(...xs)+14,y0=mark.y-14,y1=14;
+  const xs=[pin.x,cb.x,...CM.map(m=>m.x)],ys=[0,mark.y],x0=Math.min(...xs)-14,x1=Math.max(...xs)+14,y0=mark.y-14,y1=c.fin==='bleue'?32:14;
   const k=Math.min(300/(x1-x0),170/(y1-y0)),X=x=>10+(x-x0)*k+(300-(x1-x0)*k)/2,Y=y=>10+(y-y0)*k;
   const pts=[[0,8]];
   for(const lg of LEGS){const m=lg.m;
@@ -1044,15 +1050,16 @@ function renderCfg(){
     else if(lg.t==='off')pts.push([m.x+2,m.y-7],[m.x-7,m.y]);
     else if(lg.t==='bot')pts.push([m.x-6,m.y-2],[m.x+2,m.y+7]);
     else if(lg.t==='gate')pts.push([lg.a.x+4,lg.a.y+7],[lg.a.x-5,lg.a.y+2]);
-    else pts.push([0,8])}
+    else pts.push(c.fin==='bleue'?[FL.x+6,(FL.y0+FL.y1)/2]:[0,8])}
   let h=`<text x="12" y="20" font-size="12" fill="currentColor">Vent</text><path d="M24 26 v22 m-5 -7 l5 7 l5 -7" stroke="currentColor" fill="none" stroke-width="1.5"/>`;
   h+=`<line x1="${X(pin.x)}" y1="${Y(0)}" x2="${X(cb.x)}" y2="${Y(0)}" stroke="currentColor" stroke-dasharray="2 3"/>`;
   h+=`<polyline points="${pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}" fill="none" stroke="#5b86c9" stroke-dasharray="4 3"/>`;
   for(const m of CM)if(m.n!=='D')h+=`<circle cx="${X(m.x)}" cy="${Y(m.y)}" r="4.5" fill="#e3905c" stroke="currentColor"/><text x="${X(m.x)+7}" y="${Y(m.y)-6}" font-size="12" fill="currentColor">${m.n}</text>`;
   h+=`<circle cx="${X(pin.x)}" cy="${Y(0)}" r="3.5" fill="#e3905c" stroke="currentColor"/><rect x="${X(cb.x)}" y="${Y(0)-5}" width="16" height="10" rx="4" fill="#ccc" stroke="currentColor"/>`;
-  h+=`<text x="${X(0)}" y="${Y(0)+18}" font-size="11" text-anchor="middle" fill="currentColor">départ et arrivée</text>`;
+  if(c.fin==='bleue')h+=`<line x1="${X(FL.x)}" y1="${Y(FL.y0)}" x2="${X(FL.x)}" y2="${Y(FL.y1)}" stroke="currentColor" stroke-dasharray="2 3"/><circle cx="${X(FL.x)}" cy="${Y(FL.y1)}" r="3.5" fill="#3f7fd6" stroke="currentColor"/>`;
+  h+=`<text x="${X(0)}" y="${Y(0)+18}" font-size="11" text-anchor="middle" fill="currentColor">${c.fin==='bleue'?'départ':'départ et arrivée'}</text>`;
   $('prev').innerHTML=h;
-  $('prev').setAttribute('aria-label','Parcours : '+LEGS.map(l=>l.t==='fin'?'arrivée':l.t==='gate'?'porte 4':l.m.n==='D'?'bouée de départ':'bouée '+l.m.n).join(', '));
+  $('prev').setAttribute('aria-label','Parcours : '+LEGS.map(l=>l.t==='fin'?(c.fin==='bleue'?'arrivée sous le comité':'arrivée'):l.t==='gate'?'porte 4':l.m.n==='D'?'bouée de départ':'bouée '+l.m.n).join(', '));
 }
 for(const sg of document.querySelectorAll('.seg[data-k]'))sg.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const c=cfgNow();c[sg.dataset.k]=sg.dataset.k==='laps'?+bt.dataset.v:bt.dataset.v;saved.cfg=c;save();renderCfg()});
 renderCfg();setMode(saved.mode||'race');
