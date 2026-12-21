@@ -180,6 +180,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   </div>
   <div id="raceBox">
   <p>Choisis ton parcours, puis prends le départ face à tes concurrents. Ils t’apprennent les règles de course en naviguant.</p>
+  <p class="note">Première fois ? Commence par le <b>Tutoriel</b>. Pendant la course, le bouton <b>Pause</b> explique les commandes et les règles.</p>
   <svg class="course" id="prev" viewBox="0 0 320 190" role="img" aria-label="Schéma du parcours choisi"></svg>
   <div class="cfg" id="cfg">
     <div class="opt"><span>Bouée au vent</span><div class="seg" data-k="top"><button data-v="simple">Simple</button><button data-v="offset">Avec dégagement 1a</button></div></div>
@@ -196,15 +197,6 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div class="opt"><span>Ligne de départ</span><div class="seg" data-k="line"><button data-v="equerre">Perpendiculaire au vent</button><button data-v="biais">Biaisée</button></div></div>
     <div class="opt"><span>Séquence de départ</span><div class="seg" data-k="seq"><button data-v="court">1 minute</button><button data-v="complet">5 minutes</button></div></div>
   </div>
-  <ul style="margin-top:14px">
-    <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, le nuage de points sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
-    <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton turquoise pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
-    <li>Au portant, le bouton <b>Spi</b> hisse ou affale le spinnaker : il fait gagner jusqu’à 20 % de vitesse, mais il freine et couche le bateau au près. Affale-le avant la bouée du bas. Tu peux aussi t’entraîner à l’envoyer avant le départ, comme en vrai. La <b>loupe</b> passe en vue large pour voir le parcours et choisir ton côté.</li>
-    <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
-    <li>Le bouton <b>Pause</b>, en haut à droite, permet de recommencer, d’abandonner ou de relire les règles.</li>
-    <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
-  </ul>
-  <p class="note" style="margin-top:10px">Jeu simplifié : il juge les règles 10 à 18, 22, 28, 29, 31 et 44, pas toutes les finesses (règles 19, 20…).</p>
   <div class="stick"><button class="more" id="moreHint" type="button">Plus de réglages plus bas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button class="go" id="startBtn">Départ</button></div>
   </div>
 </div></div>
@@ -237,6 +229,15 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <button class="go alt" id="snd">Couper le son</button>
   <button class="go alt" id="thTxt">Passer en sombre</button>
   <div class="two"><button class="go alt" id="restart">Recommencer ce parcours</button><button class="go alt" id="quit">Abandonner et changer de parcours</button></div>
+  <h2 style="margin-top:22px">Comment jouer</h2>
+  <ul>
+    <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, le nuage de points sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
+    <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton turquoise pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
+    <li>Au portant, le bouton <b>Spi</b> hisse ou affale le spinnaker : il fait gagner jusqu’à 20 % de vitesse, mais il freine et couche le bateau au près. Affale-le avant la bouée du bas. Tu peux aussi t’entraîner à l’envoyer avant le départ, comme en vrai. La <b>loupe</b> passe en vue large pour voir le parcours et choisir ton côté.</li>
+    <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
+    <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
+  </ul>
+  <p class="note">Jeu simplifié : il juge les règles 10 à 18, 22, 28, 29, 31 et 44, pas toutes les finesses (règles 19, 20…).</p>
   <h2 style="margin-top:22px">Les règles du jeu</h2>
   <p class="note">Résumé simplifié des Règles de course à la voile (chapitres 2 à 4). Le texte officiel fait foi.</p>
   <dl class="rules" id="rlist"></dl>
