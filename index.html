@@ -45,7 +45,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .inst small{white-space:nowrap}
 #hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;max-width:calc(100% - 110px)}
 #zb,#spb{position:absolute;right:10px;bottom:70px;width:48px;height:48px;border-radius:24px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:0 1px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
-#spb{bottom:126px;flex-direction:column;gap:0;font-size:11px;font-weight:700;line-height:1}#spb svg{width:22px;height:20px;stroke-width:1.8}#spb.on{background:var(--orange)}#spb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#spb{bottom:126px;flex-direction:column;gap:2px;font-size:10.5px;font-weight:600;line-height:1}#spb .spn{font-size:17px;font-weight:800;font-stretch:75%;letter-spacing:.01em}#spb.on{background:var(--orange)}#spb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 #zb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #zb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 .pill{background:var(--paper);border:1px solid var(--ink);border-radius:16px;padding:4px 11px;font-size:13.5px;line-height:1.3;box-shadow:0 1px 0 var(--ink)}
@@ -146,7 +146,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div id="toast"></div>
     <div class="pill" id="row"></div>
     <div id="tuc" hidden><b id="tut"></b><span id="tux"></span></div>
-    <button id="spb" hidden aria-label="Hisser le spi"><svg viewBox="0 0 24 22" aria-hidden="true"><path d="M5 19 C3 9 8 3 12 2 C16 3 21 9 19 19 C15 16 9 16 5 19Z"/></svg><span id="spt">Hisser</span></button>
+    <button id="spb" hidden aria-label="Hisser le spi"><b class="spn">Spi</b><span id="spt">hisser</span></button>
     <button id="zb" aria-label="Vue large : voir plus loin sur le parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path id="zbp" d="M7 10h6"/></svg></button>
   </main>
   <div class="ctl">
@@ -777,9 +777,9 @@ const TU=[
   chk:(d,dt,twa)=>{d.k=twa>150?(d.k||0)+dt:0;return d.k>=1}},
  {n:'Empanner',t:'Empanne : le bouton orange affiche maintenant « Empanner ». Appuie dessus : la bôme passe d’un bord à l’autre, vent arrière.',
   chk:(d,dt,twa)=>{d.tk??=P.tack;return P.tack!==d.tk&&twa>110}},
- {n:'Hisser le spi',t:'Hisse le spi : appuie sur le bouton rond « Hisser », à droite. Il faut 4 secondes pour l’envoyer. Regarde ta vitesse monter.',
+ {n:'Hisser le spi',t:'Hisse le spi : appuie sur le bouton rond « Spi », à droite. Il faut 4 secondes pour l’envoyer. Regarde ta vitesse monter.',
   chk:(d,dt)=>{d.k=P.spi>=.99?(d.k||0)+dt:0;return d.k>=1.5}},
- {n:'Affaler le spi',t:'Affale le spi avec le même bouton, « Affaler ». Au près, il freine et couche le bateau : on l’affale toujours avant de remonter au vent.',
+ {n:'Affaler le spi',t:'Affale le spi avec le même bouton « Spi », qui indique maintenant « affaler ». Au près, il freine et couche le bateau : on l’affale toujours avant de remonter au vent.',
   chk:()=>P.spi<=0&&!P.spiOn},
  {n:'Voir plus loin',t:'Appuie sur la loupe, en bas à droite, pour voir plus loin sur le parcours. Appuie encore pour revenir près de ton bateau.',
   chk:(d)=>{const z=!!saved.zoom;d.z??=z;if(z!==d.z){d.z=z;d.c=(d.c||0)+1}return d.c>=2}},
@@ -1089,7 +1089,7 @@ function hud(){
   const spv=CFG.spi!=='non'&&!G.sc&&!P.fin,spo=!!P.spiOn;
   const key=[leg,st,lofL,tkb,tks,rk,spv,spo].join('|');
   if(key!==lastHud){lastHud=key;$('leg').textContent=leg;$('st').textContent=st;$('ll').textContent=lofL;$('rl').textContent=lofR;$('tkb').textContent=tkb;$('tks').textContent=tks;$('tk').classList.toggle('pen',P.pen>0);$('rk').hidden=!rk;$('rk').textContent=rk;
-    $('spb').hidden=!spv;$('spb').classList.toggle('on',spo);$('spt').textContent=spo?'Affaler':'Hisser';$('spb').setAttribute('aria-label',spo?'Affaler le spi':'Hisser le spi');
+    $('spb').hidden=!spv;$('spb').classList.toggle('on',spo);$('spt').textContent=spo?'affaler':'hisser';$('spb').setAttribute('aria-label',spo?'Affaler le spi':'Hisser le spi');
     const pe=$('pen');if(P.pen>0){pe.style.display='block';pe.textContent=`Pénalité : ${P.pen/360} tour${P.pen>360?'s':''} à faire`}else pe.style.display='none'}
 }
 
