@@ -1205,7 +1205,7 @@ function renderRules(){$('rlist').innerHTML=ORDER.map(k=>`<dt><span class="num s
 let wasPaused=false;
 // mode d'emploi depuis le menu : la même fiche, sans les boutons de course
 $('helpBtn').addEventListener('click',()=>{renderRules();$('rh').hidden=true;$('pctl').hidden=true;$('rclose').textContent='Retour au menu';$('rules').classList.add('on');$('rules').querySelector('.panel').scrollTop=0});
-$('rulesBtn').addEventListener('click',()=>{$('rh').hidden=false;$('pctl').hidden=false;$('rclose').textContent='Reprendre';wasPaused=G.paused;G.paused=true;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc);$('restart').textContent=G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.tu?'Quitter le tutoriel':G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
+$('rulesBtn').addEventListener('click',()=>{$('rh').hidden=false;$('pctl').hidden=false;$('rclose').textContent='Reprendre';wasPaused=G.paused;G.paused=true;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc);$('rgo').textContent=G.tu?'Reprendre le tutoriel':G.sc?'Reprendre la situation':'Reprendre la régate';$('restart').textContent=G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.tu?'Quitter le tutoriel':G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
 const sndTxt=()=>{$('snd').textContent=saved.mute?'Remettre le son':'Couper le son'};sndTxt();
 $('snd').addEventListener('click',()=>{saved.mute=!saved.mute;save();sndTxt();if(!saved.mute)sfx('beep')});
 $('skip').addEventListener('click',()=>{G.t=-60;G.sig.warn=G.sig.prep=1;$('rclose').click()});
