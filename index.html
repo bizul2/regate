@@ -95,6 +95,13 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 :root[data-theme=dark] .more{color:#a9c0d4}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .more{color:#a9c0d4}}
 .hw{margin-top:22px}#rh[hidden]+#pctl+.hw{margin-top:0}
 #rclose{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 14px -2px var(--paper),0 22px 0 4px var(--paper)}
+#rotate{display:none}
+@media (orientation:landscape) and (max-height:500px){
+#rotate{display:flex;position:fixed;inset:0;z-index:999;background:var(--paper);color:var(--ink);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;font-weight:600;font-size:19px;line-height:1.3;padding:20px}
+#rotate svg{width:64px;height:64px;color:var(--navy);animation:rot 2.4s ease-in-out infinite}
+#rotate small{font-weight:400;font-size:15px;color:var(--muted)}}
+@keyframes rot{0%,30%{transform:rotate(-90deg)}60%,100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){#rotate svg{animation:none}}
 .go.help{height:44px;font-size:15px;margin:0 0 14px}
 .go.alt{background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-weight:600}
 #dg,#jdg{width:100%;height:250px;display:block;border:1px solid var(--muted);border-radius:10px;margin:4px 0 12px}
@@ -256,6 +263,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <button class="go" id="again">Choisir une nouvelle régate</button>
 </div></div>
 
+<div id="rotate" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Tourne le téléphone en position verticale<small>Régate des règles se joue en mode portrait.</small></div>
 <div id="probe" style="display:none"></div>
 
 <script>
@@ -1149,6 +1157,9 @@ const ipan=document.querySelector('#intro .panel');
 function moreHint(){const c=$('cfg'),last=c.lastElementChild;if(!last)return;const r=last.getBoundingClientRect(),b=$('startBtn').getBoundingClientRect();$('moreHint').classList.toggle('off',r.bottom<b.top+4)}
 ipan.addEventListener('scroll',moreHint,{passive:true});addEventListener('resize',moreHint);
 $('moreHint').addEventListener('click',()=>{$('cfg').children[Math.min(5,$('cfg').children.length-1)].scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'})});
+// en paysage sur un téléphone : écran « Tourne le téléphone », et la course se met en pause
+const landMQ=matchMedia('(orientation:landscape) and (max-height:500px)');
+landMQ.addEventListener('change',e=>{if(!e.matches)return;inL=inR=0;const open=['intro','card','rules','end','jury'].some(id=>$(id)&&$(id).classList.contains('on'));if(!open&&!G.paused&&!G.done)$('rulesBtn').click()});
 function tuOff(){$('main').classList.remove('tuto');$('tuc').hidden=true}
 function cfgNow(){return{...CFG0,...(saved.cfg||{})}}
 function setMode(m){saved.mode=m;save();requestAnimationFrame(moreHint);for(const bt of $('mode').children)bt.classList.toggle('on',bt.dataset.m===m);$('scBox').hidden=m!=='sc';$('tuBox').hidden=m!=='tu';if(m==='tu')renderTu();$('juBox').hidden=m!=='ju';$('raceBox').hidden=m!=='race';if(m==='sc')renderSc();if(m==='ju')renderJu()}
