@@ -23,7 +23,7 @@
 --grn:#8fc59c;--pgrn:light-dark(#edf6ef,#213629);--pink:#e3a2b2;--ppink:light-dark(#fbf0f2,#3d2a30);
 --pur:#ab93d8;--ppur:light-dark(#f2eefa,#30283f);--tea:#6cc3c0;--ptea:light-dark(#e9f6f5,#1f3534);--gry:#aab4be;--pgry:light-dark(#f1f3f5,#2c3136);--snd:#cfa77c;--psnd:light-dark(#f8f1e9,#3a2f24);
 --fbuoy:#3f7fd6;
---orange:#e3905c;--red:#b9524f;--green:#3d8660}
+--orange:#e3905c;--act:#11a596;--red:#b9524f;--green:#3d8660}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -35,7 +35,7 @@ header{background:var(--band);color:#fff;display:flex;align-items:center;gap:12p
 #leg{flex:1;font-size:14px;line-height:1.25;opacity:.92}
 button{font:inherit;color:inherit;cursor:pointer}
 .hb{background:#ffffff1f;border:1px solid #ffffff40;color:#fff;border-radius:22px;padding:0 16px;height:44px;font-weight:600;font-size:15px}
-.hb:focus-visible,.ctl button:focus-visible,.go:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.hb:focus-visible,.ctl button:focus-visible,.go:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 main{position:relative;background:var(--paper);overflow:hidden;touch-action:none}
 canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .inst{display:flex;gap:12px;background:var(--paper);border:1px solid var(--ink);border-radius:14px;padding:5px 12px 6px;box-shadow:0 1px 0 var(--ink)}
@@ -45,9 +45,9 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 .inst small{white-space:nowrap}
 #hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;max-width:calc(100% - 110px)}
 #zb,#spb{position:absolute;right:10px;bottom:70px;width:48px;height:48px;border-radius:24px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:0 1px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
-#spb{bottom:126px;flex-direction:column;gap:2px;font-size:10.5px;font-weight:600;line-height:1}#spb .spn{font-size:17px;font-weight:800;font-stretch:75%;letter-spacing:.01em}#spb.on{background:var(--orange)}#spb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#spb{bottom:126px;flex-direction:column;gap:2px;font-size:10.5px;font-weight:600;line-height:1}#spb .spn{font-size:17px;font-weight:800;font-stretch:75%;letter-spacing:.01em}#spb.on{color:#fff;background:var(--act)}#spb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 #zb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-#zb:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#zb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .pill{background:var(--paper);border:1px solid var(--ink);border-radius:16px;padding:4px 11px;font-size:13.5px;line-height:1.3;box-shadow:0 1px 0 var(--ink)}
 #row{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(94%,440px);text-align:center;font-size:15px;font-weight:600;padding:8px 14px;border-radius:14px;display:none;pointer-events:none}
 #tuc{position:absolute;left:10px;right:68px;bottom:12px;background:var(--paper);border:1.5px solid var(--ink);border-radius:14px;padding:9px 12px 10px;font-size:14.5px;line-height:1.35;box-shadow:0 1px 0 var(--ink);pointer-events:none}
@@ -66,7 +66,7 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .ctl .ar{width:34px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ctl button small{font-size:13px;opacity:.85}
 .ctl button.on{background:#ffffff40}
-#tk{background:var(--orange);color:#1a1206}
+#tk{background:var(--act);color:#fff}
 #tk.pen{background:var(--red);color:#fff}
 .sheet{position:fixed;inset:0;background:#0a0f2bcc;display:none;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px);z-index:5}
 .sheet.on{display:flex}
@@ -86,7 +86,7 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .panel p{margin:0 0 10px}
 .panel ul{margin:0 0 12px;padding-left:20px}
 .panel li{margin-bottom:4px}
-.go{width:100%;height:52px;border-radius:14px;border:0;background:var(--orange);color:#1a1206;font-weight:800;font-size:17px;margin-top:6px}
+.go{width:100%;height:52px;border-radius:14px;border:0;background:var(--act);color:#fff;font-weight:800;font-size:17px;margin-top:6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two .go{height:auto;min-height:52px;padding:6px 8px;font-size:15px;line-height:1.2}
 .go.alt{background:transparent;border:1.5px solid var(--ink);color:var(--ink);font-weight:600}
@@ -111,12 +111,12 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 .seg button{flex:1;min-height:44px;border:0;background:transparent;font-size:15px;padding:0 6px;border-left:1px solid var(--muted)}
 .seg button:first-child{border-left:0}
 .seg button.on{background:var(--navy);color:light-dark(#fff,#0f1519);font-weight:700}
-.seg button:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+.seg button:focus-visible{outline:3px solid var(--act);outline-offset:-3px}
 .mode{margin:4px 0 12px}
 .ia{width:26px;height:19px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .sclist{list-style:none;padding:0!important;margin:0 0 12px!important;display:grid;gap:8px}
 .sclist button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:1.5px solid var(--ink);border-radius:14px;padding:10px 12px;min-height:56px}
-.sclist button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.sclist button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .sclist b{display:block;font-weight:800;font-stretch:80%;font-size:18px;line-height:1.1}
 .sclist small{display:block;font-size:13.5px;color:var(--muted);line-height:1.3;margin-top:2px}
 .sclist .ok{margin-left:auto;color:var(--green);font-weight:700;font-size:13px;white-space:nowrap}
@@ -124,7 +124,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 .jq{font-weight:700;margin:14px 0 6px!important}
 .ans{display:grid;gap:8px}
 .ans button{min-height:48px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;font-weight:600;font-size:15px;text-align:left;padding:8px 12px;display:flex;align-items:center;gap:4px}
-.ans button:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.ans button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .ans button:disabled{cursor:default;opacity:.55}
 .ans button.right{background:var(--green);border-color:var(--green);color:#fff;opacity:1}
 .ans button.wrong{background:var(--red);border-color:var(--red);color:#fff;opacity:1}
@@ -194,8 +194,8 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   </div>
   <button class="go" id="startBtn">Départ</button>
   <ul style="margin-top:14px">
-    <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, la traînée claire sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
-    <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton orange pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
+    <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, le nuage de points sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
+    <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton turquoise pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
     <li>Au portant, le bouton <b>Spi</b> hisse ou affale le spinnaker : il fait gagner jusqu’à 20 % de vitesse, mais il freine et couche le bateau au près. Affale-le avant la bouée du bas. Tu peux aussi t’entraîner à l’envoyer avant le départ, comme en vrai. La <b>loupe</b> passe en vue large pour voir le parcours et choisir ton côté.</li>
     <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
     <li>Le bouton <b>Pause</b>, en haut à droite, permet de recommencer, d’abandonner ou de relire les règles.</li>
@@ -771,11 +771,11 @@ const TU=[
   set:()=>tuPlace(0,-70,90),chk:(d)=>{const dh=n180(P.h-d.h0);d.l=Math.min(d.l??0,dh);d.r=Math.max(d.r??0,dh);return d.l<-30&&d.r>30}},
  {n:'Aller au près',t:'Lofe jusqu’au près : en haut, l’« Angle au vent » doit être entre 40° et 52°. Garde ce cap 3 secondes. Plus près du vent, la voile faseye et le bateau s’arrête.',
   chk:(d,dt,twa)=>{d.k=twa>=40&&twa<=52?(d.k||0)+dt:0;return d.k>=3}},
- {n:'Virer de bord',t:'Vire de bord : appuie sur le gros bouton orange « Virer ». Le bateau passe face au vent et repart au près sur l’autre amure. Chaque virement coûte un peu de vitesse.',
+ {n:'Virer de bord',t:'Vire de bord : appuie sur le gros bouton turquoise « Virer ». Le bateau passe face au vent et repart au près sur l’autre amure. Chaque virement coûte un peu de vitesse.',
   chk:(d,dt,twa)=>{d.tk??=P.tack;return P.tack!==d.tk&&!P.tacking&&twa<90}},
  {n:'Abattre au vent arrière',t:'Abats jusqu’au vent arrière : l’angle au vent doit dépasser 150°. Le vent pousse alors le bateau par l’arrière.',
   chk:(d,dt,twa)=>{d.k=twa>150?(d.k||0)+dt:0;return d.k>=1}},
- {n:'Empanner',t:'Empanne : le bouton orange affiche maintenant « Empanner ». Appuie dessus : la bôme passe d’un bord à l’autre, vent arrière.',
+ {n:'Empanner',t:'Empanne : le bouton turquoise affiche maintenant « Empanner ». Appuie dessus : la bôme passe d’un bord à l’autre, vent arrière.',
   chk:(d,dt,twa)=>{d.tk??=P.tack;return P.tack!==d.tk&&twa>110}},
  {n:'Hisser le spi',t:'Hisse le spi : appuie sur le bouton rond « Spi », à droite. Il faut 4 secondes pour l’envoyer. Regarde ta vitesse monter.',
   chk:(d,dt)=>{d.k=P.spi>=.99?(d.k||0)+dt:0;return d.k>=1.5}},
