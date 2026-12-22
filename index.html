@@ -1483,7 +1483,7 @@ function wsOpen(id){ // la mise en contact ; on la garde ouverte pour pouvoir se
   clearInterval(NET.hb);NET.hb=setInterval(()=>{if(ws.readyState===1)ws.send('{"type":"HEARTBEAT"}')},5000);
   ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
     if(m.type==='OPEN')NET.role==='host'?hostReady():call();
-    else if(m.type==='ID-TAKEN'&&NET.role==='host'){NET.tok=null;create()}
+    else if(m.type==='ID-TAKEN'&&NET.role==='host'){if(NET.up)return;NET.tok=null;create()}
     else if(m.type==='OFFER'&&NET.role==='host')answer(m.src,m.payload);
     else if(m.type==='ANSWER'&&NET.role==='guest'){if(m.payload?.connectionId===cid(NET.who,NET.try))NET.pc?.setRemoteDescription(m.payload.sdp).catch(()=>{})}
     else if(m.type==='EXPIRE'&&NET.role==='guest'&&!NET.on)dst('Aucune régate avec ce code. Vérifie-le avec l’autre joueur, qui doit garder sa page ouverte.')};
@@ -1501,14 +1501,14 @@ function mkPc(){const old=NET.pc;if(old){NET.pc=null;old.close()}
   return pc}
 /* côté créateur */
 function create(){NET.role='host';NET.code=Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVXYZ'[Math.random()*22|0]).join('');lobby();wsOpen('rdr-'+NET.code)}
-function hostReady(){lobby()}
+function hostReady(){NET.up=true;if(!G.duo)lobby()} // en pleine course, la mise en contact se rétablit sans rien toucher
 async function answer(src,q){
   const i=q?.metadata;if(!i||typeof i.who!=='string'||!q.sdp)return;
   const no=i.v!==V?'v':alive()&&i.who!==NET.peer?'full':null;if(!no)NET.peer=i.who;
   const pc=no?new RTCPeerConnection(ICE):mkPc();
   if(no){const c=pc.createDataChannel('ev',{negotiated:true,id:1});c.onopen=()=>{c.send(JSON.stringify({k:'no',c:no}));setTimeout(()=>pc.close(),1500)}}
   try{await pc.setRemoteDescription(q.sdp);await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);wsSend({type:'ANSWER',dst:src,payload:{sdp:sdpOf(pc),type:'data',connectionId:q.connectionId,browser:'web'}})}catch(e){}}
-function guestIn(){if(G.duo&&!G.done){sendInit();back()}else lobby()}
+function guestIn(){if(G.duo&&!G.done){boats[1].left=false;sendInit();back()}else lobby()}
 function sendInit(){duoSend({k:'init',v:V,rid:G.rid,cfg:CFG,wb:G.wb,ph1:G.ph1,ph2:G.ph2,t:G.t,x:!!G.xOn})}
 function setBoats(){boats[0].name='Bleu';const o=boats[1],b=boats[1]=mk({...SPECS[1],player:1},1,o.x,o.y,o.h);b.net=1}
 function startDuo(){audio();tuOff();reset({cfg:{...cfgNow(),seq:'court'}});G.duo=G.host=true;G.rid=Math.random().toString(36).slice(2);G.log=[];setBoats();NET.snT=0;
@@ -1532,13 +1532,28 @@ function hostTick(now){
 function snapAll(){return{k:'st',i:NET.sn=(NET.sn||0)+1,t:r2(G.t),g:[r2(G.gx),r2(G.gy)],h:boats[1].hint&&!boats[1].fin?boats[1].hint:0,
   b:boats.map(b=>[r2(b.x),r2(b.y),r2(b.h),r2(b.v),b.tack==='S'?1:0,b.tacking?1:0,b.pen,Math.round(b.penAcc),b.started?1:0,b.ocs?1:0,b.leg,r2(b.spi||0),b.spiOn?1:0,b.fin==null?null:r2(b.fin),r2(b.sh||0),b.shBy?b.shBy.id:-1,r2(b.gu||0),r2(b.lastTackT),b.pens,b.st==null?null:r2(b.st),b.bubble&&G.t<b.bubble.until?b.bubble.txt:0])}}
 function duoFin(b){tell(b,boats.some(o=>o!==b&&o.player&&!o.fin)?'Arrivé ! On attend l’autre joueur':'Arrivé !');if(b===P)horn(.5);else duoSend({k:'horn'})}
-function duoEnd(){duoSend({k:'end',b:boats.map(b=>({fin:b.fin,dsq:b.dsq,pens:b.pens,lt:b.lt||[],st:b.st??null,nt:b.nt||0,oc:!!b.wasOcs}))})}
+function duoEnd(){duoDrop();duoSend({k:'end',b:boats.map(b=>({fin:b.fin,dsq:b.dsq,pens:b.pens,lt:b.lt||[],st:b.st??null,nt:b.nt||0,oc:!!b.wasOcs}))})}
 /* côté invité */
 function join(c){NET.role='guest';NET.code=c;lobby();if(!NET.ws)wsOpen('rdr-'+NET.who);else call()}
 async function call(){if(NET.on&&alive())return;const n=++NET.try;dst(G.duo?'':'Recherche de la régate…');const pc=mkPc();
   try{await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(n!==NET.try)return;wsSend({type:'OFFER',dst:'rdr-'+NET.code,payload:{sdp:sdpOf(pc),type:'data',connectionId:cid(NET.who,n),label:'regate',reliable:true,serialization:'json',browser:'web',metadata:{who:NET.who,v:V}}})}catch(e){}
   clearTimeout(NET.ct);NET.ct=setTimeout(()=>{if(!NET.on&&n===NET.try&&pc.signalingState==='stable')dst('Les deux téléphones n’arrivent pas à se joindre directement. Mettez-vous sur le même Wi-Fi, ou reliez l’un au partage de connexion de l’autre, puis réessayez.')},12000)}
-document.addEventListener('visibilitychange',()=>{if(!NET.role)return;inL=inR=0;if(NET.role==='guest')duoSend(document.hidden?{k:'a'}:{k:'p',t:performance.now(),r:Math.round(NET.rtt)})});
+document.addEventListener('visibilitychange',()=>{if(!NET.role)return;inL=inR=0;if(document.hidden)duoKeep();else if(NET.ws&&NET.ws.readyState===1&&performance.now()-(NET.hid||0)>20000)NET.ws.close();if(document.hidden)NET.hid=performance.now();if(NET.role==='guest')duoSend(document.hidden?{k:'a'}:{k:'p',t:performance.now(),r:Math.round(NET.rtt)})});
+addEventListener('pagehide',()=>duoKeep());
+/* l'iPhone peut décharger une page en arrière-plan : on garde la course de côté pour la retrouver au retour */
+const KEEP='regate-duo';
+function duoDrop(){try{localStorage.removeItem(KEEP)}catch(e){}}
+function duoKeep(){if(!G.duo||G.done){duoDrop();return}
+  const o={at:Date.now(),role:NET.role,code:NET.code,tok:NET.tok,peer:NET.peer,who:NET.who};
+  if(G.host)Object.assign(o,{cfg:CFG,G:{...G,seen:[...G.seen]},boats:boats.map(b=>({...b,shBy:null}))});
+  try{localStorage.setItem(KEEP,JSON.stringify(o))}catch(e){}}
+function duoRestore(){let o;try{o=JSON.parse(localStorage.getItem(KEEP)||'null')}catch(e){}duoDrop();
+  if(!o||!(Date.now()-o.at<9e5)||!/^[A-Z]{4}$/.test(o.code)||(DUO[1]&&DUO[1].toUpperCase()!==o.code))return false;
+  try{
+    if(o.role==='guest'){NET.who=o.who;join(o.code);return true}
+    reset({cfg:o.cfg,wb:o.G.wb});Object.assign(G,o.G,{seen:new Set(o.G.seen),paused:false});boats=o.boats;P=boats[0];pairs={};cam={x:P.x,y:P.y};
+    Object.assign(NET,{role:'host',code:o.code,tok:o.tok,peer:o.peer,snT:0,up:true});$('intro').classList.remove('on');wsOpen('rdr-'+o.code);toast('Course retrouvée. On attend l’autre joueur');return true
+  }catch(e){NET.role=null;reset();return false}}
 function lost(){NET.on=false;if(NET.role==='host'){if(!G.duo)lobby()}else{if(!G.duo&&!NET.no)dst('Liaison coupée. Nouvel essai…')}}
 setInterval(()=>{if(NET.role!=='guest')return;const now=performance.now();
   if(document.hidden)return;
@@ -1559,7 +1574,7 @@ function fromHost(m){
 function cleanCfg(c){const o={...CFG0},ok={top:['simple','offset'],bot:['mark','gate','pin'],len:['court','moyen','long'],wind:['stable','osc'],gust:['oui','non'],arrow:['oui','non'],line:['equerre','biais'],lvl:['debutant','club','expert'],n:['4','6','8'],spi:['oui','non'],fin:['ligne','bleue'],pen:['1','2']};
   for(const k in ok)if(ok[k].includes(c?.[k]))o[k]=c[k];o.laps=Math.max(1,Math.min(3,num(c?.laps,2)|0));o.arrow=cfgNow().arrow;return o}
 function guestInit(m){
-  if(G.duo&&G.rid===m.rid)return; // simple reprise après une coupure
+  if(G.duo&&G.rid===m.rid){NET.lastI=-1;NET.dh=[];return} // simple reprise après une coupure
   tuOff();for(const id of['end','card','rules','intro'])$(id).classList.remove('on');
   reset({cfg:cleanCfg(m.cfg),wb:num(m.wb)});Object.assign(G,{duo:true,host:false,rid:String(m.rid),log:[],ph1:num(m.ph1),ph2:num(m.ph2),t:num(m.t,-60),xOn:!!m.x});setBoats();P=boats[1];P.net=0;cam={x:P.x,y:P.y};
   if(G.t>-50)G.sig={warn:1,prep:1,one:1,bh:1,ten:G.t>-10,go:G.t>=0,ba:G.t>7};
@@ -1596,7 +1611,7 @@ function duoCard(e){const f=boats[e.f],o=boats[e.o],ps=(Array.isArray(e.pos)?e.p
   else{const tf=f.tack,to=o.tack;f.tack=ps[0][2].tack;o.tack=ps[1][2].tack;const sit=incSit(f,o,e.rule,e.kind,e.x?.[0],e.x?.[1]);f.tack=tf;o.tack=to;
     openCard(e.rule,R[e.rule][0],sit,R[e.rule][1],f===P?`Tu étais en faute. La pénalité était de ${p2T()} (règle 44.2).`:`${f.name} était en faute.`,f===P,{wd:num(e.wd),boats:[{b:f,pos:ps[0]},{b:o,pos:ps[1]}],bubble:{b:1,i:1,txt:HAIL[e.rule]||'Attention !'},contact:e.kind==='contact'})}
   $('cok').textContent='Retour au bilan'}
-function lobby(){ // le salon : avant la course, et entre deux courses
+function lobby(){duoDrop(); // le salon : avant la course, et entre deux courses
   if(G.duo){for(const id of['end','card','rules'])$(id).classList.remove('on');reset()}
   $('lk').hidden=true;$('intro').classList.remove('on');$('duo').classList.add('on');const h=NET.role==='host',ok=h&&alive();
   $('d0').hidden=!!NET.role;$('d1').hidden=!NET.role;$('dBig').textContent=h?NET.code:'';$('dShare').hidden=!h||ok;$('dGo').hidden=!ok;
@@ -1606,10 +1621,10 @@ $('dNew').addEventListener('click',()=>{audio();create()});
 $('dJoin').addEventListener('click',()=>{const c=$('dCode').value.trim().toUpperCase();audio();if(!/^[A-Z]{4}$/.test(c)){$('dCode').focus();return}$('dCode').blur();join(c)});
 $('dGo').addEventListener('click',()=>{if(alive())startDuo();else lobby()});
 $('dShare').addEventListener('click',async()=>{const url=location.origin+location.pathname+'?duo='+NET.code;try{if(navigator.share)await navigator.share({title:'Régate à deux',url});else{await navigator.clipboard.writeText(url);dst('Lien copié. En attente de l’autre joueur…')}}catch(e){}});
-$('dBack').addEventListener('click',()=>{duoSend({k:'bye'});location.href=location.pathname});
+$('dBack').addEventListener('click',()=>{duoDrop();duoSend({k:'bye'});location.href=location.pathname});
 if(DUO&&DUO[1])$('dCode').value=DUO[1].toUpperCase();
 
-function start(d){if(d&&d.saved)Object.assign(saved,d.saved);reset();renderCfg();if(DUO)lobby();requestAnimationFrame(frame)}
+function start(d){if(d&&d.saved)Object.assign(saved,d.saved);reset();renderCfg();if(DUO&&!duoRestore())lobby();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({saved}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
