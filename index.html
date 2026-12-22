@@ -109,6 +109,11 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .rl{border-left:3px solid var(--navy);padding-left:10px;font-size:15px}
 .ver{background:var(--pblue);border-radius:10px;padding:8px 12px}
 .ver.f{background:light-dark(#fde8e8,#4a1f22)}
+#bil h3{margin:18px 0 6px;font-size:17px}
+#blist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}#blist li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15px;line-height:1.4}
+#blist .n{width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}#blist .n.ok{background:var(--green)}#blist b{display:block}
+#bmap{display:block;width:100%;height:340px;border:1px solid var(--ink);border-radius:8px}
+#bpass{width:100%}
 .note{font-size:13px;color:var(--muted)}
 .rules dt{font-weight:800;margin-top:12px}
 .rules dd{margin:2px 0 0}
@@ -246,6 +251,8 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton turquoise pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
     <li>Au portant, le bouton <b>Spi</b> hisse ou affale le spinnaker : il fait gagner jusqu’à 20 % de vitesse, mais il freine et couche le bateau au près. Affale-le avant la bouée du bas. Tu peux aussi t’entraîner à l’envoyer avant le départ, comme en vrai. La <b>loupe</b> passe en vue large pour voir le parcours et choisir ton côté.</li>
     <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
+    <li>En Club et en Expert, chaque concurrent a son <b>style</b> : Jaune et Turquoise marquent (devant toi, ils virent quand tu vires), Vert et Sable jouent les bascules de vent, Rose et Gris attaquent (ils te lofent et te prennent le vent au portant), Violet cherche les risées.</li>
+    <li>Après l’arrivée, le <b>bilan</b> montre ta trace et les endroits où tu as perdu le plus de temps.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
   </ul>
   <p class="note">Jeu simplifié : il juge les règles 10 à 18, 21, 28, 29, 31 et 44 de l’édition 2025-2028, pas toutes les finesses (18.4, 19, 20…).</p>
@@ -259,8 +266,16 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <h2 id="et">Arrivée</h2>
   <table id="etab"></table>
   <p id="enote"></p>
+  <div id="bil" hidden>
+    <h3>Où tu as perdu du temps</h3>
+    <ol id="blist"></ol>
+    <canvas id="bmap" role="img" aria-label="Ta trace sur le parcours"></canvas>
+    <p class="note" id="bleg"></p>
+    <h3>Ta place à chaque passage</h3>
+    <table id="bpass"></table>
+  </div>
   <div class="two" id="scBtns" hidden><button class="go alt" id="scRetry">Rejouer</button><button class="go" id="scNext">Situation suivante</button></div>
-  <button class="go" id="again">Choisir une nouvelle régate</button>
+  <div class="stick"><button class="go" id="again">Choisir une nouvelle régate</button></div>
 </div></div>
 
 <div id="rotate" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>Tourne le téléphone en position verticale<small>Régate des règles se joue en mode portrait.</small></div>
@@ -274,6 +289,7 @@ const pin={x:-32,y:0}, cb={x:32,y:0}, FL={x:cb.x+3.5,y0:4.5,y1:26}; // arrivée 
 let mark={x:0,y:-180,n:'1',r:.9},CM=[],LEGS=[],MARKS=[];
 const CFG0={top:'simple',bot:'mark',laps:2,len:'moyen',wind:'stable',gust:'oui',arrow:'oui',line:'biais',lvl:'club',n:'4',spi:'oui',fin:'ligne',seq:'court'};
 const LVL={debutant:{sk:.9,ign:.35,hd:0,gr:[3,6]},club:{sk:.96,ign:.2,hd:7,gr:[1.5,3],ch:45.5,ev:7},expert:{sk:1.03,ign:.08,hd:4,gr:[.1,.6],ch:46,ev:5.5}};
+const STYLE={Jaune:'marquage',Vert:'bascules',Rose:'attaque',Violet:'risees',Turquoise:'marquage',Gris:'attaque',Sable:'bascules'};
 function buildCourse(c,wb=0){
   const Dw={court:120,moyen:180,long:250}[c.len]||180;
   mark={x:Math.round(Dw*Math.sin(wb*D)),y:-Math.round(Dw*Math.cos(wb*D)),n:'1',r:.9}; // la bouée au vent reste dans l'axe du vent moyen
@@ -335,7 +351,7 @@ const C={},probe=$('probe');
 function readColors(){for(const k of ['paper','ink','muted','navy','ripple','sea','glint','gust','paw','shade','lee','blue','pblue','yel','pyel','grn','pgrn','pink','ppink','pur','ppur','tea','ptea','gry','pgry','snd','psnd','orange','red','green','fbuoy']){probe.style.color=`var(--${k})`;C[k]=getComputedStyle(probe).color}}
 readColors();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
-const themeObs=new MutationObserver(readColors);themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const themeObs=new MutationObserver(()=>{readColors();if(G)drawMap()});themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 /* sound */
 let AC=null;
@@ -383,14 +399,14 @@ const tk=b=>b.tack==='S'?'tribord amures':'bâbord amures';
 
 /* state */
 let G,boats,P,pairs,CFG,cam={x:0,y:30};
-function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,tx:x-26,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,gybeT:-99,inTack:null,hitT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffH:0,script:null,forceIgn:false}}
+function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,tx:x-26,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,gybeT:-99,inTack:null,hitT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffTo:0,sty:null,shS:null,script:null,forceIgn:false}}
 function reset(){
   CFG={...CFG0,...(saved.cfg||{})};
   const wb=CFG.line==='biais'?(Math.random()<.5?-1:1)*Math.round(5+Math.random()*7):0;buildCourse(CFG,wb);
   G={wb,t:CFG.seq==='complet'?-300:-60,paused:true,ff:false,histT:0,sig:{},seen:new Set(saved.seen||[]),done:false,wd:0,ph1:Math.random()*6.3,ph2:Math.random()*6.3,xUntil:-1,sc:null,gx:Math.random()*600,gy:Math.random()*600};G.wd=windAt(G.t);
   const N=Math.max(2,Math.min(8,+CFG.n||4)),PX=[0,14,30,44,-14,58,-28,72],PY=[40,32,46,30,36,42,30,38];
   boats=Array.from({length:N},(_,i)=>mk(SPECS[i],i,PX[i],PY[i],i%2?-95:(i?95:90)));
-  const lv=LVL[CFG.lvl]||LVL.club;for(const b of boats)if(!b.player){b.sk=lv.sk;b.hd=lv.hd;b.ch=lv.ch||44;b.ev=lv.ev||8;if(CFG.lvl==='expert'){b.lane=45+Math.random()*30;b.lock=11}b.goR=lv.gr[0]+Math.random()*lv.gr[1];
+  const lv=LVL[CFG.lvl]||LVL.club;for(const b of boats)if(!b.player){b.sk=lv.sk;b.hd=lv.hd;b.ch=lv.ch||44;b.ev=lv.ev||8;b.sty=CFG.lvl==='debutant'?null:STYLE[b.name];if(b.sty==='bascules')b.hd=Math.max(2.5,b.hd*.75);if(b.sty==='risees')b.nose=1;if(CFG.lvl==='expert'){b.lane=45+Math.random()*30;b.lock=11}b.goR=lv.gr[0]+Math.random()*lv.gr[1];
     // les bons régatiers partent du côté favorisé ; on attend au vent de sa cible, puis on y descend tribord amures
     b.tx=wb&&CFG.lvl!=='debutant'?Math.sign(wb)*(CFG.lvl==='expert'?4+Math.random()*18:2+Math.random()*18):-22+Math.random()*44}
     // chacun sa place sur la ligne : au moins 8 m entre deux cibles
@@ -479,13 +495,17 @@ function ownMark(b,m){if(G.sc||G.tu)return true;if(m.free)return false;
   return is(lg)||(b.leg===0?start:is(pv))}
 function pairOf(a,b){const key=a.id<b.id?a.id+'-'+b.id:b.id+'-'+a.id;return pairs[key]||(pairs[key]={cool:0,ignore:false,near:false,room:null,m:null,ent:null,mode:null,late:false,keepId:null,acq:null,acqT:-99,hailed:false,okd:false,forced:false})}
 
+const hitsMark=(b,h,v)=>MARKS.some(m=>Math.hypot(m.x-b.x,m.y-b.y)<14&&(q=>q.t<3.5&&q.d<m.r+1.6)(cpa(b,h,v,{x:m.x,y:m.y,h:0,v:0})));
 function evade(b,o){
   let best=null,bd=-1;
   const cands=[20,-20,40,-40,60,-60,90,-90].map(dh=>n180(b.h+dh)).sort((x,y)=>{const dx=Math.abs(n180(x-b.h)),dy=Math.abs(n180(y-b.h));return dx-dy||Math.abs(rel(y))-Math.abs(rel(x))});
-  for(const h of cands){const v=Math.max(1.5,polar(Math.abs(rel(h)))*SPD*.85),c=cpa(b,h,v,o);if(c.d>(b.ev||8)-1||c.t>6)return h;if(c.d>bd){bd=c.d;best=h}}
+  if(b.sty&&b.started&&b.tack==='P'&&o.tack==='S'&&!b.tacking&&G.t-b.lastTackT>8&&LEGS[b.leg]?.t==='top'&&Math.abs(rel(b.h))<60&&dist(b,o)>3.2*L&&(across(b,LEGS[b.leg].m)>b.lane*.35||G.wd-G.wb>3))cands.unshift(absH(-46));
+  for(const h of cands){const v=Math.max(1.5,polar(Math.abs(rel(h)))*SPD*.85),c=cpa(b,h,v,o);if(hitsMark(b,h,v))continue;if(c.d>(b.ev||8)-1||c.t>6)return h;if(c.d>bd){bd=c.d;best=h}}
   return best;
 }
 
+const inZone=b=>b.started&&!b.fin&&zoneMarks(LEGS[b.leg]).some(m=>inZoneOf(b,m));
+const kcNear=b=>dist(b,P)<12*L;
 function interactions(dt){
   const act=boats.filter(b=>!b.fin);
   if(!G.ff){$('row').style.display='none'}
@@ -512,9 +532,10 @@ function interactions(dt){
     if(pr.r17!=null&&G.t>=0){const lw=a.id===pr.r17?a:b,pc=properTwa(lw)??pr.r17h;if(!lw.tacking)above=Math.min(pc,Math.max(pr.r17h,42))-Math.abs(rel(lw.h))}
     if(above>18&&live&&pr.cool<=0&&r.rule==='11'){const lw=a.id===pr.r17?a:b,wb=lw===a?b:a;
       if(lw.player){pr.cool=6;incident(lw,wb,'17','luff')}}
-    // a right-of-way AI may luff a windward player (rule 11, limited by 16 and 17)
-    if(!G.sc&&r.rule==='11'&&!r.row.player&&r.keep.player&&pr.r17!==r.row.id&&d<2*L&&!pr.luffed&&CFG.lvl!=='debutant'&&LEGS[r.row.leg]?.t==='top'&&r.row.started&&Math.random()<.004){
-      pr.luffed=true;const lw=r.row;lw.luffT=G.t+3;lw.luffH=absH((rel(lw.h)>=0?1:-1)*34);say(lw,'Lof !')}
+    // tactique : un concurrent sous le vent peut lofer celui qui le double au vent, en douceur (règle 16) et si la règle 17 le permet
+    if(!G.sc&&!G.tu&&r.rule==='11'&&r.row.sty&&r.row.started&&!r.row.pen&&pr.r17!==r.row.id&&d<2*L&&!pr.luffed&&!inZone(r.row)&&!inZone(r.keep)){
+      const lw=r.row,up=LEGS[lw.leg]?.t==='top',gain=(r.keep.v-lw.v)>.1||r.keep===P;
+      if(gain&&Math.random()<(lw.sty==='attaque'?.25:.08)*(r.keep===P?4:1)*dt){pr.luffed=true;lw.luffT=G.t+(up?1.8:2.5);lw.luffTo=(rel(lw.h)>=0?1:-1)*(up?36:Math.max(60,Math.abs(rel(lw.h))-32));if(kcNear(r.keep))say(lw,'Lof !')}}
     // rule 15 tracking
     if(pr.keepId!=null&&pr.keepId!==r.keep.id&&r.rule!=='18'&&r.rule!=='21'&&(G.t-Math.max(r.row.lastTackT,r.row.gybeT)<1.6||(r.rule==='11'&&pr.astern===r.row.id&&G.t-pr.ovT<2))){pr.acq=r.row.id;pr.acqT=G.t}
     pr.keepId=r.keep.id;
@@ -531,7 +552,7 @@ function interactions(dt){
     // 16.2 : au près, tribord ne doit pas abattre sur un bâbord qui passe déjà derrière lui
     if(c16?.bear&&rw.player&&live&&pr.cool<=0&&c.d<2.4&&c.t<1.6&&d<3*L){pr.cool=6;incident(rw,kc,'16','bear')}
     // keep-clear AI avoids
-    if(!kc.player&&kc.pen<=0&&!(pr.ignore&&rw.player)&&c.t<4.5&&c.d<(kc.ev||8)&&d<6*L){
+    if(!kc.player&&!kc.penGo&&!(pr.ignore&&rw.player)&&c.t<4.5&&c.d<(kc.ev||8)&&d<6*L){
       kc.avoid=evade(kc,rw);kc.avoidT=G.t+.8;
       if(rw.player&&!pr.okd&&d<4*L){pr.okd=true;say(kc,'OK !')}
     }
@@ -588,15 +609,41 @@ function givePen(b,deg){b.pen+=deg;b.pens++;b.penDir=rel(b.h)>=0?1:-1}
 let inL=0,inR=0,inT0=0,inLast=0;
 // barre progressive : un appui bref tourne de 1 à 2°, puis la rotation accélère jusqu'à pleine vitesse en 0,7 s
 function playerCmd(b){const c=inR-inL;if(c){b.auto=null;if(c!==inLast)inT0=G.t;inLast=c;return c*Math.min(1,.12+(G.t-inT0)/.8)}inLast=0;return b.auto?b.auto.dir:0}
+/* tactique : chaque concurrent a son style (niveaux Club et Expert) */
+const across=(b,q)=>{const w=G.wb*D;return(b.x-q.x)*Math.cos(w)+(b.y-q.y)*Math.sin(w)}; // écart en travers du vent moyen, >0 à droite
+const foes=(b,max)=>boats.filter(o=>o!==b&&!o.fin&&o.started&&!o.ocs&&o.leg===b.leg&&dist(o,b)<max);
+function beatTactic(b,p,s){ // renvoie l'amure voulue : 1 bâbord, -1 tribord
+  const cur=rel(b.h)>=0?1:-1,dm=dist(b,p),pro=CFG.lvl==='expert',me=legDist(b);
+  if(b.tacking||dm<28)return s;
+  const lift=(G.wd-G.wb)*-cur,since=G.t-b.lastTackT; // lift>0 : le vent nous adonne sur cette amure
+  // 1. marquage : devant, on reste sur la même amure que son poursuivant, entre lui et la bouée
+  if(b.sty==='marquage'&&since>5&&lift<7){
+    const c=foes(b,pro?70:55).filter(o=>legDist(o)>me+5).sort((x,y)=>(y===P?8:0)-(x===P?8:0)+legDist(x)-legDist(y))[0];
+    if(c){const cs=rel(c.h)>=0?1:-1;if(cs===cur)return c===P?cur:s;if(!c.tacking&&G.t-c.lastTackT>1.2&&(c===P||(since>10&&Math.abs(across(c,b))>12))){if(c===P&&dist(b,P)<14*L)say(b,'Je te marque !');return cs}}}
+  if(since<(b.lock||8))return s;
+  // 2. air pur : on ne reste pas longtemps dans le dévent d'un autre
+  if(b.sh>.14){b.shS??=G.t}else b.shS=null;
+  if(b.shS!=null&&G.t-b.shS>4){b.shS=null;if(!foes(b,14).some(o=>cur>0?across(o,b)<0:across(o,b)>0))return-cur}
+  return s}
+function runTactic(b,p,brg){ // au portant : cap voulu, en angle au vent
+  const sd=rel(b.h)>=0?1:-1,dm=dist(b,p);if(dm<40)return brg;
+  if(b.sh>.22){b.shS??=G.t}else if(b.shS!=null&&G.t-b.shS>4)b.shS=null;
+  if(b.shS!=null&&G.t-b.shS>1.5)return sd*Math.max(140,Math.min(158,Math.abs(brg)-14)); // on lofe un peu pour sortir du dévent
+  if(b.sty==='attaque'){ // on se place au vent de celui de devant pour lui couper le vent
+    const t=foes(b,9*L).filter(o=>legDist(o)<legDist(b)-1.6*L).sort((x,y)=>(y===P?9:0)-(x===P?9:0)+legDist(y)-legDist(x))[0];
+    if(t){const e=across(t,b);if(Math.abs(e)<5*L){const c=Math.abs(brg)>165?180:brg,h=n180(c-Math.max(-24,Math.min(24,e*4)));if(Math.abs(h)>135)return h}}}
+  return brg}
 function aim(b,p){
   const brg=rel(Math.atan2(p.x-b.x,-(p.y-b.y))/D),a=rel(b.h);
   const ch=b.ch||44;if(Math.abs(brg)<ch){let s=a>=0?1:-1;
     if(b.hd&&G.t-b.lastTackT>(b.lock||8)&&!b.tacking){const sh=G.wd-G.wb;if(s<0&&sh<-b.hd)s=1;else if(s>0&&sh>b.hd)s=-1}
-    if(b.hd&&gustsOn()&&G.t-b.lastTackT>12&&!b.tacking&&s===(a>=0?1:-1)){const look=h=>{const[fx,fy]=FW(absH(h));let g=0;for(const r of[12,24,36])g+=gustAt(b.x+fx*r,b.y+fy*r);return g};
-      if(look(-s*ch)>look(s*ch)+.9)s=-s}
+    if(b.hd&&gustsOn()&&G.t-b.lastTackT>12&&!b.tacking&&s===(a>=0?1:-1)){const nose=b.nose?.55:.9,look=h=>{const[fx,fy]=FW(absH(h));let g=0;for(const r of[12,24,36])g+=gustAt(b.x+fx*r,b.y+fy*r);return g};
+      if(look(-s*ch)>look(s*ch)+nose)s=-s}
+    if(b.sty&&b.started&&LEGS[b.leg]?.t==='top')s=beatTactic(b,p,s);
     if(s<0&&b.x<p.x-b.lane)s=1;else if(s>0&&b.x>p.x+b.lane)s=-1;return s*ch}
-  if(Math.abs(brg)>168)return(a>=0?1:-1)*168;
-  return brg;
+  let g=Math.abs(brg)>168?(a>=0?1:-1)*168:brg;
+  if(b.sty&&b.started&&!b.pen&&Math.abs(brg)>130&&LEGS[b.leg]&&LEGS[b.leg].t!=='top')g=runTactic(b,p,g);
+  return g;
 }
 function aiDesired(b){if(b.script){const v=b.script(G.t-(G.sc?G.sc.t0:0));if(v!=null)return absH(v)}return absH(aiRel(b))}
 function aiRel(b){
@@ -617,7 +664,7 @@ function aiRel(b){
   if(!b.started){if(b.y<16&&(b.x>cb.x-3||b.x<pin.x+3))return aim(b,{x:b.x>0?cb.x-9:pin.x+9,y:18});const lx=Math.max(pin.x+6,Math.min(cb.x-6,b.x));if(b.y<1)b.back=true;else if(b.y>8)b.back=false;return aim(b,{x:lx,y:b.back?14:-12})}
   if(b.clr){if(dist(b,b.clr)<6)b.clr=null;else return aim(b,b.clr)}
   const lg=LEGS[b.leg];
-  if(lg.t==='gate'){if(!b.gs){if(b.y<lg.a.y-35)return aim(b,{x:b.fx*.6,y:lg.a.y-30});b.gs=dist(b,lg.a)<dist(b,lg.b)?'a':'b'}return rounding(b,lg,lg[b.gs],b.gs==='a'?-1:1)}
+  if(lg.t==='gate'){if(!b.gs){if(b.y<lg.a.y-35)return aim(b,{x:b.fx*.6,y:lg.a.y-30});const cost=k=>dist(b,lg[k])+(b.sty?9*foes(b,45).filter(o=>o.gs===k&&legDist(o)<legDist(b)).length:0);b.gs=cost('a')<cost('b')?'a':'b'}return rounding(b,lg,lg[b.gs],b.gs==='a'?-1:1)}
   if(lg.t!=='fin')return rounding(b,lg,lg.m,1);
   return aim(b,CFG.fin==='bleue'?{x:FL.x+8,y:(FL.y0+FL.y1)/2+b.fx*.25}:{x:b.fx,y:20});
 }
@@ -635,6 +682,11 @@ function rounding(b,lg,m,side){
     if(dist(b,pp)<4||(d<8&&along>-1&&side2>0))b.orb=1;
     else{
       if(d<20&&along>-2&&side2<0)b.back2=1;else if(along<-7||d>=20)b.back2=0; // passé du mauvais côté : on revient sous la bouée
+      // au près : si on ne passe pas la bouée sur ce bord, on repart bâbord amures quelques longueurs plutôt que de pincer
+      if(lg.t==='top'&&!b.back2&&d<26&&along<-2){const[fx,fy]=FW(absH(-(b.ch||44))),clr=dy*fx-dx*fy; // écart entre la bouée et la route tribord amures
+        if(b.out){if(clr<4.6)return(b.ch||44);b.out=0}
+        else if(rel(b.h)<0&&!b.tacking&&clr<2.9&&clr>-6){b.out=1;return(b.ch||44)}
+      }else b.out=0;
       return aim(b,b.back2?{x:m.x-A.x*9+rx*2,y:m.y-A.y*9+ry*2}:pp)}
   }
   const ux=dx/d,uy=dy/d,c=1.4*(R-d)/R,vx=side*uy+c*ux,vy=-side*ux+c*uy;
@@ -650,8 +702,12 @@ function aiSpi(b){
 function aiCmd(b){
   aiSpi(b);
   let near=null;
-  if(b.pen>0){if(!b.penGo){near=MARKS.find(m=>Math.hypot(m.x-b.x,m.y-b.y)<m.r+9);if(!near)b.penGo=true}if(b.penGo)return b.penDir}
-  const des=near?(()=>{let a=rel(Math.atan2(b.x-near.x,-(b.y-near.y))/D);if(Math.abs(a)<60)a=(a>=0?1:-1)*60;return absH(a)})():G.t<b.avoidT&&b.avoid!=null?b.avoid:G.t<b.luffT?b.luffH:aiDesired(b);
+  if(b.pen>0){if(!b.penGo){ // règle 44.2 : bien se dégager des autres (et des marques), puis tourner sans attendre
+      b.penT??=G.t;near=MARKS.find(m=>Math.hypot(m.x-b.x,m.y-b.y)<m.r+9);
+      if(!near&&G.t-b.penT<12)near=boats.filter(o=>o!==b&&!o.fin&&dist(o,b)<16&&(dist(o,b)<9||cpa(b,b.h,0,o).d<7)).sort((p,q)=>dist(p,b)-dist(q,b))[0];
+      if(!near){b.penGo=true;b.penT=null}}
+    if(b.penGo)return b.penDir}
+  const des=G.t<b.avoidT&&b.avoid!=null&&!b.penGo?b.avoid:near?(()=>{let a=rel(Math.atan2(b.x-near.x,-(b.y-near.y))/D);if(Math.abs(a)<60)a=(a>=0?1:-1)*60;return absH(a)})():G.t<b.luffT?b.h+Math.max(-1.6,Math.min(1.6,n180(absH(b.luffTo)-b.h))):aiDesired(b);
   let d2=des;
   if(b.v>1)for(const m of MARKS){const dx=m.x-b.x,dy=m.y-b.y,dd=Math.hypot(dx,dy);if(dd>m.r+4.5)continue;
     const rel=n180(Math.atan2(dx,-dy)/D-b.h);if(Math.abs(rel)<45){d2=b.h+(rel>0?-50:50);break}}
@@ -688,7 +744,7 @@ function progress(b){
   const[fx,fy]=fwd(b),bx=b.x+fx*L/2,by=b.y+fy*L/2,sy=b.y-fy*L/2,inLine=x=>x>pin.x&&x<cb.x;
   if(G.t>=0&&!b.started&&!b.fin){
     if(b.ocs){if(by>0&&sy>0){b.ocs=false;if(b.player&&!G.ff)toast('Tu es revenu : reprends le départ')}}
-    else if(b.pby>0&&by<=0&&inLine(bx)){b.started=true;if(b.player&&!G.ff)toast('Bon départ !')}
+    else if(b.pby>0&&by<=0&&inLine(bx)){b.started=true;b.st=G.t;if(b.player&&!G.ff)toast('Bon départ !')}
   }
   const lg=LEGS[b.leg];
   if(b.started&&!b.fin&&lg){
@@ -700,6 +756,7 @@ function progress(b){
       if(b.py>=y&&b.y<y){if(b.sub&&(b.x<lg.a.x||b.x>lg.b.x)){done=true;m=b.x<lg.a.x?lg.a:lg.b}else if(b.sub){b.sub=0;if(b.player&&!G.ff)toast('Contourne une des bouées de la porte (règle 28)')}}}
     else if(CFG.fin==='bleue'?b.pbx<FL.x&&bx>=FL.x&&by>FL.y0&&by<FL.y1:b.pby<0&&by>=0&&inLine(bx)){b.fin=G.t;if(b.pen>0)b.dsq=true;if(b.player&&!G.ff&&!G.sc){horn(.5);finish()}}
     if(done){
+      (b.lt=b.lt||[])[b.leg]=G.t;
       b.leg++;b.sub=0;b.gs=null;b.orb=0;b.back2=0;b.legT=G.t;
       b.clr=lg.t==='top'||lg.t==='off'?{x:m.x-6,y:m.y+6}:lg.t==='bot'?{x:m.x+7,y:m.y+3}:null;
       if(b.player&&!G.ff){sfx('ding');toast(lg.t==='gate'?`Porte passée par ${m.n}. `+legText(LEGS[b.leg]):`${m.n==='D'?'Bouée de départ':'Bouée '+m.n} passée. `+legText(LEGS[b.leg]))}}
@@ -717,7 +774,7 @@ function signals(){
   if(G.wb&&t>=7&&!s.ba){s.ba=1;const end=G.wb>0?'côté comité':'côté bouée',gain=Math.round(Math.abs(64*Math.sin(G.wb*D)));toast(`La ligne était biaisée de ${Math.abs(G.wb)}° : l’extrémité ${end} était favorisée, environ ${gain} m d’avance.`)}
   if(t<0&&t>=-10){const sec=Math.ceil(-t);if((sec<=5||sec===10)&&s.bp!==sec){s.bp=sec;sfx('beep')}}
   if(t>=0&&!s.go){s.go=1;horn(.8);
-    const oc=[];for(const b of boats){const[fx,fy]=fwd(b),by=b.y-Math.abs(fy)*L/2,bx=b.x+fx*L/2;if(by<0&&bx>pin.x-15&&bx<cb.x+15){b.ocs=true;oc.push(b)}}
+    const oc=[];for(const b of boats){const[fx,fy]=fwd(b),by=b.y-Math.abs(fy)*L/2,bx=b.x+fx*L/2;if(by<0&&bx>pin.x-15&&bx<cb.x+15){b.ocs=b.wasOcs=true;oc.push(b)}}
     if(oc.length){G.xOn=true;horn(.6,1.1);if(P.ocs)ocsCard();else toast('Pavillon X : rappel individuel pour '+oc.map(b=>b.name).join(', '))}
     else toast('Départ ! Pavillon de classe amené');
   }
@@ -737,9 +794,70 @@ function step(dt){
   for(const b of boats){phys(b,b.player?playerCmd(b):aiCmd(b),dt);progress(b)}
   if(!G.ff)for(const b of boats){const[fx,fy]=fwd(b),sx=b.x-fx*2,sy=b.y-fy*2,f=b.foam,l=f[f.length-1];
     if(!l||Math.hypot(sx-l.x,sy-l.y)>.5)f.push({x:sx,y:sy,t:G.t,v:b.v});while(f.length&&G.t-f[0].t>2.5)f.shift()}
+  if(!G.sc&&!G.tu)record(dt);
   G.histT+=dt;if(G.histT>=.5){G.histT=0;for(const b of boats){b.hist.push({x:b.x,y:b.y,h:b.h,tack:b.tack,wd:G.wd});if(b.hist.length>14)b.hist.shift()}}
 }
 
+/* bilan : on note la trace de chacun et, pour toi, le temps perdu et sa cause */
+const VREF=2.6*SPD; // vitesse au près, en m/s : elle convertit les mètres perdus en secondes
+function lose(k,m){const l=G.los[k]=G.los[k]||{m:0,best:0,x:0,y:0};l.m+=m;
+  const w=G.los.w=G.los.w||{},c=w[k]=w[k]||{t:G.t,m:0,x:P.x,y:P.y};if(G.t-c.t>8){c.t=G.t;c.m=0;c.x=P.x;c.y=P.y}c.m+=m;if(c.m>l.best){l.best=c.m;l.x=c.x;l.y=c.y}} // le pire moment de 8 s donne l'endroit sur la carte
+function record(dt){
+  if(!G.tr){G.tr=boats.map(()=>[]);G.los={};G.trT=0}
+  if(G.t>=0&&!G.gun){G.gun={y:P.y-Math.abs(Math.cos(P.h*D))*L/2,v:P.v,x:P.x}}
+  if(G.t<0)return;
+  G.trT+=dt;if(G.trT>=1){G.trT=0;boats.forEach((b,i)=>{if(!b.fin)G.tr[i].push([b.x,b.y,b.leg])})}
+  for(const b of boats){const lg=LEGS[b.leg];if(b.started&&!b.fin&&lg&&lg.t==='top'){const q=(b.sd=b.sd||[])[b.leg]=b.sd[b.leg]||{s:0,n:0};q.s+=across(b,lg.m);q.n++}
+    if(b.lastTackT>0&&b.lastTackT!==b.ltk){b.ltk=b.lastTackT;if(b.started&&!b.pen)b.nt=(b.nt||0)+1}}
+  if(!P.started||P.fin)return;
+  const lg=LEGS[P.leg],twa=Math.abs(rel(P.h)),up=lg.t==='top',since=G.t-P.lastTackT;
+  if(P.pen>0){lose('pen',VREF*dt);return}
+  if(P.sh>.02)lose('dev',P.v*.25*P.sh/(1-.25*P.sh)*dt);
+  if(up&&(P.tacking||since<5))lose('vir',Math.max(0,VREF-P.v)*.8*dt);
+  else if(up&&twa<41&&dist(P,lg.m)>12)lose('pin',Math.max(0,VREF-P.v)*.8*dt);
+  if(CFG.spi!=='non'){if(!up&&twa>115&&P.spi<.5&&legDist(P)>25)lose('nospi',P.v*.17*dt);else if(up&&P.spi>.3&&twa<85)lose('spi',P.v*.5*P.spi*dt)}
+}
+function debrief(list){
+  const sec=k=>G.los[k]?G.los[k].m/VREF:0,at=k=>G.los[k],it=[],s1=n=>{const r=Math.max(1,Math.round(n));return r+' seconde'+(r>1?'s':'')};
+  const add=(t,title,txt,p)=>{if(t>=1.5)it.push({t,title,txt,p})};
+  const others=boats.filter(b=>b!==P&&b.st!=null),fst=Math.min(...others.map(b=>b.st)),late=P.st-fst;
+  if(P.st!=null){const under=Math.round(Math.max(0,G.gun.y));
+    add(late,P.wasOcs?'Départ volé':'Départ en retard',P.wasOcs?'Au-dessus de la ligne au signal, tu as dû revenir la couper.':`Tu as coupé la ligne ${s1(late)} après le premier. Au signal, tu étais ${under<2?'sur la ligne':`${under} m trop bas`}, à ${(G.gun.v/SPD*1.944).toFixed(1).replace('.',',')} nœuds. Il faut arriver sur la ligne lancé.`,{x:G.gun.x,y:G.gun.y+4})}
+  add(sec('pen'),'Pénalités',`${P.pens} pénalité${P.pens>1?'s':''} à faire. Chacune coûte bien plus cher que de s’écarter à temps.`,at('pen'));
+  add(sec('dev'),'Dévent','Tu as navigué dans le vent perturbé d’un autre bateau. Au près, vire pour retrouver de l’air pur ; au portant, décale-toi.',at('dev'));
+  const nt=P.nt||0,avg=others.reduce((a,b)=>a+(b.nt||0),0)/Math.max(1,others.length);
+  if(nt>avg+1.5||sec('vir')>nt*2.5)add(sec('vir')*(nt>avg+1.5?(nt-avg)/nt:.5),nt>avg+1.5?'Virements en trop':'Virements lents',nt>avg+1.5?`${nt} virements, contre ${Math.round(avg)} en moyenne pour les autres. Vire pour une bascule, de l’air pur ou la bouée, pas plus.`:`Tes ${nt} virements t’ont trop freiné. Utilise le bouton « Virer » : il t’arrête pile au près.`,at('vir'));
+  add(sec('pin'),'Trop près du vent','En serrant à moins de 41° du vent, le bateau ralentit. Vise 44 à 47°.',at('pin'));
+  add(sec('nospi'),'Portant sans spi','Hisse le spi dès que tu es bien au portant : il fait gagner jusqu’à 20 % de vitesse.',at('nospi'));
+  add(sec('spi'),'Spi gardé trop longtemps','Le spi te freinait au près. Affale-le avant la bouée du bas.',at('spi'));
+  // côté du plan d'eau : sur chaque remontée, ceux de l'autre côté ont-ils mis moins de temps ?
+  const dur=(b,i)=>b.lt&&b.lt[i]!=null&&(i?b.lt[i-1]:b.st)!=null?b.lt[i]-(i?b.lt[i-1]:b.st):null,mean=(b,i)=>b.sd&&b.sd[i]?b.sd[i].s/b.sd[i].n:0;
+  LEGS.forEach((lg,i)=>{if(lg.t!=='top')return;const me=mean(P,i),d=dur(P,i);if(d==null||Math.abs(me)<5)return;
+    const far=others.filter(b=>dur(b,i)!=null&&mean(b,i)*Math.sign(me)<Math.abs(me)-10);if(far.length<2)return;
+    const g=d-far.reduce((a,b)=>a+dur(b,i),0)/far.length;const pt=G.tr[0].filter(q=>q[2]===i).sort((a,b)=>Math.abs(across({x:b[0],y:b[1]},lg.m))-Math.abs(across({x:a[0],y:a[1]},lg.m)))[0];
+    if(g>4)add(g*.6,`Côté ${me>0?'droit':'gauche'} moins bon${CFG.laps>1?` (tour ${lg.lap})`:''}`,`Tu es parti plus à ${me>0?'droite':'gauche'} que les autres. Ceux restés de l’autre côté ont mis ${s1(g)} de moins en moyenne jusqu’à la bouée 1.`,pt&&{x:pt[0],y:pt[1]})});
+  it.sort((a,b)=>b.t-a.t);const top=it.slice(0,3);
+  $('blist').innerHTML=top.length?top.map((o,i)=>`<li><span class="n">${i+1}</span><span><b>${o.title} : environ ${s1(o.t)}</b>${o.txt}</span></li>`).join('').replace(/ ([:;%])/g,'\u00a0$1'):'<li><span class="n ok">✓</span><span><b>Rien de coûteux</b>Bon départ, de l’air pur, peu de virements : une course propre.</span></li>';
+  // places aux passages
+  const nmL={top:'Bouée 1',off:'Bouée 1a',gate:'Porte',bot:'Bouée 4',fin:'Arrivée'},rows=[['Départ',b=>b.st],...LEGS.slice(0,-1).map((lg,i)=>[(lg.m&&lg.m.n==='D'?'Bouée de départ':nmL[lg.t])+(CFG.laps>1&&lg.lap?`, tour ${lg.lap}`:''),b=>b.lt&&b.lt[i]]),['Arrivée',b=>b.fin]];
+  $('bpass').innerHTML='<tr><th>Passage</th><th>Place</th><th>Retard sur le 1er</th></tr>'+rows.map(([n,f])=>{const v=f(P);if(v==null)return'';const ts=boats.map(f).filter(x=>x!=null),r=ts.filter(x=>x<v).length+1,g=v-Math.min(...ts);return`<tr><td>${n}</td><td>${r}${r>1?'e':'er'}</td><td>${r>1?s1(g):'en tête'}</td></tr>`}).join('');
+  const ref=list.find(b=>b!==P&&!b.dsq);$('bleg').textContent=`Trait plein : ta trace. Pointillé : ${ref?ref.name+(list[0]===ref?', le vainqueur':', ton premier poursuivant'):'les autres'}.${top.some(o=>o.p)?' Les numéros montrent où tu as perdu le plus.':''}`;
+  G.bil={top,ref};$('bil').hidden=false;
+}
+function drawMap(){
+  if(!G.bil||$('bil').hidden)return;const cnv=$('bmap'),r=cnv.getBoundingClientRect(),w=r.width,h=r.height;if(!w)return;cnv.width=w*DPR;cnv.height=h*DPR;const g=cnv.getContext('2d');
+  const xs=[pin.x,cb.x+6],ys=[8],me=G.tr[0],rt=G.bil.ref?G.tr[G.bil.ref.id]:[];for(const m of CM){xs.push(m.x);ys.push(m.y)}for(const t of[me,rt])for(const q of t){xs.push(q[0]);ys.push(q[1])}
+  const ax=Math.min(...xs)-10,bx=Math.max(...xs)+10,ay=Math.min(...ys)-12,by=Math.max(...ys)+10,k=Math.min(w/(bx-ax),h/(by-ay)),X=x=>w/2+(x-(ax+bx)/2)*k,Y=y=>h/2+(y-(ay+by)/2)*k;
+  g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=C.paper;g.fillRect(0,0,w,h);
+  g.strokeStyle=C.muted;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(pin.x),Y(0));g.lineTo(X(cb.x),Y(0));g.stroke();
+  const path=(t,col,lw,da)=>{if(!t.length)return;g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(da);g.lineJoin='round';g.beginPath();t.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();g.setLineDash([])};
+  if(G.bil.ref)path(rt,C[G.bil.ref.col],1.8,[5,4]);path(me,C.blue,2.6,[]);
+  for(const m of[...CM,{x:pin.x,y:0},{x:cb.x+3.5,y:0,c:1}]){g.beginPath();if(m.c)g.rect(X(m.x)-3,Y(0)-6,6,12);else g.arc(X(m.x),Y(m.y),4.5,0,7);g.fillStyle=m.c?C.muted:C.orange;g.fill();g.strokeStyle=C.ink;g.lineWidth=1;g.stroke()}
+  g.textAlign='center';g.textBaseline='middle';const used=[];
+  G.bil.top.forEach((o,i)=>{if(!o.p)return;let x=Math.max(13,Math.min(w-13,X(o.p.x))),y=Math.max(13,Math.min(h-13,Y(o.p.y)));while(used.some(u=>Math.hypot(u[0]-x,u[1]-y)<23))x+=x<w/2?24:-24;used.push([x,y]);
+    g.beginPath();g.arc(x,y,11,0,7);g.fillStyle=C.red;g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.font='700 13px Arial';g.fillText(i+1,x,y+.5)});
+  g.textBaseline='alphabetic';g.strokeStyle=g.fillStyle=C.ink;g.lineWidth=1.3;g.save();g.translate(18,23);g.rotate(G.wb*D);g.beginPath();g.moveTo(0,-13);g.lineTo(0,13);g.moveTo(-5,6);g.lineTo(0,13);g.lineTo(5,6);g.stroke();g.restore();g.font='11px Arial';g.fillText('Vent',18,48);
+}
 /* bubbles & toast */
 function say(b,txt){b.bubble={txt,until:G.t+2}}
 let toastT=0;
@@ -857,7 +975,7 @@ function scEnd(){
   if(!why&&sc.goal&&!sc.goal())why='Le temps est écoulé avant la fin de l’exercice.';
   const ok=!why;sfx(ok?'ok':'bad');if(ok){saved.sc={...(saved.sc||{}),[sc.id]:1};save()}
   learn(sc.rule);
-  $('et').textContent=ok?'Réussi !':'À revoir';
+  $('bil').hidden=true;$('et').textContent=ok?'Réussi !':'À revoir';
   $('etab').innerHTML='';
   $('enote').innerHTML=(ok?'Bien joué. ':why+' ')+`<br><br><b>Règle ${sc.rule}</b> : ${R[sc.rule][1]}`;
   $('scBtns').hidden=false;$('scNext').hidden=sc.i>=SC.length-1;$('again').textContent='Retour aux situations';$('again').classList.add('alt');
@@ -904,7 +1022,7 @@ function tuTick(dt){const tu=G.tu;if(!tu||G.paused)return;
   if(tu.ok>0){tu.ok-=dt;if(tu.ok<=0){if(tu.i+1>=TU.length)tuEnd();else tuStep(tu.i+1)}return}
   const st=TU[tu.i];if(st.chk(tu.d,dt,Math.abs(rel(P.h)))){tu.ok=1.6;sfx('ok');saved.tu=Math.max(saved.tu||0,tu.i+1);save();$('tuc').classList.add('ok');$('tut').textContent='Bravo !';$('tux').textContent=tu.i+1<TU.length?'Étape suivante : '+TU[tu.i+1].n.toLowerCase()+'.':'Tutoriel terminé.'}}
 function tuEnd(){G.done=true;G.paused=true;$('tuc').hidden=true;
-  $('et').textContent='Tutoriel terminé';$('etab').innerHTML='';
+  $('bil').hidden=true;$('et').textContent='Tutoriel terminé';$('etab').innerHTML='';
   $('enote').innerHTML='Tu sais barrer, virer, empanner, envoyer le spi, contourner une bouée et laisser passer un bateau prioritaire. Essaie maintenant les <b>Situations</b>, une règle à la fois, ou une <b>Régate</b> contre des concurrents Débutants.';
   $('scBtns').hidden=true;$('again').textContent='Retour au menu';$('again').classList.remove('alt');$('end').classList.add('on')}
 function renderTu(){const n=saved.tu||0;$('tulist').innerHTML=TU.map((s,i)=>`<li class="${i<n?'done':''}">${s.n}</li>`).join('');
@@ -985,7 +1103,7 @@ function finish(){
   note+=` Règles rencontrées : ${[...G.seen].sort((a,b)=>a-b).join(', ')||'aucune'}.`;
   $('enote').textContent=note;$('scBtns').hidden=true;$('again').textContent='Choisir une nouvelle régate';$('again').classList.remove('alt');
   $('et').textContent=P.dsq?'Disqualifié':`Arrivée, ${list.indexOf(P)+1}${list.indexOf(P)?'e':'er'}`;
-  G.paused=true;$('end').classList.add('on');
+  debrief(list);G.paused=true;$('end').classList.add('on');$('end').querySelector('.panel').scrollTop=0;requestAnimationFrame(drawMap);
 }
 
 /* drawing */
