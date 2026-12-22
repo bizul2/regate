@@ -64,4 +64,7 @@ sweep('15/13 virement sous l’étrave',(x,y)=>[[20+x,-80+y,44],[28,-79,-44]],-4
 sweep('16.1 lof sur un bateau qui passait devant',(x,y)=>[[10,-80,-44],[-2+x,-86+y,44]],-8,['16','13']);
 sweep('16.2 abattée sur un bâbord qui passe derrière',(x,y)=>[[12,-85,-44],[-1+x,-82+y,58]],-85,['16']);
 sweep('15 empannage devant un autre',(x,y)=>[[12+x,-80+y,170],[2,-80,165]],-130,['15','16'],{leg:1});
+// pénalité au choix : deux tours (livre) ou un seul (instructions de course)
+for(const [v,want] of [['2',720],['1',360]]){const b=set([[0,-80,44],[60,-80,-44]],{cfg:{pen:v}});givePen(b[0],p2());T(`44.1 réglage ${v} tour(s)`,b[0].pen,want);
+  let turned=0;for(let i=0;i<2000&&b[0].pen>0;i++){const h=b[0].h;phys(b[0],1,.05);turned+=Math.abs(n180(b[0].h-h))}T(`44.2 ${v} tour(s) effectué(s)`,Math.round(turned/360)+'/'+b[0].pen,v+'/0')}
 print(`${okN} cas justes sur ${okN+ko.length}`);ko.forEach(k=>print('  ✗ '+k));
