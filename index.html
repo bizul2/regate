@@ -248,7 +248,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
   </ul>
-  <p class="note">Jeu simplifié : il juge les règles 10 à 18, 22, 28, 29, 31 et 44, pas toutes les finesses (règles 19, 20…).</p>
+  <p class="note">Jeu simplifié : il juge les règles 10 à 18, 21, 28, 29, 31 et 44 de l’édition 2025-2028, pas toutes les finesses (18.4, 19, 20…).</p>
   <h2 style="margin-top:22px">Les règles du jeu</h2>
   <p class="note">Résumé simplifié des Règles de course à la voile (chapitres 2 à 4). Le texte officiel fait foi.</p>
   <dl class="rules" id="rlist"></dl>
@@ -287,8 +287,8 @@ function buildCourse(c,wb=0){
   if(c.fin==='bleue')LEGS.push({t:'bot',m:pM,last:true}); // on contourne la bouée de départ avant d'aller couper l'arrivée
   LEGS.push({t:'fin'});
   const nm={'1':'la bouée au vent 1','1a':'la bouée de dégagement 1a','4':'la bouée sous le vent 4','4S':'la bouée 4S','4P':'la bouée 4P'};
-  MARKS=[...CM.filter(m=>m.n!=='D').map(m=>({x:m.x,y:m.y,r:m.r,n:nm[m.n]})),{x:pin.x,y:pin.y,r:.6,n:'la bouée de départ'},{x:cb.x+3.5,y:-2.2,r:1.6,n:'le bateau comité'},{x:cb.x+3.5,y:0,r:1.9,n:'le bateau comité'},{x:cb.x+3.5,y:2.4,r:1.6,n:'le bateau comité'}];
-  if(c.fin==='bleue')MARKS.push({x:FL.x,y:FL.y1,r:.6,n:'la bouée bleue d’arrivée',late:true});
+  MARKS=[...CM.filter(m=>m.n!=='D').map(m=>({x:m.x,y:m.y,r:m.r,n:nm[m.n]})),{x:pin.x,y:pin.y,r:.6,n:'la bouée de départ',k:'pin'},...[[-2.2,1.6],[0,1.9],[2.4,1.6]].map(([y,r])=>({x:cb.x+3.5,y,r,n:'le bateau comité',k:'cb'}))];
+  if(c.fin==='bleue')MARKS.push({x:FL.x,y:FL.y1,r:.6,n:'la bouée bleue d’arrivée',k:'blue',late:true});
 }
 const legMarks=lg=>!lg?[]:lg.t==='gate'?[lg.a,lg.b]:lg.m?[lg.m]:[];
 function legText(lg){if(!lg)return'';const lap=CFG.laps>1&&lg.lap?` (tour ${lg.lap}/${CFG.laps})`:'';
@@ -310,24 +310,24 @@ const R={
  '11':['Même bord, engagés','Quand deux bateaux sur le même bord sont engagés, celui au vent doit se maintenir à l’écart de celui sous le vent.'],
  '12':['Même bord, non engagés','Le bateau en route libre derrière doit se maintenir à l’écart du bateau en route libre devant.'],
  '13':['Pendant le virement','Dès qu’il a dépassé le vent debout et jusqu’à ce qu’il soit au près, un bateau doit se maintenir à l’écart des autres.'],
- '14':['Éviter le contact','Tout bateau, même prioritaire, doit éviter le contact si c’est raisonnablement possible.'],
- '15':['Acquérir la priorité','Un bateau qui devient prioritaire par sa propre action (un virement, par exemple) doit d’abord laisser à l’autre la place de se maintenir à l’écart.'],
- '16':['Changer de route','Un bateau prioritaire qui change de route doit laisser à l’autre la place de se maintenir à l’écart.'],
- '17':['Engagé par derrière','Un bateau qui s’engage sous le vent d’un autre en venant de derrière, à moins de deux longueurs, ne doit pas naviguer au-dessus de sa route normale tant qu’ils restent engagés à moins de deux longueurs.'],
- '18':['Place à la marque','Dans la zone (3 longueurs autour de la bouée), le bateau extérieur laisse la place au bateau intérieur engagé ; sans engagement, celui de derrière laisse la place à celui de devant. Ne s’applique pas entre deux bateaux sur des bords opposés au près.'],
- '22':['Revenir ou se pénaliser','Un bateau qui revient prendre le départ après un départ anticipé, ou qui effectue une pénalité, doit se maintenir à l’écart des autres.'],
+ '14':['Éviter le contact','Tout bateau, même prioritaire, doit éviter le contact si c’est raisonnablement possible. Le prioritaire peut attendre qu’il soit clair que l’autre ne s’écarte pas, et il n’est pas pénalisé si le contact ne cause ni dommage ni blessure.'],
+ '15':['Acquérir la priorité','Un bateau qui devient prioritaire par sa propre action (un virement, un empannage, un engagement sous le vent) doit d’abord laisser à l’autre la place de se maintenir à l’écart.'],
+ '16':['Changer de route','Un bateau prioritaire qui change de route doit laisser à l’autre la place de se maintenir à l’écart. Au près, un tribord n’abat pas sur un bâbord qui passe déjà derrière lui (règle 16.2).'],
+ '17':['Engagé par derrière','Un bateau qui s’engage sous le vent d’un autre en venant de derrière, à moins de deux longueurs, ne doit pas naviguer au-dessus de sa route normale tant qu’ils restent engagés à cette distance. Avant le signal de départ, il n’y a pas de route normale.'],
+ '18':['Place à la marque','Quand le premier des deux bateaux entre dans la zone (3 longueurs autour de la bouée) : s’ils sont engagés, l’extérieur laisse à l’intérieur la place de passer la bouée ; sinon, celui qui n’est pas encore dans la zone laisse la place à l’autre. Ne s’applique pas entre deux bateaux sur des bords opposés au près. Virer dans la zone devant un tribord qui passe la bouée sans virer fait perdre ce droit (règle 18.3).'],
+ '21':['Revenir ou se pénaliser','Après le signal de départ, un bateau qui redescend vers la ligne pour réparer un départ anticipé doit se maintenir à l’écart des autres, jusqu’à être entièrement revenu du bon côté. Un bateau qui effectue une pénalité aussi.'],
  '26':['Séquence de départ','Avertissement à 5 min, préparatoire à 4 min, une minute (pavillon préparatoire amené, son long), départ à 0.'],
  '28':['Effectuer le parcours','Prendre le départ, laisser chaque marque du bon côté et dans l’ordre (pour une porte : passer entre les deux bouées, puis contourner l’une des deux), puis finir.'],
  '29':['Rappel individuel','Un bateau du côté parcours au signal de départ voit le pavillon X : il doit revenir entièrement du côté pré-départ, puis prendre le départ.'],
- '31':['Toucher une marque','Interdit de toucher une marque (bouée, bateau comité).'],
+ '31':['Toucher une marque','Interdit de toucher une marque de départ avant de partir, une marque du bord que l’on navigue, ou une marque d’arrivée.'],
  '44':['Pénalités','Faute contre le chapitre 2 : deux tours (chacun avec un virement et un empannage). Marque touchée : un tour. À faire au plus vite, à l’écart des autres.']
 };
-const ORDER=['26','29','10','11','12','13','14','15','16','17','18','22','28','31','44'];
-const HAIL={'10':'Tribord !','11':'Lof !','12':'Attention devant !','13':'Tu vires sur moi !','15':'De la place !','16':'De la place !','17':'Pas plus haut !','18':'Place à la bouée !','22':'Écarte-toi !'};
+const ORDER=['26','29','10','11','12','13','14','15','16','17','18','21','28','31','44'];
+const HAIL={'10':'Tribord !','11':'Lof !','12':'Attention devant !','13':'Tu vires sur moi !','15':'De la place !','16':'De la place !','17':'Pas plus haut !','18':'Place à la bouée !','21':'Écarte-toi !'};
 const SPECS=[{name:'Toi',col:'blue',pale:'pblue',player:1},{name:'Jaune',col:'yel',pale:'pyel'},{name:'Vert',col:'grn',pale:'pgrn'},{name:'Rose',col:'pink',pale:'ppink'},{name:'Violet',col:'pur',pale:'ppur'},{name:'Turquoise',col:'tea',pale:'ptea'},{name:'Gris',col:'gry',pale:'pgry'},{name:'Sable',col:'snd',pale:'psnd'}];
 
 let saved={best:null,seen:[],cfg:null};
-try{Object.assign(saved,JSON.parse(localStorage.getItem('regate-regles')||'{}'))}catch(e){}
+try{Object.assign(saved,JSON.parse(localStorage.getItem('regate-regles')||'{}'));saved.seen=(saved.seen||[]).map(k=>k==='22'?'21':k)}catch(e){}
 function save(){try{localStorage.setItem('regate-regles',JSON.stringify(saved))}catch(e){}}
 
 /* colours from CSS */
@@ -372,6 +372,10 @@ const overlapped=(a,b)=>!clearAstern(a,b)&&!clearAstern(b,a);
 function sideOf(b,a){return (b.x-a.x)*Math.cos(a.h*D)+(b.y-a.y)*Math.sin(a.h*D)} // >0: b on a's starboard side
 const leewardOf=(b,a)=>a.tack==='P'?sideOf(b,a)>0:sideOf(b,a)<0;
 function cpa(a,ha,va,b){const fx=Math.sin(ha*D),fy=-Math.cos(ha*D),[gx,gy]=fwd(b);const px=b.x-a.x,py=b.y-a.y,wx=gx*b.v-fx*va,wy=gy*b.v-fy*va,w2=wx*wx+wy*wy;const t=w2<1e-6?0:Math.max(0,-(px*wx+py*wy)/w2);return{t,d:Math.hypot(px+wx*t,py+wy*t)}}
+// en gardant ce cap, les coques se toucheraient-elles dans les 3 à 4 s ?
+function wouldTouch(a,ha,b){const[fx,fy]=FW(ha),[gx,gy]=fwd(b),va=Math.max(a.v,2);for(let t=0;t<=3.5;t+=.25)if(touch({x:a.x+fx*va*t,y:a.y+fy*va*t,h:ha},{x:b.x+gx*b.v*t,y:b.y+gy*b.v*t,h:b.h}))return true;return false}
+// au croisement, de quel côté de a se trouve b : <0 derrière lui
+function cpaSide(a,ha,b){const c=cpa(a,ha,a.v,b),[fx,fy]=FW(ha),[gx,gy]=fwd(b);return(b.x+gx*b.v*c.t-a.x-fx*a.v*c.t)*fx+(b.y+gy*b.v*c.t-a.y-fy*a.v*c.t)*fy}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const kn=b=>(b.v/SPD*1.944).toFixed(1).replace('.',',');
 const nm=b=>b.player?'Bleu (toi)':b.name;
@@ -379,7 +383,7 @@ const tk=b=>b.tack==='S'?'tribord amures':'bâbord amures';
 
 /* state */
 let G,boats,P,pairs,CFG,cam={x:0,y:30};
-function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,tx:x-26,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffH:0,script:null,forceIgn:false}}
+function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,tx:x-26,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,gybeT:-99,inTack:null,hitT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffH:0,script:null,forceIgn:false}}
 function reset(){
   CFG={...CFG0,...(saved.cfg||{})};
   const wb=CFG.line==='biais'?(Math.random()<.5?-1:1)*Math.round(5+Math.random()*7):0;buildCourse(CFG,wb);
@@ -396,21 +400,84 @@ function reset(){
 }
 reset();
 
-/* rights of way */
-function rights(a,b,pr){
-  const k=(keep,rule)=>({keep,row:keep===a?b:a,rule});
-  if(a.ocs!==b.ocs)return k(a.ocs?a:b,'22');
-  const pa=a.pen>0&&Math.abs(a.penAcc)>25,pb=b.pen>0&&Math.abs(b.penAcc)>25;
-  if(pa!==pb)return k(pa?a:b,'22');
-  if(pr&&pr.mr!=null)return k(pr.mr===a.id?b:a,'18');
+/* rights of way : Règles de Course à la Voile 2025-2028, chapitre 2 */
+const duty=(keep,row,rule)=>({keep,row,rule});
+// 21.1 : seulement quand il redescend vers la ligne ; un bateau en rappel qui continue garde ses droits
+const returning=b=>b.ocs&&-Math.cos(b.h*D)>.1;
+const turning=b=>b.pen>0&&Math.abs(b.penAcc)>25; // 21.2 : il a commencé ses tours
+function sectionA(a,b){
+  const k=(keep,rule)=>duty(keep,keep===a?b:a,rule);
   if(a.tacking!==b.tacking)return k(a.tacking?a:b,'13');
-  if(a.tacking&&b.tacking)return k(sideOf(a,b)<0?a:b,'13');
+  if(a.tacking&&b.tacking)return k(clearAstern(a,b)?a:clearAstern(b,a)?b:sideOf(a,b)<0?a:b,'13');
   if(a.tack!==b.tack)return k(a.tack==='P'?a:b,'10');
   if(overlapped(a,b))return k(leewardOf(b,a)?a:b,'11');
   return k(clearAstern(a,b)?a:b,'12');
 }
-const inZone=b=>b.started&&!b.ocs&&!b.fin&&legMarks(LEGS[b.leg]).some(m=>dist(b,m)<ZONE);
-function pairOf(a,b){const key=a.id<b.id?a.id+'-'+b.id:b.id+'-'+a.id;return pairs[key]||(pairs[key]={cool:0,ignore:false,mr:undefined,near:false,keepId:null,acq:null,acqT:-99,hailed:false,okd:false,forced:false})}
+function rights(a,b,pr){
+  const ra=returning(a)||turning(a),rb=returning(b)||turning(b);
+  if(ra!==rb)return ra?duty(a,b,'21'):duty(b,a,'21');
+  return pr&&pr.room||sectionA(a,b);
+}
+/* règle 18 : place à la marque */
+const ends=b=>{const[fx,fy]=fwd(b);return[[b.x+fx*L/2,b.y+fy*L/2],[b.x,b.y],[b.x-fx*L/2,b.y-fy*L/2]]};
+const inZoneOf=(b,m)=>ends(b).some(([x,y])=>Math.hypot(x-m.x,y-m.y)<ZONE); // une partie de la coque suffit
+const zoneMarks=lg=>!lg?[]:lg.t==='fin'?(CFG.fin==='bleue'?[{x:FL.x,y:FL.y1},{x:FL.x,y:FL.y0}]:[pin,cb]):legMarks(lg);
+const astern=(b,m)=>{const[fx,fy]=fwd(b);return(m.x-b.x)*fx+(m.y-b.y)*fy<-L/2}; // la marque est derrière son tableau arrière
+const inside=(a,b,m)=>dist(a,m)<dist(b,m)?a:b;
+// il peut passer au vent de la marque et la laisser à bâbord sans virer
+function fetching(b,m){const[fx,fy]=FW(absH(-45)),dx=m.x-b.x,dy=m.y-b.y;return b.tack==='S'&&dx*-fy+dy*fx<.5}
+function roomEnd(pr){pr.m=null;pr.ent=null;pr.mode=null;pr.late=false;pr.room=null;pr.entIn=false}
+function markRoom(a,b,pr){
+  pr.room=null;pr.r183=null;
+  if(!a.started||!b.started||a.ocs||b.ocs||a.fin||b.fin){roomEnd(pr);return}
+  if(a.leg!==b.leg){ // l'un a tourné la bouée : la place dure jusqu'à ce que son bénéficiaire la laisse derrière lui
+    const e=pr.ent===a.id?a:pr.ent===b.id?b:null;
+    if(!pr.m||!e||Math.max(a.leg,b.leg)!==pr.leg+1||Math.min(a.leg,b.leg)!==pr.leg||(e.leg>pr.leg&&astern(e,pr.m))||!inZoneOf(e,pr.m)){roomEnd(pr);return}
+    const o=e===a?b:a;pr.room=duty(o,e,'18');return
+  }
+  if(pr.m&&pr.leg!==a.leg)roomEnd(pr);
+  const lg=LEGS[a.leg],ms=zoneMarks(lg).filter(m=>inZoneOf(a,m)||inZoneOf(b,m));
+  if(!ms.length){roomEnd(pr);return}
+  const m=pr.m&&ms.includes(pr.m)?pr.m:ms.sort((p,q)=>Math.min(dist(a,p),dist(b,p))-Math.min(dist(a,q),dist(b,q)))[0];
+  if(pr.m&&pr.m!==m)roomEnd(pr);pr.leg=a.leg;pr.m=m;
+  const beat=lg.t==='top'&&Math.abs(rel(a.h))<90&&Math.abs(rel(b.h))<90;
+  if(a.tack!==b.tack&&beat){pr.late=true;pr.ent=null;pr.mode=null;return} // 18.1(a)(1)
+  // 18.3 : viré de bâbord à tribord dans la zone, devant un tribord qui passe la bouée sans virer
+  if(lg.t==='top')for(const[t,o]of[[a,b],[b,a]])if(t.inTack===a.leg&&!t.tacking&&t.tack==='S'&&fetching(o,m)&&o.inTack!==a.leg){
+    pr.mode='c';pr.ent=null;pr.r183=t.id;pr.room=duty(t,o,'18');return}
+  const ov=overlapped(a,b);
+  if(!pr.mode){
+    if(pr.late)pr.mode='c';
+    else{const ia=inZoneOf(a,m),ib=inZoneOf(b,m);pr.mode='a';
+      const sure=ov&&!(pr.ovT!=null&&G.t-pr.ovT<.3); // 18.2(e) : dans le doute, l'engagement n'a pas été pris à temps
+      pr.ent=(sure?inside(a,b,m):ia!==ib?(ia?a:b):clearAstern(a,b)?b:clearAstern(b,a)?a:inside(a,b,m)).id;pr.entIn=false}
+  }
+  if(pr.mode==='a'){
+    const e=a.id===pr.ent?a:b;if(inZoneOf(e,m))pr.entIn=true;
+    if(e.tacking||(pr.entIn&&!inZoneOf(e,m))){pr.mode='c';pr.ent=null} // 18.2(b)
+  }
+  if(pr.mode==='c'){
+    const e=ov?inside(a,b,m):null,o=e===a?b:a;
+    if(!e)pr.ent=null;
+    else if(pr.ent!==e.id){pr.ent=e.id;pr.noRoom=dist(o,m)<1.3*L} // 18.2(d) : engagement pris trop tard pour laisser la place
+    if(!e||pr.noRoom){return}
+  }
+  const e=a.id===pr.ent?a:b,o=e===a?b:a,base=sectionA(a,b);
+  // la place, c'est l'espace pour aller à la bouée et la passer : s'il s'en éloigne, les règles 10 à 13 reprennent
+  if(base.keep===e&&dist(e,m)>1.8*L&&cpa(e,e.h,Math.max(1,e.v),{x:m.x,y:m.y,h:0,v:0}).d>1.8*L)return;
+  pr.room=duty(o,e,'18');pr.free=base.keep===e; // free : elle a la place sans être prioritaire
+}
+/* route normale (règle 17) : le cap le plus rapide vers la suite du parcours, en angle au vent */
+function properTwa(b){const lg=LEGS[b.leg];if(G.sc||!lg||!b.started)return null;
+  const t=lg.t==='fin'?{x:b.x,y:20}:legMarks(lg).slice().sort((p,q)=>dist(b,p)-dist(b,q))[0];if(CFG.fin==='bleue'&&lg.t==='fin')t.x=FL.x+8,t.y=(FL.y0+FL.y1)/2;
+  return Math.max(42,Math.min(165,Math.abs(rel(Math.atan2(t.x-b.x,-(t.y-b.y))/D))))}
+// les marques que la règle 31 interdit de toucher à cet instant
+function ownMark(b,m){if(G.sc||G.tu)return true;if(m.free)return false;
+  const start=m.k==='pin'||m.k==='cb';
+  if(!b.started)return start&&G.t>=-240;
+  const lg=LEGS[b.leg],pv=LEGS[b.leg-1],is=l=>!!l&&(l.t==='fin'?(CFG.fin==='bleue'?m.k==='cb'||m.k==='blue':start):legMarks(l).some(q=>Math.hypot(q.x-m.x,q.y-m.y)<.1));
+  return is(lg)||(b.leg===0?start:is(pv))}
+function pairOf(a,b){const key=a.id<b.id?a.id+'-'+b.id:b.id+'-'+a.id;return pairs[key]||(pairs[key]={cool:0,ignore:false,near:false,room:null,m:null,ent:null,mode:null,late:false,keepId:null,acq:null,acqT:-99,hailed:false,okd:false,forced:false})}
 
 function evade(b,o){
   let best=null,bd=-1;
@@ -422,41 +489,47 @@ function evade(b,o){
 function interactions(dt){
   const act=boats.filter(b=>!b.fin);
   if(!G.ff){$('row').style.display='none'}
-  let near=null,nd=1e9;
+  let near=null,nd=1e9;const live=!G.ff&&(G.t>=-240||!!G.sc||!!G.tu); // avant le préparatoire, on n'est pas encore en course
   for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){
     const a=act[i],b=act[j],pr=pairOf(a,b),d=dist(a,b);
     pr.cool=Math.max(0,pr.cool-dt);
-    if(d>8*L){pr.near=false;pr.hailed=false;pr.okd=false;pr.forced=false;pr.mr=undefined;continue}
+    if(d>8*L){pr.near=false;pr.hailed=false;pr.okd=false;pr.forced=false;roomEnd(pr);pr.keepId=null;pr.astern=null;pr.ovT=null;continue}
     if(!pr.near){pr.near=true;pr.ignore=(a.player||b.player)&&(G.sc?!!(a.forceIgn||b.forceIgn):Math.random()<(LVL[CFG.lvl]||LVL.club).ign)}
-    // mark-room
-    if((inZone(a)||inZone(b))&&a.started&&b.started&&a.leg===b.leg){
-      if(pr.mr===undefined){
-        const lg=LEGS[a.leg],mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2},mm=legMarks(lg).sort((p,q)=>dist(p,mid)-dist(q,mid))[0];
-        const beat=lg.t==='top'&&Math.abs(rel(a.h))<90&&Math.abs(rel(b.h))<90;
-        if(a.tack!==b.tack&&beat)pr.mr=null;
-        else if(overlapped(a,b))pr.mr=(dist(a,mm)<dist(b,mm)?a:b).id;
-        else pr.mr=(clearAstern(a,b)?b:a).id;
-      }
-    }else pr.mr=undefined;
+    // engagement : depuis quand, et qui venait de derrière
+    const same=a.tack===b.tack,geo=overlapped(a,b),ov=same&&geo;
+    if(!geo){pr.ovT=null;pr.astern=clearAstern(a,b)?a.id:clearAstern(b,a)?b.id:null;pr.r17=null}
+    else if(pr.ovT==null)pr.ovT=pr.astern!=null?G.t:-99;
+    markRoom(a,b,pr);
     let r=rights(a,b,pr);
-    if(r.rule==='12'){pr.t12=G.t;pr.k12=r.keep.id}
-    else if(r.rule==='11'&&G.t-(pr.t12??-99)<1.5){const kp=a.id===pr.k12?a:b;r={keep:kp,row:kp===a?b:a,rule:'12'}}
-    // rule 17: overlap from clear astern within two lengths, to leeward
-    const ov=a.tack===b.tack&&overlapped(a,b);
-    if(!ov){pr.r17=null;if(a.tack===b.tack)pr.astern=clearAstern(a,b)?a.id:clearAstern(b,a)?b.id:null}
-    else if(!pr.ov&&d<2*L){const lw=leewardOf(b,a)?b:a;if(pr.astern===lw.id){pr.r17=lw.id;pr.r17h=Math.abs(rel(lw.h))}}
-    if(pr.r17!=null&&d>2.4*L)pr.r17=null;
+    // étrave dans le tableau arrière : l'engagement naît du choc lui-même, c'est encore la règle 12
+    if(r.rule==='11'&&pr.astern!=null&&G.t-pr.ovT<1.5&&Math.abs(sideOf(a,b))<1.2){const kp=a.id===pr.astern?a:b;r=duty(kp,kp===a?b:a,'12')}
+    // règle 17 : engagé sous le vent en venant de derrière, à moins de deux longueurs
+    if(!ov)pr.r17=null;
+    else if(!pr.ov){const lw=leewardOf(b,a)?b:a,ww=lw===a?b:a;if(pr.astern===lw.id&&Math.abs(sideOf(lw,ww))<2*L){pr.r17=lw.id;pr.r17h=Math.abs(rel(lw.h))}}
+    if(pr.r17!=null&&d>2.6*L)pr.r17=null;
     pr.ov=ov;
-    if(pr.r17!=null&&!G.ff&&pr.cool<=0){const lw=a.id===pr.r17?a:b,wb=lw===a?b:a;
-      if(lw.player&&pr.r17h>60&&!lw.tacking&&Math.abs(rel(lw.h))<pr.r17h-18&&d<2*L){pr.cool=6;incident(lw,wb,'17','luff')}}
+    let above=0; // de combien le bateau tenu par la règle 17 navigue au-dessus de sa route normale
+    if(pr.r17!=null&&G.t>=0){const lw=a.id===pr.r17?a:b,pc=properTwa(lw)??pr.r17h;if(!lw.tacking)above=Math.min(pc,Math.max(pr.r17h,42))-Math.abs(rel(lw.h))}
+    if(above>18&&live&&pr.cool<=0&&r.rule==='11'){const lw=a.id===pr.r17?a:b,wb=lw===a?b:a;
+      if(lw.player){pr.cool=6;incident(lw,wb,'17','luff')}}
     // a right-of-way AI may luff a windward player (rule 11, limited by 16 and 17)
     if(!G.sc&&r.rule==='11'&&!r.row.player&&r.keep.player&&pr.r17!==r.row.id&&d<2*L&&!pr.luffed&&CFG.lvl!=='debutant'&&LEGS[r.row.leg]?.t==='top'&&r.row.started&&Math.random()<.004){
       pr.luffed=true;const lw=r.row;lw.luffT=G.t+3;lw.luffH=absH((rel(lw.h)>=0?1:-1)*34);say(lw,'Lof !')}
     // rule 15 tracking
-    if(pr.keepId!==null&&pr.keepId!==r.keep.id&&G.t-r.row.lastTackT<1.6){pr.acq=r.row.id;pr.acqT=G.t}
+    if(pr.keepId!=null&&pr.keepId!==r.keep.id&&r.rule!=='18'&&r.rule!=='21'&&(G.t-Math.max(r.row.lastTackT,r.row.gybeT)<1.6||(r.rule==='11'&&pr.astern===r.row.id&&G.t-pr.ovT<2))){pr.acq=r.row.id;pr.acqT=G.t}
     pr.keepId=r.keep.id;
     const kc=r.keep,rw=r.row;
     const c=cpa(kc,kc.h,kc.v,rw);
+    const fresh=pr.acq===rw.id&&G.t-pr.acqT<2.5; // priorité toute neuve : l'autre doit d'abord avoir la place (règle 15)
+    // règle 16 : le prioritaire change de route alors que l'autre serait passé clair ; pendant 3 s, l'autre n'a pas encore eu la place de réagir
+    const h2=rw.hist[rw.hist.length-2];
+    if(h2&&(h2.tack===rw.tack||G.t-rw.gybeT<1.5)&&!rw.tacking&&!(G.t<rw.avoidT)&&r.rule!=='18'&&r.rule!=='21'&&Math.abs(n180(rw.h-h2.h))>10){
+      if(!wouldTouch(rw,h2.h,kc)&&!(pr.c16&&pr.c16.id===rw.id&&G.t-pr.c16.t<4)){const t0=Math.abs(n180(h2.h-h2.wd)),t1=Math.abs(rel(rw.h)),k=Math.abs(rel(kc.h));
+        pr.c16={id:rw.id,t:G.t,kh:kc.h,bear:r.rule==='10'&&(G.sc||LEGS[rw.leg]?.t==='top')&&t0<60&&t1>t0&&k>=38&&k<100&&cpaSide(rw,h2.h,kc)<0}}
+    }
+    const c16=pr.c16&&pr.c16.id===rw.id&&G.t-pr.c16.t<3&&Math.abs(n180(kc.h-pr.c16.kh))<25?pr.c16:null,wasClear=!!c16;
+    // 16.2 : au près, tribord ne doit pas abattre sur un bâbord qui passe déjà derrière lui
+    if(c16?.bear&&rw.player&&live&&pr.cool<=0&&c.d<2.4&&c.t<1.6&&d<3*L){pr.cool=6;incident(rw,kc,'16','bear')}
     // keep-clear AI avoids
     if(!kc.player&&kc.pen<=0&&!(pr.ignore&&rw.player)&&c.t<4.5&&c.d<(kc.ev||8)&&d<6*L){
       kc.avoid=evade(kc,rw);kc.avoidT=G.t+.8;
@@ -466,7 +539,7 @@ function interactions(dt){
     if(!rw.player&&c.t<4&&c.d<7&&d<4*L&&!pr.hailed&&kc.player){pr.hailed=true;say(rw,HAIL[r.rule]||'Attention !')}
     if(!rw.player&&rw.pen<=0&&c.t<1.3&&c.d<2.8&&d<3*L){
       rw.avoid=evade(rw,kc);rw.avoidT=G.t+1;
-      if(kc.player&&!pr.forced&&pr.cool<=0&&!G.ff){pr.forced=true;pr.cool=6;incident(kc,rw,r.rule,'forced')}
+      if(kc.player&&!pr.forced&&pr.cool<=0&&live&&!fresh&&!wasClear&&above<=8){pr.forced=true;pr.cool=6;incident(kc,rw,r.rule,'forced')}
     }
     // player hint
     if((a.player||b.player)&&d<nd){nd=d;near={o:a.player?b:a,r,c,pr}}
@@ -474,20 +547,22 @@ function interactions(dt){
     if(pr.cool<=0&&touch(a,b)){
       pr.cool=6;
       let fault=kc,rule=r.rule;
-      const h2=rw.hist[rw.hist.length-4],turned=h2?Math.abs(n180(rw.h-h2.h)):0;
-      if(pr.acq===rw.id&&G.t-pr.acqT<3&&r.rule!=='18'){fault=rw;rule='15'}
-      else if(pr.r17===rw.id&&pr.r17h>60&&Math.abs(rel(rw.h))<pr.r17h-8){fault=rw;rule='17'}
-      else if(['10','11','12'].includes(r.rule)&&!pr.ignore&&turned>35&&!rw.tacking&&G.t-rw.lastTackT>3&&!(G.t<rw.avoidT)&&cpa(rw,h2.h,rw.v,kc).d>3){fault=rw;rule='16'}
+      if(fresh&&r.rule!=='18'){fault=rw;rule='15'}
+      else if(pr.r17===rw.id&&r.rule==='11'&&above>8){fault=rw;rule='17'}
+      else if(['10','11','12'].includes(r.rule)&&wasClear&&!rw.tacking){fault=rw;rule='16'}
       const other=fault===a?b:a;
       const px=b.x-a.x,py=b.y-a.y,m=Math.hypot(px,py)||1;a.x-=px/m*.7;a.y-=py/m*.7;b.x+=px/m*.7;b.y+=py/m*.7;a.v*=.4;b.v*=.4;
-      if((a.player||b.player)&&!G.ff)incident(fault,other,rule,'contact');
+      fault.hitT=other.hitT=G.t;
+      if(G.t<-240&&!G.sc&&!G.tu){if(!G.ff)toast('Contact avant le signal préparatoire : pas encore en course, pas de pénalité')}
+      else if((a.player||b.player)&&!G.ff)incident(fault,other,rule,'contact');
       else{givePen(fault,720);if(!G.ff)toast(`Contact ${a.name}/${b.name} : ${fault.name} se pénalise (règle ${rule})`)}
     }
   }
   if(!G.ff&&near&&!P.fin&&(nd<2.5*L||(nd<5*L&&near.c.t<6&&near.c.d<2.5*L))){
     const{o,r,c,pr}=near,el=$('row');let s;
-    if(pr.r17===P.id){s=`Règle 17 : engagé par derrière, ne lofe pas au-dessus de ta route normale`;el.className='pill bad'}
+    if(pr.r17===P.id&&r.rule==='11'&&G.t>=0){s=`Règle 17 : engagé par derrière, ne lofe pas au-dessus de ta route normale`;el.className='pill bad'}
     else if(r.keep===P){s=`Écarte-toi de ${o.name}. Règle ${r.rule} : ${R[r.rule][0].toLowerCase()}`;el.className='pill bad'}
+    else if(r.rule==='18'&&pr.free){s=`${o.name} te doit la place à la bouée (règle 18). Passe au plus près, sans t’écarter`;el.className='pill ok'}
     else{s=`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route, ou change-la en lui laissant la place (règle 16)`;if(dist(P,o)>2.5*L)s=`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route`;if(pr.ignore&&c.t<3&&c.d<5)s=`${o.name} ne s’écarte pas ! Évite le contact (règle 14)`;el.className='pill ok'}
     el.textContent=s;el.style.display='block';
   }
@@ -496,7 +571,13 @@ function interactions(dt){
     b.markCool=Math.max(0,b.markCool-dt);if(b.markCool>0)continue;
     for(const m of MARKS){if(m.late&&G.t<60)continue;if(circles(b).some(p=>Math.hypot(p[0]-m.x,p[1]-m.y)<p[2]+m.r)){
       b.markCool=5;const px=b.x-m.x,py=b.y-m.y,mm=Math.hypot(px,py)||1;b.x+=px/mm*.8;b.y+=py/mm*.8;b.v*=.4;
-      if(b.player&&!G.ff)markIncident(b,m);else givePen(b,360);
+      if(!ownMark(b,m)){if(b.player&&!G.ff)toast(`Tu as touché ${m.n}, mais elle ne fait pas partie de ton bord : pas de pénalité (règle 31)`);break}
+      // 44.1(a) : déjà en faute dans le même incident ; 43.1(b) : poussé sur la marque par celui qui lui devait la place
+      const push=act.find(o=>o!==b&&dist(o,b)<1.3*L&&pairOf(o,b).room?.row===b);
+      if(G.t-(b.hitT??-99)<3){if(b.player&&!G.ff)toast('Marque touchée dans le même incident : pas de tour en plus (règle 44.1)');break}
+      if(push&&(push.player||b.player)&&!G.ff)incident(push,b,'18','push');
+      else if(push)givePen(push,720);
+      else if(b.player&&!G.ff)markIncident(b,m);else givePen(b,360);
       break}}
   }
 }
@@ -585,7 +666,9 @@ function phys(b,cmd,dt){
   if(b.pen>0){b.penAcc+=dh;if(Math.abs(b.penAcc)>=b.pen){b.pen=0;b.penAcc=0;b.penGo=false;if(b.player&&!G.ff){sfx('ok');toast('Pénalité effectuée (règle 44.2) ✓');b.auto=null}}}
   if((pa>=0)!==(a>=0)&&Math.abs(pa)<90)b.tacking=true;
   if((pa>=0)!==(a>=0)&&Math.abs(pa)>150&&!G.sc)b.v*=b.spi>.5?.82:.9; // empannage (plus délicat sous spi) : la bôme passe, on perd un peu
-  if(a>0)b.tack='P';else if(a<0)b.tack='S';
+  const tk0=b.tack;if(a>0)b.tack='P';else if(a<0)b.tack='S';
+  if(b.tack!==tk0&&!b.tacking)b.gybeT=G.t;
+  if(b.tack!==tk0&&b.tacking){const lg=LEGS[b.leg];b.inTack=b.tack==='S'&&b.started&&lg&&lg.t==='top'&&inZoneOf(b,lg.m)?b.leg:null}
   if(b.tacking&&Math.abs(a)>=40){b.tacking=false;b.lastTackT=G.t;if(!G.sc)b.v*=.8} // virement : il faut relancer le bateau
   b.gu=gustAt(b.x,b.y);b.sh=0;b.shBy=null;
   if(!G.sc){const ux=-Math.sin(G.wd*D),uy=Math.cos(G.wd*D);
@@ -634,7 +717,7 @@ function signals(){
   if(G.wb&&t>=7&&!s.ba){s.ba=1;const end=G.wb>0?'côté comité':'côté bouée',gain=Math.round(Math.abs(64*Math.sin(G.wb*D)));toast(`La ligne était biaisée de ${Math.abs(G.wb)}° : l’extrémité ${end} était favorisée, environ ${gain} m d’avance.`)}
   if(t<0&&t>=-10){const sec=Math.ceil(-t);if((sec<=5||sec===10)&&s.bp!==sec){s.bp=sec;sfx('beep')}}
   if(t>=0&&!s.go){s.go=1;horn(.8);
-    const oc=[];for(const b of boats){const[fx,fy]=fwd(b),by=b.y+fy*L/2,bx=b.x+fx*L/2;if(by<0&&bx>pin.x-15&&bx<cb.x+15){b.ocs=true;oc.push(b)}}
+    const oc=[];for(const b of boats){const[fx,fy]=fwd(b),by=b.y-Math.abs(fy)*L/2,bx=b.x+fx*L/2;if(by<0&&bx>pin.x-15&&bx<cb.x+15){b.ocs=true;oc.push(b)}}
     if(oc.length){G.xOn=true;horn(.6,1.1);if(P.ocs)ocsCard();else toast('Pavillon X : rappel individuel pour '+oc.map(b=>b.name).join(', '))}
     else toast('Départ ! Pavillon de classe amené');
   }
@@ -681,19 +764,19 @@ function incident(fault,other,rule,kind){
     case'11':sit=`Même bord et engagés : ${nm(keep)} est au vent, ${nm(row)} sous le vent.`;break;
     case'12':sit=`Même bord, pas engagés : ${nm(keep)} est en route libre derrière ${nm(row).replace('Bleu (toi)','toi')}.`;break;
     case'13':sit=`${nm(keep)} était en train de virer (entre vent debout et le près).`;break;
-    case'15':sit=`${nm(fault)} vient de devenir prioritaire en virant, sans laisser à ${nm(other).replace('Bleu (toi)','toi')} la place de s’écarter.`;break;
-    case'18':sit=`Dans la zone, ${nm(other)} avait droit à la place pour passer la bouée.`;break;
-    case'16':sit=`${nm(fault)} était prioritaire, mais a changé de route sans laisser à ${nm(other).replace('Bleu (toi)','toi')} la place de s’écarter.`;break;
+    case'15':sit=`${nm(fault)} vient de devenir prioritaire par sa propre manœuvre, sans laisser à ${nm(other).replace('Bleu (toi)','toi')} la place de s’écarter.`;break;
+    case'18':sit=pairOf(fault,other).r183===fault.id?`${nm(fault)} a viré dans la zone devant ${nm(other)}, tribord amures, qui passait la bouée sans virer (règle 18.3).`:`Dans la zone, ${nm(other)} avait droit à la place pour passer la bouée.`;break;
+    case'16':sit=kind==='bear'?`${nm(fault)}, tribord amures au près, a abattu sur ${nm(other)} qui passait déjà derrière (règle 16.2).`:`${nm(fault)} était prioritaire, mais a changé de route sans laisser à ${nm(other).replace('Bleu (toi)','toi')} la place de s’écarter.`;break;
     case'17':sit=`${nm(fault)} s’est engagé sous le vent en venant de derrière, puis a lofé au-dessus de sa route normale.`;break;
-    case'22':sit=`${nm(keep)} ${keep.ocs?'revenait prendre le départ':'effectuait sa pénalité'}.`;break;
+    case'21':sit=`${nm(keep)} ${keep.ocs?'revenait prendre le départ':'effectuait sa pénalité'}.`;break;
     default:sit='';
   }
   let ver;
   if(fault.player&&G.tu)ver=`${other.name} était prioritaire : écarte-toi plus tôt, en abattant franchement pour passer derrière lui. On recommence l’étape.`;
   else if(fault.player&&G.sc)ver='Ce qu’il fallait faire : '+G.sc.obj;
   else if(fault.player&&kind==='luff')ver='Tu as lofé alors que la règle 17 te l’interdisait. Pénalité : fais deux tours (règle 44.2) avec le bouton « Tours ».';
-  else if(fault.player){ver=(kind==='forced'?`${other.name} a dû changer de route pour t’éviter : tu ne t’es pas maintenu à l’écart. `:'Contact ! ')+'Pénalité : fais deux tours (règle 44.2) avec le bouton « Tours ».'}
-  else ver=`${fault.name} est en faute et fait ses deux tours (règle 44.2). Prioritaire, tu devais quand même éviter le contact si possible (règle 14).`;
+  else if(fault.player){ver=(kind==='push'?`${other.name} a touché la marque parce que tu ne lui as pas laissé la place : il est exonéré (règle 43.1). `:kind==='bear'?`${other.name} a dû changer de route aussitôt pour continuer à s’écarter. `:kind==='forced'?`${other.name} a dû changer de route pour t’éviter : tu ne t’es pas maintenu à l’écart. `:'Contact ! ')+'Pénalité : fais deux tours (règle 44.2) avec le bouton « Tours ».'}
+  else ver=`${fault.name} est en faute et fait ses deux tours (règle 44.2). ${kind==='push'?'Tu as touché la marque à cause de lui : tu es exonéré (règle 43.1).':'Tu devais quand même éviter le contact si possible (règle 14), mais sans dommage tu n’es pas pénalisé.'}`;
   givePen(fault,720);sfx(kind==='contact'?'thud':'bad');
   learn(rule,'44',...(fault.player?[]:['14']));
   const hailer=fault.player?other:other;
@@ -706,8 +789,8 @@ function markIncident(b,m){
   openCard('31',R['31'][0],`Tu as touché ${m.n}.`,R['31'][1],'Pénalité : un tour (règle 44.2) avec le bouton « Tours ».',true,{boats:[{b,pos:threePos(b)}]});
 }
 function ocsCard(){
-  learn('29','28','22');
-  openCard('X','Rappel individuel','Au signal de départ, ton étrave était au-dessus de la ligne.',R['29'][1]+' En revenant, tu dois te maintenir à l’écart des autres (règle 22).','Repasse sous la ligne (entre la bouée et le comité ou par les extrémités), puis coupe-la à nouveau.',true,{boats:[{b:P,pos:threePos(P)}]});
+  learn('29','28','21');
+  openCard('X','Rappel individuel','Au signal de départ, ton étrave était au-dessus de la ligne.',R['29'][1]+' En revenant, tu dois te maintenir à l’écart des autres (règle 21.1).','Repasse sous la ligne (entre la bouée et le comité ou par les extrémités), puis coupe-la à nouveau.',true,{boats:[{b:P,pos:threePos(P)}]});
 }
 
 /* situations */
@@ -850,13 +933,13 @@ const JU=[
   fault:0,rule:'16',rules:['10','14','16'],why:'Vert était prioritaire (règle 10), mais en changeant de route il devait laisser à Bleu la place de se maintenir à l’écart (règle 16). Sans ce lof, Bleu passait devant : c’est Vert qui est en faute.'},
  {id:'j7',t:'À la bouée 4',sub:'Jaune et Rose',boats:[{s:1,x:-2.6,y:-45,h:[178,165,118],d:5.5},{s:3,x:-7,y:-44.5,h:[178,152,100],d:5.9}],bubble:{b:0,i:1,txt:'Place à la bouée !'},
   sit:'Vent arrière vers la bouée 4, à laisser à bâbord. Bâbord amures, Jaune est engagé à l’intérieur de Rose en entrant dans la zone. Rose tourne et touche Jaune en 3.',contact:1,
-  fault:1,rule:'18',rules:['11','12','18'],why:'En entrant dans la zone, Jaune était engagé à l’intérieur : Rose, à l’extérieur, devait lui laisser la place de passer la bouée (règle 18). Jaune est au vent de Rose, mais il est exonéré s’il enfreint la règle 11 en prenant la place à laquelle il a droit (règle 21).'},
+  fault:1,rule:'18',rules:['11','12','18'],why:'En entrant dans la zone, Jaune était engagé à l’intérieur : Rose, à l’extérieur, devait lui laisser la place de passer la bouée (règle 18). Jaune est au vent de Rose, mais il est exonéré s’il enfreint la règle 11 en prenant la place à laquelle il a droit (règle 43.1).'},
  {id:'j8',t:'Au largue',sub:'Jaune et Rose',boats:[{s:1,x:0,y:-100,h:[100,100,100],d:9},{s:3,x:-5.2,y:-96.8,h:[100,100,72],d:11.5}],
   sit:'Au largue, bâbord amures. Rose rattrape Jaune et s’engage sous son vent, à moins de deux longueurs. En 3, elle lofe et touche Jaune.',contact:1,
   fault:1,rule:'17',rules:['11','12','17'],why:'Rose s’est engagée sous le vent de Jaune en venant de derrière, à moins de deux longueurs : elle ne doit pas naviguer au-dessus de sa route normale (règle 17). Elle reste prioritaire au titre de la règle 11, mais n’avait pas le droit de lofer ainsi.'},
  {id:'j9',t:'Pendant une pénalité',sub:'Jaune et Vert',boats:[{s:1,x:4,y:-102,h:[-44,70,175],d:[4.5,4]},{s:2,x:-4.4,y:-91,h:[44,44,44],d:8}],
   sit:'Jaune fait ses deux tours de pénalité. Vert, bâbord amures, arrive et le touche en 3.',contact:1,
-  fault:0,rule:'22',rules:['10','14','22'],why:'Un bateau qui effectue sa pénalité doit se maintenir à l’écart des autres (règle 22) : Vert, même bâbord amures, était prioritaire. Vert devait tout de même éviter le contact s’il le pouvait (règle 14), mais il n’est pénalisé que s’il y a dommage.'}
+  fault:0,rule:'21',rules:['10','14','21'],why:'Un bateau qui effectue sa pénalité doit se maintenir à l’écart des autres (règle 21.2) : Vert, même bâbord amures, était prioritaire. Vert devait tout de même éviter le contact s’il le pouvait (règle 14), mais il n’est pénalisé que s’il y a dommage.'}
 ];
 const jName=s=>s===0?'Bleu':SPECS[s].name;
 function juPos(o){const ds=Array.isArray(o.d)?o.d:[o.d,o.d],p=[{x:o.x,y:o.y}];
