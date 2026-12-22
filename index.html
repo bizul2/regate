@@ -109,6 +109,11 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .rl{border-left:3px solid var(--navy);padding-left:10px;font-size:15px}
 .ver{background:var(--pblue);border-radius:10px;padding:8px 12px}
 .ver.f{background:light-dark(#fde8e8,#4a1f22)}
+#card{z-index:6}#dlog h3{margin:18px 0 4px;font-size:17px}
+#dBig{font-size:64px;font-weight:800;letter-spacing:.12em;text-align:center;line-height:1.2;margin:4px 0 10px}#dBig:empty{display:none}
+.dor{text-align:center;margin:16px 0 8px!important}.djoin{display:grid;grid-template-columns:1fr 1.3fr;gap:8px;margin-bottom:16px}.djoin .go{margin:0}
+#dCode{height:52px;min-width:0;border:1.5px solid var(--ink);border-radius:14px;background:var(--paper);color:var(--ink);font:700 22px system-ui,sans-serif;text-align:center;letter-spacing:.12em;text-transform:uppercase;-webkit-user-select:text;user-select:text}
+.dst{font-weight:600;margin:14px 0!important}#lk.bad{background:var(--red);color:#fff;border-color:var(--red)}
 #bil h3{margin:18px 0 6px;font-size:17px}
 #blist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}#blist li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15px;line-height:1.4}
 #blist .n{width:26px;height:26px;border-radius:13px;background:var(--red);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}#blist .n.ok{background:var(--green)}#blist b{display:block}
@@ -161,7 +166,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   </header>
   <main id="main">
     <canvas id="c"></canvas>
-    <div id="hud"><div class="inst"><div><small>Cap</small><b id="cap">090°</b></div><div><small>Vitesse</small><b id="spd">0,0 nd</b></div><div><small>Angle au vent</small><b id="twa">90°</b></div></div><div class="pill" id="st">Tribord amures, au près</div><div class="pill" id="rk" hidden></div><div class="pill" id="pen"></div></div>
+    <div id="hud"><div class="inst"><div><small>Cap</small><b id="cap">090°</b></div><div><small>Vitesse</small><b id="spd">0,0 nd</b></div><div><small>Angle au vent</small><b id="twa">90°</b></div></div><div class="pill" id="st">Tribord amures, au près</div><div class="pill" id="rk" hidden></div><div class="pill" id="lk" hidden></div><div class="pill" id="pen"></div></div>
     <div id="toast"></div>
     <div class="pill" id="row"></div>
     <div id="tuc" hidden><b id="tut"></b><span id="tux"></span></div>
@@ -218,6 +223,25 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   </div>
 </div></div>
 
+<div class="sheet" id="duo"><div class="panel">
+  <h1>Régate à deux</h1>
+  <div id="d0">
+  <p>Chacun son téléphone, sur la même course. L’un crée la régate et donne son code à l’autre.</p>
+  <button class="go" id="dNew">Créer une régate</button>
+  <p class="dor">ou rejoins celle de l’autre</p>
+  <div class="djoin"><input id="dCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Code de la régate"><button class="go" id="dJoin">Rejoindre</button></div>
+  <p class="note">C’est un essai. Le parcours est celui que tu as réglé dans le jeu normal. Un service extérieur gratuit, PeerJS, met les deux téléphones en contact, puis la course passe directement de l’un à l’autre.</p>
+  </div>
+  <div id="d1" hidden>
+  <p id="dTxt"></p>
+  <div id="dBig"></div>
+  <button class="go alt" id="dShare" hidden>Envoyer le lien</button>
+  <p class="dst" id="dSt" role="status"></p>
+  <button class="go" id="dGo" hidden>Donner le départ</button>
+  </div>
+  <button class="go alt" id="dBack">Retour au jeu normal</button>
+</div></div>
+
 <div class="sheet" id="card"><div class="panel">
   <div class="ch"><span class="num" id="cn">10</span><h2 id="ct">Règle</h2></div>
   <canvas id="dg"></canvas>
@@ -268,6 +292,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <h2 id="et">Arrivée</h2>
   <table id="etab"></table>
   <p id="enote"></p>
+  <div id="dlog" hidden><h3>Les fautes de la course</h3><p class="note">Touche une faute pour voir le schéma.</p><ul class="sclist" id="dlist"></ul></div>
   <div id="bil" hidden>
     <h3>Où tu as perdu du temps</h3>
     <ol id="blist"></ol>
@@ -396,15 +421,17 @@ function wouldTouch(a,ha,b){const[fx,fy]=FW(ha),[gx,gy]=fwd(b),va=Math.max(a.v,2
 function cpaSide(a,ha,b){const c=cpa(a,ha,a.v,b),[fx,fy]=FW(ha),[gx,gy]=fwd(b);return(b.x+gx*b.v*c.t-a.x-fx*a.v*c.t)*fx+(b.y+gy*b.v*c.t-a.y-fy*a.v*c.t)*fy}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const kn=b=>(b.v/SPD*1.944).toFixed(1).replace('.',',');
-const nm=b=>b.player?'Bleu (toi)':b.name;
+const nm=b=>b===P?(b.id?b.name:'Bleu')+' (toi)':b.name,who=b=>b===P?'toi':b.name;
+const hum=b=>b===P||!!b.net; // barré par une personne
+function tell(b,t,snd){if(b===P){if(snd)sfx(snd);toast(t)}else if(b.net)duoSend({k:'toast',t,s:snd})}
 const tk=b=>b.tack==='S'?'tribord amures':'bâbord amures';
 
 /* state */
 let G,boats,P,pairs,CFG,cam={x:0,y:30};
 function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,tx:x-26,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,gybeT:-99,inTack:null,hitT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffTo:0,sty:null,shS:null,script:null,forceIgn:false}}
-function reset(){
-  CFG={...CFG0,...(saved.cfg||{})};
-  const wb=CFG.line==='biais'?(Math.random()<.5?-1:1)*Math.round(5+Math.random()*7):0;buildCourse(CFG,wb);
+function reset(o){
+  CFG={...CFG0,...(o?o.cfg:saved.cfg||{})};
+  const wb=o&&o.wb!=null?o.wb:CFG.line==='biais'?(Math.random()<.5?-1:1)*Math.round(5+Math.random()*7):0;buildCourse(CFG,wb);
   G={wb,t:CFG.seq==='complet'?-300:-60,paused:true,ff:false,histT:0,sig:{},seen:new Set(saved.seen||[]),done:false,wd:0,ph1:Math.random()*6.3,ph2:Math.random()*6.3,xUntil:-1,sc:null,gx:Math.random()*600,gy:Math.random()*600};G.wd=windAt(G.t);
   const N=Math.max(2,Math.min(8,+CFG.n||4)),PX=[0,14,30,44,-14,58,-28,72],PY=[40,32,46,30,36,42,30,38];
   boats=Array.from({length:N},(_,i)=>mk(SPECS[i],i,PX[i],PY[i],i%2?-95:(i?95:90)));
@@ -507,11 +534,20 @@ function evade(b,o){
 }
 
 const inZone=b=>b.started&&!b.fin&&zoneMarks(LEGS[b.leg]).some(m=>inZoneOf(b,m));
-const kcNear=b=>dist(b,P)<12*L;
+const kcNear=b=>boats.some(o=>hum(o)&&dist(b,o)<12*L);
+function hintFor(me,{d,o,r,c,pr}){
+  if(!(d<2.5*L||(d<5*L&&c.t<6&&c.d<2.5*L)))return null;
+  if(pr.r17===me.id&&r.rule==='11'&&G.t>=0)return['bad','Règle 17 : engagé par derrière, ne lofe pas au-dessus de ta route normale'];
+  if(r.keep===me)return['bad',`Écarte-toi de ${o.name}. Règle ${r.rule} : ${R[r.rule][0].toLowerCase()}`];
+  if(r.rule==='18'&&pr.free)return['ok',`${o.name} te doit la place à la bouée (règle 18). Passe au plus près, sans t’écarter`];
+  if(pr.ignore&&!hum(o)&&c.t<3&&c.d<5)return['ok',`${o.name} ne s’écarte pas ! Évite le contact (règle 14)`];
+  return['ok',d>2.5*L?`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route`:`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route, ou change-la en lui laissant la place (règle 16)`];
+}
+function showRow(h){const el=$('row');if(!h){el.style.display='none';return}el.className='pill '+(h[0]==='bad'?'bad':'ok');el.textContent=h[1];el.style.display='block'}
 function interactions(dt){
   const act=boats.filter(b=>!b.fin);
   if(!G.ff){$('row').style.display='none'}
-  let near=null,nd=1e9;const live=!G.ff&&(G.t>=-240||!!G.sc||!!G.tu); // avant le préparatoire, on n'est pas encore en course
+  const nears={},live=!G.ff&&(G.t>=-240||!!G.sc||!!G.tu); // avant le préparatoire, on n'est pas encore en course
   for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){
     const a=act[i],b=act[j],pr=pairOf(a,b),d=dist(a,b);
     pr.cool=Math.max(0,pr.cool-dt);
@@ -536,8 +572,8 @@ function interactions(dt){
       if(lw.player){pr.cool=6;incident(lw,wb,'17','luff')}}
     // tactique : un concurrent sous le vent peut lofer celui qui le double au vent, en douceur (règle 16) et si la règle 17 le permet
     if(!G.sc&&!G.tu&&r.rule==='11'&&r.row.sty&&r.row.started&&!r.row.pen&&pr.r17!==r.row.id&&d<2*L&&!pr.luffed&&!inZone(r.row)&&!inZone(r.keep)){
-      const lw=r.row,up=LEGS[lw.leg]?.t==='top',gain=(r.keep.v-lw.v)>.1||r.keep===P;
-      if(gain&&Math.random()<(lw.sty==='attaque'?.25:.08)*(r.keep===P?4:1)*dt){pr.luffed=true;lw.luffT=G.t+(up?1.8:2.5);lw.luffTo=(rel(lw.h)>=0?1:-1)*(up?36:Math.max(60,Math.abs(rel(lw.h))-32));if(kcNear(r.keep))say(lw,'Lof !')}}
+      const lw=r.row,up=LEGS[lw.leg]?.t==='top',gain=(r.keep.v-lw.v)>.1||hum(r.keep);
+      if(gain&&Math.random()<(lw.sty==='attaque'?.25:.08)*(hum(r.keep)?4:1)*dt){pr.luffed=true;lw.luffT=G.t+(up?1.8:2.5);lw.luffTo=(rel(lw.h)>=0?1:-1)*(up?36:Math.max(60,Math.abs(rel(lw.h))-32));if(kcNear(r.keep))say(lw,'Lof !')}}
     // rule 15 tracking
     if(pr.keepId!=null&&pr.keepId!==r.keep.id&&r.rule!=='18'&&r.rule!=='21'&&(G.t-Math.max(r.row.lastTackT,r.row.gybeT)<1.6||(r.rule==='11'&&pr.astern===r.row.id&&G.t-pr.ovT<2))){pr.acq=r.row.id;pr.acqT=G.t}
     pr.keepId=r.keep.id;
@@ -565,7 +601,7 @@ function interactions(dt){
       if(kc.player&&!pr.forced&&pr.cool<=0&&live&&!fresh&&!wasClear&&above<=8){pr.forced=true;pr.cool=6;incident(kc,rw,r.rule,'forced')}
     }
     // player hint
-    if((a.player||b.player)&&d<nd){nd=d;near={o:a.player?b:a,r,c,pr}}
+    for(const me of[a,b])if(me.player&&d<(nears[me.id]?.d??1e9))nears[me.id]={d,o:me===a?b:a,r,c,pr}
     // contact
     if(pr.cool<=0&&touch(a,b)){
       pr.cool=6;
@@ -581,23 +617,16 @@ function interactions(dt){
       else{givePen(fault,p2());if(!G.ff)toast(`Contact ${a.name}/${b.name} : ${fault.name} se pénalise (règle ${rule})`)}
     }
   }
-  if(!G.ff&&near&&!P.fin&&(nd<2.5*L||(nd<5*L&&near.c.t<6&&near.c.d<2.5*L))){
-    const{o,r,c,pr}=near,el=$('row');let s;
-    if(pr.r17===P.id&&r.rule==='11'&&G.t>=0){s=`Règle 17 : engagé par derrière, ne lofe pas au-dessus de ta route normale`;el.className='pill bad'}
-    else if(r.keep===P){s=`Écarte-toi de ${o.name}. Règle ${r.rule} : ${R[r.rule][0].toLowerCase()}`;el.className='pill bad'}
-    else if(r.rule==='18'&&pr.free){s=`${o.name} te doit la place à la bouée (règle 18). Passe au plus près, sans t’écarter`;el.className='pill ok'}
-    else{s=`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route, ou change-la en lui laissant la place (règle 16)`;if(dist(P,o)>2.5*L)s=`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route`;if(pr.ignore&&c.t<3&&c.d<5)s=`${o.name} ne s’écarte pas ! Évite le contact (règle 14)`;el.className='pill ok'}
-    el.textContent=s;el.style.display='block';
-  }
+  if(!G.ff)for(const b of act)if(b.player){const h=nears[b.id]?hintFor(b,nears[b.id]):null;if(b===P)showRow(h);else b.hint=h}
   // marks (rule 31)
   for(const b of act){
     b.markCool=Math.max(0,b.markCool-dt);if(b.markCool>0)continue;
     for(const m of MARKS){if(m.late&&G.t<60)continue;if(circles(b).some(p=>Math.hypot(p[0]-m.x,p[1]-m.y)<p[2]+m.r)){
       b.markCool=5;const px=b.x-m.x,py=b.y-m.y,mm=Math.hypot(px,py)||1;b.x+=px/mm*.8;b.y+=py/mm*.8;b.v*=.4;
-      if(!ownMark(b,m)){if(b.player&&!G.ff)toast(`Tu as touché ${m.n}, mais elle ne fait pas partie de ton bord : pas de pénalité (règle 31)`);break}
+      if(!ownMark(b,m)){if(b.player&&!G.ff)tell(b,`Tu as touché ${m.n}, mais elle ne fait pas partie de ton bord : pas de pénalité (règle 31)`);break}
       // 44.1(a) : déjà en faute dans le même incident ; 43.1(b) : poussé sur la marque par celui qui lui devait la place
       const push=act.find(o=>o!==b&&dist(o,b)<1.3*L&&pairOf(o,b).room?.row===b);
-      if(G.t-(b.hitT??-99)<3){if(b.player&&!G.ff)toast('Marque touchée dans le même incident : pas de tour en plus (règle 44.1)');break}
+      if(G.t-(b.hitT??-99)<3){if(b.player&&!G.ff)tell(b,'Marque touchée dans le même incident : pas de tour en plus (règle 44.1)');break}
       if(push&&(push.player||b.player)&&!G.ff)incident(push,b,'18','push');
       else if(push)givePen(push,p2());
       else if(b.player&&!G.ff)markIncident(b,m);else givePen(b,360);
@@ -610,9 +639,9 @@ const p2T=()=>CFG.pen==='1'?'un tour':'deux tours';
 function givePen(b,deg){b.pen+=deg;b.pens++;b.penDir=rel(b.h)>=0?1:-1}
 
 /* control */
-let inL=0,inR=0,inT0=0,inLast=0;
+let inL=0,inR=0;
 // barre progressive : un appui bref tourne de 1 à 2°, puis la rotation accélère jusqu'à pleine vitesse en 0,7 s
-function playerCmd(b){const c=inR-inL;if(c){b.auto=null;if(c!==inLast)inT0=G.t;inLast=c;return c*Math.min(1,.12+(G.t-inT0)/.8)}inLast=0;return b.auto?b.auto.dir:0}
+function playerCmd(b){const c=b===P?inR-inL:(b.inp||0);if(c){b.auto=null;if(c!==b.inLast)b.inT0=G.t;b.inLast=c;return c*Math.min(1,.12+(G.t-b.inT0)/.8)}b.inLast=0;return b.auto?b.auto.dir:0}
 /* tactique : chaque concurrent a son style (niveaux Club et Expert) */
 const across=(b,q)=>{const w=G.wb*D;return(b.x-q.x)*Math.cos(w)+(b.y-q.y)*Math.sin(w)}; // écart en travers du vent moyen, >0 à droite
 const foes=(b,max)=>boats.filter(o=>o!==b&&!o.fin&&o.started&&!o.ocs&&o.leg===b.leg&&dist(o,b)<max);
@@ -622,8 +651,8 @@ function beatTactic(b,p,s){ // renvoie l'amure voulue : 1 bâbord, -1 tribord
   const lift=(G.wd-G.wb)*-cur,since=G.t-b.lastTackT; // lift>0 : le vent nous adonne sur cette amure
   // 1. marquage : devant, on reste sur la même amure que son poursuivant, entre lui et la bouée
   if(b.sty==='marquage'&&since>5&&lift<7){
-    const c=foes(b,pro?70:55).filter(o=>legDist(o)>me+5).sort((x,y)=>(y===P?8:0)-(x===P?8:0)+legDist(x)-legDist(y))[0];
-    if(c){const cs=rel(c.h)>=0?1:-1;if(cs===cur)return c===P?cur:s;if(!c.tacking&&G.t-c.lastTackT>1.2&&(c===P||(since>10&&Math.abs(across(c,b))>12))){if(c===P&&dist(b,P)<14*L)say(b,'Je te marque !');return cs}}}
+    const c=foes(b,pro?70:55).filter(o=>legDist(o)>me+5).sort((x,y)=>(hum(y)?8:0)-(hum(x)?8:0)+legDist(x)-legDist(y))[0];
+    if(c){const cs=rel(c.h)>=0?1:-1;if(cs===cur)return hum(c)?cur:s;if(!c.tacking&&G.t-c.lastTackT>1.2&&(hum(c)||(since>10&&Math.abs(across(c,b))>12))){if(hum(c)&&dist(b,c)<14*L)say(b,'Je te marque !');return cs}}}
   if(since<(b.lock||8))return s;
   // 2. air pur : on ne reste pas longtemps dans le dévent d'un autre
   if(b.sh>.14){b.shS??=G.t}else b.shS=null;
@@ -634,7 +663,7 @@ function runTactic(b,p,brg){ // au portant : cap voulu, en angle au vent
   if(b.sh>.22){b.shS??=G.t}else if(b.shS!=null&&G.t-b.shS>4)b.shS=null;
   if(b.shS!=null&&G.t-b.shS>1.5)return sd*Math.max(140,Math.min(158,Math.abs(brg)-14)); // on lofe un peu pour sortir du dévent
   if(b.sty==='attaque'){ // on se place au vent de celui de devant pour lui couper le vent
-    const t=foes(b,9*L).filter(o=>legDist(o)<legDist(b)-1.6*L).sort((x,y)=>(y===P?9:0)-(x===P?9:0)+legDist(y)-legDist(x))[0];
+    const t=foes(b,9*L).filter(o=>legDist(o)<legDist(b)-1.6*L).sort((x,y)=>(hum(y)?9:0)-(hum(x)?9:0)+legDist(y)-legDist(x))[0];
     if(t){const e=across(t,b);if(Math.abs(e)<5*L){const c=Math.abs(brg)>165?180:brg,h=n180(c-Math.max(-24,Math.min(24,e*4)));if(Math.abs(h)>135)return h}}}
   return brg}
 function aim(b,p){
@@ -723,7 +752,7 @@ function phys(b,cmd,dt){
   const dh=(55+25*Math.min(1,b.v/3))*cmd*dt,pa=b.ra??rel(b.h);
   b.h=n180(b.h+dh);const a=rel(b.h);b.ra=a;
   if(b.auto){b.auto.rem-=Math.abs(dh);if(b.auto.rem<=0)b.auto=null}
-  if(b.pen>0){b.penAcc+=dh;if(Math.abs(b.penAcc)>=b.pen){b.pen=0;b.penAcc=0;b.penGo=false;if(b.player&&!G.ff){sfx('ok');toast('Pénalité effectuée (règle 44.2) ✓');b.auto=null}}}
+  if(b.pen>0){b.penAcc+=dh;if(Math.abs(b.penAcc)>=b.pen){b.pen=0;b.penAcc=0;b.penGo=false;if(b.player&&!G.ff){tell(b,'Pénalité effectuée (règle 44.2) ✓','ok');b.auto=null}}}
   if((pa>=0)!==(a>=0)&&Math.abs(pa)<90)b.tacking=true;
   if((pa>=0)!==(a>=0)&&Math.abs(pa)>150&&!G.sc)b.v*=b.spi>.5?.82:.9; // empannage (plus délicat sous spi) : la bôme passe, on perd un peu
   const tk0=b.tack;if(a>0)b.tack='P';else if(a<0)b.tack='S';
@@ -738,7 +767,7 @@ function phys(b,cmd,dt){
   if(CFG.spi==='non'||G.sc||b.fin)b.spiOn=false;
   b.spi=Math.max(0,Math.min(1,(b.spi||0)+(b.spiOn?dt/4:-dt/2.5)));
   const ta=Math.abs(a),sg=ta<80?-.4:ta<110?-.4+.5*(ta-80)/30:ta<150?.1+.1*(ta-110)/40:.2;
-  if(b.player&&!G.ff&&b.spi>.5&&ta<85&&G.t>(b.spiWarn||-1e9)){b.spiWarn=G.t+6;toast('Ton spi freine et te couche : affale-le avant de remonter au vent')}
+  if(b.player&&!G.ff&&b.spi>.5&&ta<85&&G.t>(b.spiWarn||-1e9)){b.spiWarn=G.t+6;tell(b,'Ton spi freine et te couche : affale-le avant de remonter au vent')}
   let tv=polar(ta)*SPD*(b.sk||1)*(1+.3*b.gu)*(1-.25*b.sh)*(1+b.spi*sg);if(cmd)tv*=1-.25*Math.abs(cmd);
   b.v+=(tv-b.v)*Math.min(1,dt/(tv>b.v?2.2:1.4));
   b.x+=Math.sin(b.h*D)*b.v*dt;b.y-=Math.cos(b.h*D)*b.v*dt;
@@ -747,8 +776,8 @@ function phys(b,cmd,dt){
 function progress(b){
   const[fx,fy]=fwd(b),bx=b.x+fx*L/2,by=b.y+fy*L/2,sy=b.y-fy*L/2,inLine=x=>x>pin.x&&x<cb.x;
   if(G.t>=0&&!b.started&&!b.fin){
-    if(b.ocs){if(by>0&&sy>0){b.ocs=false;if(b.player&&!G.ff)toast('Tu es revenu : reprends le départ')}}
-    else if(b.pby>0&&by<=0&&inLine(bx)){b.started=true;b.st=G.t;if(b.player&&!G.ff)toast('Bon départ !')}
+    if(b.ocs){if(by>0&&sy>0){b.ocs=false;if(b.player&&!G.ff)tell(b,'Tu es revenu : reprends le départ')}}
+    else if(b.pby>0&&by<=0&&inLine(bx)){b.started=true;b.st=G.t;if(b.player&&!G.ff)tell(b,'Bon départ !')}
   }
   const lg=LEGS[b.leg];
   if(b.started&&!b.fin&&lg){
@@ -756,14 +785,14 @@ function progress(b){
     if(lg.t==='top'||lg.t==='off')done=Math.abs(b.y-m.y)<40&&b.y<m.y&&b.px>m.x&&b.x<=m.x;
     else if(lg.t==='bot')done=Math.abs(b.y-m.y)<40&&b.y>m.y&&b.px<m.x&&b.x>=m.x;
     else if(lg.t==='gate'){const y=lg.a.y;
-      if(b.py<y&&b.y>=y&&b.x>lg.a.x&&b.x<lg.b.x){b.sub=1;if(b.player&&!G.ff)toast('Dans la porte : contourne 4S ou 4P')}
-      if(b.py>=y&&b.y<y){if(b.sub&&(b.x<lg.a.x||b.x>lg.b.x)){done=true;m=b.x<lg.a.x?lg.a:lg.b}else if(b.sub){b.sub=0;if(b.player&&!G.ff)toast('Contourne une des bouées de la porte (règle 28)')}}}
-    else if(CFG.fin==='bleue'?b.pbx<FL.x&&bx>=FL.x&&by>FL.y0&&by<FL.y1:b.pby<0&&by>=0&&inLine(bx)){b.fin=G.t;if(b.pen>0)b.dsq=true;if(b.player&&!G.ff&&!G.sc){horn(.5);finish()}}
+      if(b.py<y&&b.y>=y&&b.x>lg.a.x&&b.x<lg.b.x){b.sub=1;if(b.player&&!G.ff)tell(b,'Dans la porte : contourne 4S ou 4P')}
+      if(b.py>=y&&b.y<y){if(b.sub&&(b.x<lg.a.x||b.x>lg.b.x)){done=true;m=b.x<lg.a.x?lg.a:lg.b}else if(b.sub){b.sub=0;if(b.player&&!G.ff)tell(b,'Contourne une des bouées de la porte (règle 28)')}}}
+    else if(CFG.fin==='bleue'?b.pbx<FL.x&&bx>=FL.x&&by>FL.y0&&by<FL.y1:b.pby<0&&by>=0&&inLine(bx)){b.fin=G.t;if(b.pen>0)b.dsq=true;if(b.player&&!G.ff&&!G.sc){if(G.duo)duoFin(b);else{horn(.5);finish()}}}
     if(done){
       (b.lt=b.lt||[])[b.leg]=G.t;
       b.leg++;b.sub=0;b.gs=null;b.orb=0;b.back2=0;b.legT=G.t;
       b.clr=lg.t==='top'||lg.t==='off'?{x:m.x-6,y:m.y+6}:lg.t==='bot'?{x:m.x+7,y:m.y+3}:null;
-      if(b.player&&!G.ff){sfx('ding');toast(lg.t==='gate'?`Porte passée par ${m.n}. `+legText(LEGS[b.leg]):`${m.n==='D'?'Bouée de départ':'Bouée '+m.n} passée. `+legText(LEGS[b.leg]))}}
+      if(b.player&&!G.ff){tell(b,lg.t==='gate'?`Porte passée par ${m.n}. `+legText(LEGS[b.leg]):`${m.n==='D'?'Bouée de départ':'Bouée '+m.n} passée. `+legText(LEGS[b.leg]),'ding')}}
   }
   b.pbx=bx;b.pby=by;b.px=b.x;b.py=b.y;
 }
@@ -777,8 +806,9 @@ function signals(){
   if(t>=-10&&!s.ten){s.ten=1;toast('Dix secondes !')}
   if(G.wb&&t>=7&&!s.ba){s.ba=1;const end=G.wb>0?'côté comité':'côté bouée',gain=Math.round(Math.abs(64*Math.sin(G.wb*D)));toast(`La ligne était biaisée de ${Math.abs(G.wb)}° : l’extrémité ${end} était favorisée, environ ${gain} m d’avance.`)}
   if(t<0&&t>=-10){const sec=Math.ceil(-t);if((sec<=5||sec===10)&&s.bp!==sec){s.bp=sec;sfx('beep')}}
-  if(t>=0&&!s.go){s.go=1;horn(.8);
+  if(t>=0&&!s.go&&(!G.duo||G.host)){s.go=1;horn(.8);
     const oc=[];for(const b of boats){const[fx,fy]=fwd(b),by=b.y-Math.abs(fy)*L/2,bx=b.x+fx*L/2;if(by<0&&bx>pin.x-15&&bx<cb.x+15){b.ocs=b.wasOcs=true;oc.push(b)}}
+    if(G.duo){const ids=oc.map(b=>b.id);duoSend({k:'go',oc:ids});onGo(ids);return}
     if(oc.length){G.xOn=true;horn(.6,1.1);if(P.ocs)ocsCard();else toast('Pavillon X : rappel individuel pour '+oc.map(b=>b.name).join(', '))}
     else toast('Départ ! Pavillon de classe amené');
   }
@@ -796,6 +826,9 @@ function step(dt){
   if(!G.ff)signals();
   interactions(dt);if(G.sc)scTick();if(G.tu)tuTick(dt);
   for(const b of boats){phys(b,b.player?playerCmd(b):aiCmd(b),dt);progress(b)}
+  trail(dt);
+}
+function trail(dt){
   if(!G.ff)for(const b of boats){const[fx,fy]=fwd(b),sx=b.x-fx*2,sy=b.y-fy*2,f=b.foam,l=f[f.length-1];
     if(!l||Math.hypot(sx-l.x,sy-l.y)>.5)f.push({x:sx,y:sy,t:G.t,v:b.v});while(f.length&&G.t-f[0].t>2.5)f.shift()}
   if(!G.sc&&!G.tu)record(dt);
@@ -830,7 +863,7 @@ function debrief(list){
   add(sec('pen'),'Pénalités',`${P.pens} pénalité${P.pens>1?'s':''} à faire. Chacune coûte bien plus cher que de s’écarter à temps.`,at('pen'));
   add(sec('dev'),'Dévent','Tu as navigué dans le vent perturbé d’un autre bateau. Au près, vire pour retrouver de l’air pur ; au portant, décale-toi.',at('dev'));
   const nt=P.nt||0,avg=others.reduce((a,b)=>a+(b.nt||0),0)/Math.max(1,others.length);
-  if(nt>avg+1.5||sec('vir')>nt*2.5)add(sec('vir')*(nt>avg+1.5?(nt-avg)/nt:.5),nt>avg+1.5?'Virements en trop':'Virements lents',nt>avg+1.5?`${nt} virements, contre ${Math.round(avg)} en moyenne pour les autres. Vire pour une bascule, de l’air pur ou la bouée, pas plus.`:`Tes ${nt} virements t’ont trop freiné. Utilise le bouton « Virer » : il t’arrête pile au près.`,at('vir'));
+  if(nt>avg+1.5||sec('vir')>nt*2.5)add(sec('vir')*(nt>avg+1.5?(nt-avg)/nt:.5),nt>avg+1.5?'Virements en trop':'Virements lents',nt>avg+1.5?`${nt} virements, contre ${Math.round(avg)} en moyenne pour les autres. Vire pour une bascule, de l’air pur ou la bouée, pas plus.`:`${nt>1?`Tes ${nt} virements t’ont`:'Ton virement t’a'} trop freiné. Utilise le bouton « Virer » : il t’arrête pile au près.`,at('vir'));
   add(sec('pin'),'Trop près du vent','En serrant à moins de 41° du vent, le bateau ralentit. Vise 44 à 47°.',at('pin'));
   add(sec('nospi'),'Portant sans spi','Hisse le spi dès que tu es bien au portant : il fait gagner jusqu’à 20 % de vitesse.',at('nospi'));
   add(sec('spi'),'Spi gardé trop longtemps','Le spi te freinait au près. Affale-le avant la bouée du bas.',at('spi'));
@@ -838,7 +871,7 @@ function debrief(list){
   const dur=(b,i)=>b.lt&&b.lt[i]!=null&&(i?b.lt[i-1]:b.st)!=null?b.lt[i]-(i?b.lt[i-1]:b.st):null,mean=(b,i)=>b.sd&&b.sd[i]?b.sd[i].s/b.sd[i].n:0;
   LEGS.forEach((lg,i)=>{if(lg.t!=='top')return;const me=mean(P,i),d=dur(P,i);if(d==null||Math.abs(me)<5)return;
     const far=others.filter(b=>dur(b,i)!=null&&mean(b,i)*Math.sign(me)<Math.abs(me)-10);if(far.length<2)return;
-    const g=d-far.reduce((a,b)=>a+dur(b,i),0)/far.length;const pt=G.tr[0].filter(q=>q[2]===i).sort((a,b)=>Math.abs(across({x:b[0],y:b[1]},lg.m))-Math.abs(across({x:a[0],y:a[1]},lg.m)))[0];
+    const g=d-far.reduce((a,b)=>a+dur(b,i),0)/far.length;const pt=G.tr[P.id].filter(q=>q[2]===i).sort((a,b)=>Math.abs(across({x:b[0],y:b[1]},lg.m))-Math.abs(across({x:a[0],y:a[1]},lg.m)))[0];
     if(g>4)add(g*.6,`Côté ${me>0?'droit':'gauche'} moins bon${CFG.laps>1?` (tour ${lg.lap})`:''}`,`Tu es parti plus à ${me>0?'droite':'gauche'} que les autres. Ceux restés de l’autre côté ont mis ${s1(g)} de moins en moyenne jusqu’à la bouée 1.`,pt&&{x:pt[0],y:pt[1]})});
   it.sort((a,b)=>b.t-a.t);const top=it.slice(0,3);
   $('blist').innerHTML=top.length?top.map((o,i)=>`<li><span class="n">${i+1}</span><span><b>${o.title} : environ ${s1(o.t)}</b>${o.txt}</span></li>`).join('').replace(/ ([:;%])/g,'\u00a0$1'):'<li><span class="n ok">✓</span><span><b>Rien de coûteux</b>Bon départ, de l’air pur, peu de virements : une course propre.</span></li>';
@@ -850,12 +883,12 @@ function debrief(list){
 }
 function drawMap(){
   if(!G.bil||$('bil').hidden)return;const cnv=$('bmap'),r=cnv.getBoundingClientRect(),w=r.width,h=r.height;if(!w)return;cnv.width=w*DPR;cnv.height=h*DPR;const g=cnv.getContext('2d');
-  const xs=[pin.x,cb.x+6],ys=[8],me=G.tr[0],rt=G.bil.ref?G.tr[G.bil.ref.id]:[];for(const m of CM){xs.push(m.x);ys.push(m.y)}for(const t of[me,rt])for(const q of t){xs.push(q[0]);ys.push(q[1])}
+  const xs=[pin.x,cb.x+6],ys=[8],me=G.tr[P.id],rt=G.bil.ref?G.tr[G.bil.ref.id]:[];for(const m of CM){xs.push(m.x);ys.push(m.y)}for(const t of[me,rt])for(const q of t){xs.push(q[0]);ys.push(q[1])}
   const ax=Math.min(...xs)-10,bx=Math.max(...xs)+10,ay=Math.min(...ys)-12,by=Math.max(...ys)+10,k=Math.min(w/(bx-ax),h/(by-ay)),X=x=>w/2+(x-(ax+bx)/2)*k,Y=y=>h/2+(y-(ay+by)/2)*k;
   g.setTransform(DPR,0,0,DPR,0,0);g.fillStyle=C.paper;g.fillRect(0,0,w,h);
   g.strokeStyle=C.muted;g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(X(pin.x),Y(0));g.lineTo(X(cb.x),Y(0));g.stroke();
   const path=(t,col,lw,da)=>{if(!t.length)return;g.strokeStyle=col;g.lineWidth=lw;g.setLineDash(da);g.lineJoin='round';g.beginPath();t.forEach((q,i)=>i?g.lineTo(X(q[0]),Y(q[1])):g.moveTo(X(q[0]),Y(q[1])));g.stroke();g.setLineDash([])};
-  if(G.bil.ref)path(rt,C[G.bil.ref.col],1.8,[5,4]);path(me,C.blue,2.6,[]);
+  if(G.bil.ref)path(rt,C[G.bil.ref.col],1.8,[5,4]);path(me,C[P.col],2.6,[]);
   for(const m of[...CM,{x:pin.x,y:0},{x:cb.x+3.5,y:0,c:1}]){g.beginPath();if(m.c)g.rect(X(m.x)-3,Y(0)-6,6,12);else g.arc(X(m.x),Y(m.y),4.5,0,7);g.fillStyle=m.c?C.muted:C.orange;g.fill();g.strokeStyle=C.ink;g.lineWidth=1;g.stroke()}
   g.textAlign='center';g.textBaseline='middle';const used=[];
   G.bil.top.forEach((o,i)=>{if(!o.p)return;let x=Math.max(13,Math.min(w-13,X(o.p.x))),y=Math.max(13,Math.min(h-13,Y(o.p.y)));while(used.some(u=>Math.hypot(u[0]-x,u[1]-y)<23))x+=x<w/2?24:-24;used.push([x,y]);
@@ -878,27 +911,34 @@ function openCard(num,title,sit,rule,ver,fault,diag){
   $('card').classList.add('on');
   requestAnimationFrame(()=>drawDiag($('dg'),diag));
 }
-function incident(fault,other,rule,kind){
+function incSit(fault,other,rule,kind,r183,ocs){
   const row=other,keep=fault;
   let sit;
   switch(rule){
     case'10':sit=`${nm(row)} est ${tk(row)}, ${nm(keep)} est ${tk(keep)}.`;break;
     case'11':sit=`Même bord et engagés : ${nm(keep)} est au vent, ${nm(row)} sous le vent.`;break;
-    case'12':sit=`Même bord, pas engagés : ${nm(keep)} est en route libre derrière ${nm(row).replace('Bleu (toi)','toi')}.`;break;
+    case'12':sit=`Même bord, pas engagés : ${nm(keep)} est en route libre derrière ${who(row)}.`;break;
     case'13':sit=`${nm(keep)} était en train de virer (entre vent debout et le près).`;break;
-    case'15':sit=`${nm(fault)} vient de devenir prioritaire par sa propre manœuvre, sans laisser à ${nm(other).replace('Bleu (toi)','toi')} la place de s’écarter.`;break;
-    case'18':sit=pairOf(fault,other).r183===fault.id?`${nm(fault)} a viré dans la zone devant ${nm(other)}, tribord amures, qui passait la bouée sans virer (règle 18.3).`:`Dans la zone, ${nm(other)} avait droit à la place pour passer la bouée.`;break;
-    case'16':sit=kind==='bear'?`${nm(fault)}, tribord amures au près, a abattu sur ${nm(other)} qui passait déjà derrière (règle 16.2).`:`${nm(fault)} était prioritaire, mais a changé de route sans laisser à ${nm(other).replace('Bleu (toi)','toi')} la place de s’écarter.`;break;
+    case'15':sit=`${nm(fault)} vient de devenir prioritaire par sa propre manœuvre, sans laisser à ${who(other)} la place de s’écarter.`;break;
+    case'18':sit=r183?`${nm(fault)} a viré dans la zone devant ${nm(other)}, tribord amures, qui passait la bouée sans virer (règle 18.3).`:`Dans la zone, ${nm(other)} avait droit à la place pour passer la bouée.`;break;
+    case'16':sit=kind==='bear'?`${nm(fault)}, tribord amures au près, a abattu sur ${nm(other)} qui passait déjà derrière (règle 16.2).`:`${nm(fault)} était prioritaire, mais a changé de route sans laisser à ${who(other)} la place de s’écarter.`;break;
     case'17':sit=`${nm(fault)} s’est engagé sous le vent en venant de derrière, puis a lofé au-dessus de sa route normale.`;break;
-    case'21':sit=`${nm(keep)} ${keep.ocs?'revenait prendre le départ':'effectuait sa pénalité'}.`;break;
+    case'21':sit=`${nm(keep)} ${ocs?'revenait prendre le départ':'effectuait sa pénalité'}.`;break;
     default:sit='';
   }
+  return sit}
+function incVer(fault,other,kind){
   let ver;
-  if(fault.player&&G.tu)ver=`${other.name} était prioritaire : écarte-toi plus tôt, en abattant franchement pour passer derrière lui. On recommence l’étape.`;
-  else if(fault.player&&G.sc)ver='Ce qu’il fallait faire : '+G.sc.obj;
-  else if(fault.player&&kind==='luff')ver='Tu as lofé alors que la règle 17 te l’interdisait. Pénalité : fais '+p2T()+' (règle 44.2) avec le bouton « Tours ».';
-  else if(fault.player){ver=(kind==='push'?`${other.name} a touché la marque parce que tu ne lui as pas laissé la place : il est exonéré (règle 43.1). `:kind==='bear'?`${other.name} a dû changer de route aussitôt pour continuer à s’écarter. `:kind==='forced'?`${other.name} a dû changer de route pour t’éviter : tu ne t’es pas maintenu à l’écart. `:'Contact ! ')+'Pénalité : fais '+p2T()+' (règle 44.2) avec le bouton « Tours ».'}
+  if(fault===P&&G.tu)ver=`${other.name} était prioritaire : écarte-toi plus tôt, en abattant franchement pour passer derrière lui. On recommence l’étape.`;
+  else if(fault===P&&G.sc)ver='Ce qu’il fallait faire : '+G.sc.obj;
+  else if(fault===P&&kind==='luff')ver='Tu as lofé alors que la règle 17 te l’interdisait. Pénalité : fais '+p2T()+' (règle 44.2) avec le bouton « Tours ».';
+  else if(fault===P){ver=(kind==='push'?`${other.name} a touché la marque parce que tu ne lui as pas laissé la place : il est exonéré (règle 43.1). `:kind==='bear'?`${other.name} a dû changer de route aussitôt pour continuer à s’écarter. `:kind==='forced'?`${other.name} a dû changer de route pour t’éviter : tu ne t’es pas maintenu à l’écart. `:'Contact ! ')+'Pénalité : fais '+p2T()+' (règle 44.2) avec le bouton « Tours ».'}
   else ver=`${fault.name} est en faute et fait ${CFG.pen==='1'?'son tour':'ses deux tours'} (règle 44.2). ${kind==='push'?'Tu as touché la marque à cause de lui : tu es exonéré (règle 43.1).':'Tu devais quand même éviter le contact si possible (règle 14), mais sans dommage tu n’es pas pénalisé.'}`;
+  return ver}
+function incident(fault,other,rule,kind){
+  const x=[pairOf(fault,other).r183===fault.id,fault.ocs];
+  if(G.duo){givePen(fault,p2());const ev={k:'inc',f:fault.id,o:other.id,rule,kind,x,wd:G.wd,pos:[threePos(fault),threePos(other)]};if(fault===P||other===P)onInc(ev);if(fault.net||other.net)duoSend(ev);return}
+  const sit=incSit(fault,other,rule,kind,...x),ver=incVer(fault,other,kind);
   givePen(fault,p2());sfx(kind==='contact'?'thud':'bad');
   learn(rule,'44',...(fault.player?[]:['14']));
   const hailer=fault.player?other:other;
@@ -907,6 +947,7 @@ function incident(fault,other,rule,kind){
   openCard(rule==='29'?'29.1':rule,R[rule][0],sit,R[rule][1],ver,fault.player,{wd:G.wd,boats:[fault,other].map(b=>({b,pos:threePos(b)})),bubble:{b:1,i:1,txt:HAIL[rule]||'Attention !'},contact:kind==='contact'});
 }
 function markIncident(b,m){
+  if(G.duo){givePen(b,360);const ev={k:'inc',f:b.id,m:m.n,rule:'31',wd:G.wd,pos:[threePos(b)]};if(b===P)onInc(ev);else duoSend(ev);return}
   givePen(b,360);sfx('tock');learn('31','44');if(G.sc)G.sc.fail={rule:'31',me:true};
   openCard('31',R['31'][0],`Tu as touché ${m.n}.`,R['31'][1],'Pénalité : un tour (règle 44.2) avec le bouton « Tours ».',true,{boats:[{b,pos:threePos(b)}]});
 }
@@ -1095,19 +1136,21 @@ function openJury(i){const c=JU[i];buildCourse({...CFG0});G.wd=0;
 
 /* finish */
 function finish(){
-  G.done=true;G.ff=true;let n=0;
+  G.done=true;G.ff=true;let n=0;if(G.duo)for(const b of boats)if(!b.fin)b.player=0;
   while(boats.some(b=>!b.fin)&&n++<14000)step(.05);
-  G.ff=false;
+  G.ff=false;if(G.duo)duoEnd();showEnd()}
+function showEnd(){
   const list=[...boats].sort((a,b)=>(a.dsq-b.dsq)||((a.fin??1e9)-(b.fin??1e9)));
   const fmt=t=>t==null?'—':`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-  $('etab').innerHTML='<tr><th>Place</th><th>Bateau</th><th>Temps</th><th>Notes</th></tr>'+list.map((b,i)=>`<tr class="${b.player?'me':''}"><td>${b.dsq?'DSQ':i+1}</td><td><span class="sw" style="background:${C[b.col]}"></span>${b.player?'Toi':b.name}</td><td>${fmt(b.fin)}</td><td>${b.dsq?'pénalité non faite':b.pens?b.pens+' pénalité'+(b.pens>1?'s':''):''}</td></tr>`).join('');
+  $('etab').innerHTML='<tr><th>Place</th><th>Bateau</th><th>Temps</th><th>Notes</th></tr>'+list.map((b,i)=>`<tr class="${b===P?'me':''}"><td>${b.dsq?'DSQ':i+1}</td><td><span class="sw" style="background:${C[b.col]}"></span>${b===P?'Toi':b.name}</td><td>${fmt(b.fin)}</td><td>${b.dsq?'pénalité non faite':b.pens?b.pens+' pénalité'+(b.pens>1?'s':''):''}</td></tr>`).join('');
   let note='';
   if(P.dsq)note='Tu as fini sans effectuer ta pénalité : disqualifié (règle 44).';
+  else if(G.duo)note='Régate à deux. ';
   else{if(saved.best==null||P.fin<saved.best){saved.best=P.fin;note='Nouveau record personnel ! '}else note=`Ton record : ${fmt(saved.best)}. `;save()}
   note+=` Règles rencontrées : ${[...G.seen].sort((a,b)=>a-b).join(', ')||'aucune'}.`;
   $('enote').textContent=note;$('scBtns').hidden=true;$('again').textContent='Choisir une nouvelle régate';$('again').classList.remove('alt');
   $('et').textContent=P.dsq?'Disqualifié':`Arrivée, ${list.indexOf(P)+1}${list.indexOf(P)?'e':'er'}`;
-  debrief(list);G.paused=true;$('end').classList.add('on');$('end').querySelector('.panel').scrollTop=0;requestAnimationFrame(drawMap);
+  duoLog();if(G.duo)$('again').textContent='Revenir au salon';debrief(list);G.paused=true;$('end').classList.add('on');$('end').querySelector('.panel').scrollTop=0;requestAnimationFrame(drawMap);
 }
 
 /* drawing */
@@ -1234,16 +1277,16 @@ function draw(now){
     cx.beginPath();cx.moveTo(ex+tx*hl,ey+ty*hl);cx.lineTo(ex-tx*hl*.4+nx*hl*.7,ey-ty*hl*.4+ny*hl*.7);cx.lineTo(ex-tx*hl*.4-nx*hl*.7,ey-ty*hl*.4-ny*hl*.7);cx.closePath();cx.fill();cx.globalAlpha=1}}
   // tracks
   cx.lineWidth=1/k;cx.setLineDash([1.5/k,3/k]);
-  for(const b of boats){cx.strokeStyle=b.player?C.blue:C.muted;cx.beginPath();b.hist.slice(-8).forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.lineTo(b.x,b.y);cx.stroke()}
+  for(const b of boats){cx.strokeStyle=b===P?C[b.col]:C.muted;cx.beginPath();b.hist.slice(-8).forEach((p,i)=>i?cx.lineTo(p.x,p.y):cx.moveTo(p.x,p.y));cx.lineTo(b.x,b.y);cx.stroke()}
   // abeam (overlap) lines when close on same tack
   for(const o of boats){if(o===P||o.fin||dist(o,P)>3*L||o.tack!==P.tack)continue;
     cx.strokeStyle=C.muted;for(const b of [P,o]){const[fx,fy]=fwd(b),sx=b.x-fx*L/2,sy=b.y-fy*L/2;cx.beginPath();cx.moveTo(sx+fy*14,sy-fx*14);cx.lineTo(sx-fy*14,sy+fx*14);cx.stroke()}}
   cx.setLineDash([]);
   const fl=now/60;
-  for(const b of boats)if(!b.player)drawBoat(cx,b,C[b.col],k,null,fl+b.id);
-  drawBoat(cx,P,C.blue,k,null,fl);
+  for(const b of boats)if(b!==P)drawBoat(cx,b,C[b.col],k,null,fl+b.id);
+  drawBoat(cx,P,C[P.col],k,null,fl);
   cx.fillStyle=C.muted;cx.font=`${11/k}px Arial`;cx.textAlign='left';cx.textBaseline='middle';
-  if(zCur>.7)for(const b of boats)if(!b.player&&!b.fin)cx.fillText(kn(b)+' nd',b.x+3,b.y+3.2);
+  if(zCur>.7)for(const b of boats)if(b!==P&&!b.fin)cx.fillText(kn(b)+' nd',b.x+3,b.y+3.2);
   if(!P.fin){cx.fillStyle=C.ink;cx.font=`700 ${12/k}px Arial`;cx.fillText(kn(P)+' nd',P.x+3,P.y+3.2)}
   for(const b of boats)if(b.bubble&&G.t<b.bubble.until)bubble(cx,b.x+5,b.y-5.5,b.bubble.txt,k,b.x+1.2,b.y-1.2);
   if(P.pen>0){cx.strokeStyle=C.red;cx.lineWidth=2.5/k;cx.beginPath();cx.arc(P.x,P.y,3.4,-Math.PI/2,-Math.PI/2+Math.min(1,Math.abs(P.penAcc)/P.pen)*Math.PI*2);cx.stroke()}
@@ -1259,7 +1302,7 @@ function draw(now){
   const mp=(x,y)=>[mx+mw/2+x*sc,my+12+(y-mark.y)*sc];
   cx.setLineDash([2,2]);cx.beginPath();cx.moveTo(...mp(pin.x,0));cx.lineTo(...mp(cb.x,0));cx.stroke();cx.setLineDash([]);
   for(const m of CM){cx.fillStyle=lms.includes(m)?C.orange:C.paper;cx.beginPath();cx.arc(...mp(m.x,m.y),m===mark?3:2.4,0,7);cx.fill();cx.stroke()}
-  for(const b of boats){const[a,c]=mp(Math.max(-90,Math.min(90,b.x)),Math.max(mark.y-30,Math.min(95,b.y)));cx.fillStyle=C[b.col];cx.beginPath();cx.arc(a,c,b.player?3.5:2.5,0,7);cx.fill();cx.stroke()}
+  for(const b of boats){const[a,c]=mp(Math.max(-90,Math.min(90,b.x)),Math.max(mark.y-30,Math.min(95,b.y)));cx.fillStyle=C[b.col];cx.beginPath();cx.arc(a,c,b===P?3.5:2.5,0,7);cx.fill();cx.stroke()}
   // wind
   cx.fillStyle=C.ink;cx.strokeStyle=C.ink;cx.lineWidth=1.5;const wx=mx+mw/2,wy=my+mh+25;cx.save();cx.translate(wx,wy);cx.rotate(G.wd*D);cx.beginPath();cx.moveTo(0,-15);cx.lineTo(0,15);cx.moveTo(-6,7);cx.lineTo(0,15);cx.lineTo(6,7);cx.stroke();cx.restore();cx.font='12px Arial';cx.textAlign='center';cx.fillText('Vent '+String(Math.round((G.wd+360)%360)%360).padStart(3,'0')+'°',wx,wy+30);
   if(!G.sc){const fl=flags();cx.font='11px Arial';fl.forEach((f,i)=>{const fy=wy+44+i*26;flag(cx,wx-26,fy,22,15,f);cx.fillStyle=C.ink;cx.textAlign='left';cx.fillText(f==='C'?'Classe':f,wx+1,fy+8)})}
@@ -1320,7 +1363,7 @@ function hud(){
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(!G.paused&&!G.done)step(dt);
+  if(!G.paused&&!G.done){if(G.duo&&!G.host)guestStep(dt,now);else{step(dt);if(G.duo)hostTick(now)}}
   const la=saved.zoom?22:6;cam.x+=(P.x+Math.sin(P.h*D)*la-cam.x)*.08;cam.y+=(P.y-Math.cos(P.h*D)*la-cam.y)*.08;
   draw(now);hud();
   requestAnimationFrame(frame);
@@ -1334,14 +1377,15 @@ function hold(id,set){const e=$(id);
 hold('lb',v=>inL=v);hold('rb',v=>inR=v);
 // loupe : vue rapprochée ou vue large du parcours
 function zoomUI(){const z=!!saved.zoom;$('zbp').setAttribute('d',z?'M7 10h6M10 7v6':'M7 10h6');$('zb').setAttribute('aria-label',z?'Vue rapprochée : revenir près de ton bateau':'Vue large : voir plus loin sur le parcours')}
-function toggleSpi(){if(G.paused||P.fin||G.sc)return;if(CFG.spi==='non'){toast('Course sans spi : choisis « Avec spi » dans les réglages du menu');return}P.spiOn=!P.spiOn;if(P.spiOn&&Math.abs(rel(P.h))<100)toast('Le spi se hisse au portant : abats d’abord')}
+function toggleSpi(){if(G.paused||P.fin||G.sc)return;if(CFG.spi==='non'){toast('Course sans spi : choisis « Avec spi » dans les réglages du menu');return}P.spiOn=!P.spiOn;if(G.duo&&!G.host){P.spiHold=performance.now()+700;duoSend({k:'s',on:P.spiOn?1:0})}if(P.spiOn&&Math.abs(rel(P.h))<100)toast('Le spi se hisse au portant : abats d’abord')}
 $('spb').addEventListener('click',()=>{toggleSpi();$('spb').blur()});
 $('zb').addEventListener('click',()=>{saved.zoom=!saved.zoom;save();zoomUI();$('zb').blur()});zoomUI();
-function virer(){
-  if(G.paused)return;const a=rel(P.h),t=Math.abs(a);
-  if(P.pen>0){P.auto={dir:a>=0?1:-1,rem:P.pen-Math.abs(P.penAcc)+4};return}
-  if(t<=95)P.auto={dir:a>=0?-1:1,rem:t+Math.max(t,45)};
-  else P.auto={dir:a>=0?1:-1,rem:Math.max(40,2*(180-t))};
+function virer(b=P){
+  if(G.paused)return;const a=rel(b.h),t=Math.abs(a);
+  if(G.duo&&!G.host&&b===P)duoSend({k:'v'});
+  if(b.pen>0){b.auto={dir:a>=0?1:-1,rem:b.pen-Math.abs(b.penAcc)+4};return}
+  if(t<=95)b.auto={dir:a>=0?-1:1,rem:t+Math.max(t,45)};
+  else b.auto={dir:a>=0?1:-1,rem:Math.max(40,2*(180-t))};
 }
 $('tk').addEventListener('pointerdown',e=>{e.preventDefault();virer()});
 addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')inL=1;else if(e.key==='ArrowRight')inR=1;else if(e.key===' '){e.preventDefault();virer()}else if(e.key==='s'||e.key==='S')toggleSpi();else if(e.key==='z'||e.key==='Z')$('zb').click()});
@@ -1410,23 +1454,162 @@ function renderRules(){$('rlist').innerHTML=ORDER.map(k=>`<dt><span class="num s
 let wasPaused=false;
 // mode d'emploi depuis le menu : la même fiche, sans les boutons de course
 $('helpBtn').addEventListener('click',()=>{renderRules();$('rh').hidden=true;$('pctl').hidden=true;$('rclose').textContent='Retour au menu';$('rules').classList.add('on');$('rules').querySelector('.panel').scrollTop=0});
-$('rulesBtn').addEventListener('click',()=>{$('rh').hidden=false;$('pctl').hidden=false;$('rclose').textContent='Reprendre';wasPaused=G.paused;G.paused=true;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc);$('rgo').textContent=G.tu?'Reprendre le tutoriel':G.sc?'Reprendre la situation':'Reprendre la régate';$('restart').textContent=G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.tu?'Quitter le tutoriel':G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
+$('rulesBtn').addEventListener('click',()=>{$('rh').hidden=false;$('pctl').hidden=false;$('rclose').textContent='Reprendre';wasPaused=G.paused;if(!G.duo)G.paused=true;$('rh').textContent=G.duo?'La course continue':'Pause';$('restart').hidden=!!G.duo;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc)||!!G.duo;$('rgo').textContent=G.tu?'Reprendre le tutoriel':G.sc?'Reprendre la situation':'Reprendre la régate';$('restart').textContent=G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.duo?'Quitter la régate à deux':G.tu?'Quitter le tutoriel':G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
 const sndTxt=()=>{$('snd').textContent=saved.mute?'Remettre le son':'Couper le son'};sndTxt();
 $('snd').addEventListener('click',()=>{saved.mute=!saved.mute;save();sndTxt();if(!saved.mute)sfx('beep')});
 $('skip').addEventListener('click',()=>{G.t=-60;G.sig.warn=G.sig.prep=1;$('rclose').click()});
 function closePause(){$('rules').classList.remove('on')}
 $('restart').addEventListener('click',()=>{closePause();if(G.tu){tuStep(G.tu.i);G.paused=false;last=performance.now();return}if(G.sc){startSc(G.sc.i);return}reset();G.paused=false;last=performance.now();toast('Nouveau départ sur le même parcours')});
-$('quit').addEventListener('click',()=>{closePause();const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');$('intro').classList.add('on')});
+$('quit').addEventListener('click',()=>{closePause();if(G.duo){duoSend({k:'bye'});lobby();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');$('intro').classList.add('on')});
 $('rgo').addEventListener('click',()=>$('rclose').click());
 $('rclose').addEventListener('click',()=>{$('rules').classList.remove('on');if($('intro').classList.contains('on')||$('card').classList.contains('on')||$('end').classList.contains('on'))return;G.paused=wasPaused&&false;last=performance.now()});
-$('again').addEventListener('click',()=>{$('end').classList.remove('on');const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');$('intro').classList.add('on')});
+$('again').addEventListener('click',()=>{$('end').classList.remove('on');if(G.duo){lobby();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');$('intro').classList.add('on')});
 $('julist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)openJury(+bt.dataset.i)});
 $('jback').addEventListener('click',()=>{$('jury').classList.remove('on');renderCfg();setMode('ju');$('intro').classList.add('on')});
 $('jnext').addEventListener('click',()=>openJury(+$('jury').dataset.i+1));
 $('scRetry').addEventListener('click',()=>startSc(G.sc.i));
 $('scNext').addEventListener('click',()=>startSc(G.sc.i+1));
 
-function start(d){if(d&&d.saved)Object.assign(saved,d.saved);reset();renderCfg();requestAnimationFrame(frame)}
+/* régate à deux (essai, adresse ?duo) : le téléphone qui crée la course fait tourner le moteur et l'arbitrage ;
+   l'autre envoie ses commandes et reçoit l'état de la course. Liaison directe WebRTC, mise en contact par PeerJS. */
+const DUO=location.search.match(/[?&]duo(?:=([a-z]{4}))?(?:&|$)/i);
+const NET={role:null,code:'',ws:null,pc:null,ev:null,st:null,who:Math.random().toString(36).slice(2),peer:null,seen:0,rtt:80,sentC:0,tSnap:0,snap:null,try:0,on:false};
+const num=(v,d=0)=>typeof v==='number'&&isFinite(v)?v:d,r2=v=>Math.round(v*100)/100;
+const duoSend=o=>{if(NET.ev&&NET.ev.readyState==='open')try{NET.ev.send(JSON.stringify(o))}catch(e){}};
+const alive=()=>NET.on&&performance.now()-NET.seen<4000;
+function dst(t){$('dSt').textContent=t}
+function wsOpen(id){ // la mise en contact ; on la garde ouverte pour pouvoir se retrouver après une coupure
+  const tok=NET.tok=NET.tok||Math.random().toString(36).slice(2),ws=NET.ws=new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=${id}&token=${tok}&version=1.5.4`);
+  clearInterval(NET.hb);NET.hb=setInterval(()=>{if(ws.readyState===1)ws.send('{"type":"HEARTBEAT"}')},5000);
+  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.type==='OPEN')NET.role==='host'?hostReady():call();
+    else if(m.type==='ID-TAKEN'&&NET.role==='host'){NET.tok=null;create()}
+    else if(m.type==='OFFER'&&NET.role==='host')answer(m.src,m.payload);
+    else if(m.type==='ANSWER'&&NET.role==='guest'){if(m.payload?.connectionId===cid(NET.who,NET.try))NET.pc?.setRemoteDescription(m.payload.sdp).catch(()=>{})}
+    else if(m.type==='EXPIRE'&&NET.role==='guest'&&!NET.on)dst('Aucune régate avec ce code. Vérifie-le avec l’autre joueur, qui doit garder sa page ouverte.')};
+  ws.onclose=()=>{if(NET.ws!==ws)return;if(!NET.on)dst('Le service de mise en contact ne répond pas : pas d’Internet, ou un pare-feu (au travail, par exemple) le bloque. Nouvel essai…');setTimeout(()=>{if(NET.ws===ws)wsOpen(id)},3000)}}
+const cid=(who,n)=>`dc_${who}${n}`,sdpOf=pc=>({type:pc.localDescription.type,sdp:pc.localDescription.sdp}); // messages au format de PeerJS, le seul que son service accepte
+const V=1,wsSend=o=>{if(NET.ws?.readyState===1)NET.ws.send(JSON.stringify(o))};
+function gathered(pc){return new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();const t=setTimeout(ok,2000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);ok()}})})}
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun.cloudflare.com:3478']}]};
+function mkPc(){const old=NET.pc;if(old){NET.pc=null;old.close()}
+  const pc=NET.pc=new RTCPeerConnection(ICE);
+  const ev=NET.ev=pc.createDataChannel('ev',{negotiated:true,id:1}),st=NET.st=pc.createDataChannel('st',{negotiated:true,id:2,ordered:false,maxRetransmits:0});
+  ev.onopen=()=>{if(NET.pc!==pc)return;NET.on=true;NET.seen=performance.now();NET.role==='host'?guestIn():(dst('Connecté ! L’autre joueur va donner le départ.'),duoSend({k:'p',t:performance.now(),r:NET.rtt}))};
+  ev.onclose=()=>{if(NET.pc===pc)lost()};
+  ev.onmessage=st.onmessage=e=>{if(NET.pc!==pc)return;let m;try{m=JSON.parse(e.data)}catch(x){return}NET.seen=performance.now();NET.role==='host'?fromGuest(m):fromHost(m)};
+  return pc}
+/* côté créateur */
+function create(){NET.role='host';NET.code=Array.from({length:4},()=>'ABCDEFGHJKLMNPRSTUVXYZ'[Math.random()*22|0]).join('');lobby();wsOpen('rdr-'+NET.code)}
+function hostReady(){lobby()}
+async function answer(src,q){
+  const i=q?.metadata;if(!i||typeof i.who!=='string'||!q.sdp)return;
+  const no=i.v!==V?'v':alive()&&i.who!==NET.peer?'full':null;if(!no)NET.peer=i.who;
+  const pc=no?new RTCPeerConnection(ICE):mkPc();
+  if(no){const c=pc.createDataChannel('ev',{negotiated:true,id:1});c.onopen=()=>{c.send(JSON.stringify({k:'no',c:no}));setTimeout(()=>pc.close(),1500)}}
+  try{await pc.setRemoteDescription(q.sdp);await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);wsSend({type:'ANSWER',dst:src,payload:{sdp:sdpOf(pc),type:'data',connectionId:q.connectionId,browser:'web'}})}catch(e){}}
+function guestIn(){if(G.duo&&!G.done){sendInit();back()}else lobby()}
+function sendInit(){duoSend({k:'init',v:V,rid:G.rid,cfg:CFG,wb:G.wb,ph1:G.ph1,ph2:G.ph2,t:G.t,x:!!G.xOn})}
+function setBoats(){boats[0].name='Bleu';const o=boats[1],b=boats[1]=mk({...SPECS[1],player:1},1,o.x,o.y,o.h);b.net=1}
+function startDuo(){audio();tuOff();reset({cfg:{...cfgNow(),seq:'court'}});G.duo=G.host=true;G.rid=Math.random().toString(36).slice(2);G.log=[];setBoats();NET.snT=0;
+  sendInit();$('duo').classList.remove('on');G.paused=false;last=performance.now();toast('Tu es Bleu. L’autre joueur est Jaune')}
+function back(){const b=boats[1];if(b.player||b.fin||G.done)return;b.player=1;b.inp=0;b.auto=null;b.avoidT=b.luffT=-1e9;b.penGo=false;toast('Jaune a repris la barre')}
+function fromGuest(m){
+  if(m.k==='a'){NET.seen=-1e9;return} // il a quitté l'écran : l'ordinateur barre en attendant
+  if(m.k==='p'){duoSend({k:'q',t:m.t});NET.rtt=num(m.r,80);if(!G.duo&&$('dGo').hidden)lobby()}
+  if(!G.duo||G.done)return;const b=boats[1];
+  if(m.k==='bye'){b.left=true;b.player=0;toast('Jaune a quitté la régate : l’ordinateur prend sa barre');return}
+  if(!b.left)back();
+  if(m.k==='c')b.inp=Math.sign(num(m.c));
+  else if(m.k==='v'&&b.player)virer(b);
+  else if(m.k==='s'&&b.player&&CFG.spi!=='non'){b.spiOn=!!m.on;if(b.spiOn&&Math.abs(rel(b.h))<100)tell(b,'Le spi se hisse au portant : abats d’abord')}}
+function hostTick(now){
+  const b=boats[1];if(b.player&&!b.fin&&!alive()){b.player=0;b.inp=0;b.auto=null;toast('Jaune ne répond plus : l’ordinateur barre en attendant')}
+  linkUI(alive()?NET.rtt:null);
+  if(now-NET.snT>=60){NET.snT=now;if(NET.st?.readyState==='open'&&NET.st.bufferedAmount<20000)try{NET.st.send(JSON.stringify(snapAll()))}catch(e){}}
+  // fini quand les deux joueurs sont arrivés, ou deux minutes après le premier
+  if(!G.done&&P.fin!=null&&(b.fin!=null||!b.player)||(b.fin!=null&&G.t-b.fin>120)||(P.fin!=null&&G.t-P.fin>120))finish()}
+function snapAll(){return{k:'st',i:NET.sn=(NET.sn||0)+1,t:r2(G.t),g:[r2(G.gx),r2(G.gy)],h:boats[1].hint&&!boats[1].fin?boats[1].hint:0,
+  b:boats.map(b=>[r2(b.x),r2(b.y),r2(b.h),r2(b.v),b.tack==='S'?1:0,b.tacking?1:0,b.pen,Math.round(b.penAcc),b.started?1:0,b.ocs?1:0,b.leg,r2(b.spi||0),b.spiOn?1:0,b.fin==null?null:r2(b.fin),r2(b.sh||0),b.shBy?b.shBy.id:-1,r2(b.gu||0),r2(b.lastTackT),b.pens,b.st==null?null:r2(b.st),b.bubble&&G.t<b.bubble.until?b.bubble.txt:0])}}
+function duoFin(b){tell(b,boats.some(o=>o!==b&&o.player&&!o.fin)?'Arrivé ! On attend l’autre joueur':'Arrivé !');if(b===P)horn(.5);else duoSend({k:'horn'})}
+function duoEnd(){duoSend({k:'end',b:boats.map(b=>({fin:b.fin,dsq:b.dsq,pens:b.pens,lt:b.lt||[],st:b.st??null,nt:b.nt||0,oc:!!b.wasOcs}))})}
+/* côté invité */
+function join(c){NET.role='guest';NET.code=c;lobby();if(!NET.ws)wsOpen('rdr-'+NET.who);else call()}
+async function call(){if(NET.on&&alive())return;const n=++NET.try;dst(G.duo?'':'Recherche de la régate…');const pc=mkPc();
+  try{await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(n!==NET.try)return;wsSend({type:'OFFER',dst:'rdr-'+NET.code,payload:{sdp:sdpOf(pc),type:'data',connectionId:cid(NET.who,n),label:'regate',reliable:true,serialization:'json',browser:'web',metadata:{who:NET.who,v:V}}})}catch(e){}
+  clearTimeout(NET.ct);NET.ct=setTimeout(()=>{if(!NET.on&&n===NET.try&&pc.signalingState==='stable')dst('Les deux téléphones n’arrivent pas à se joindre directement. Mettez-vous sur le même Wi-Fi, ou reliez l’un au partage de connexion de l’autre, puis réessayez.')},12000)}
+document.addEventListener('visibilitychange',()=>{if(!NET.role)return;inL=inR=0;if(NET.role==='guest')duoSend(document.hidden?{k:'a'}:{k:'p',t:performance.now(),r:Math.round(NET.rtt)})});
+function lost(){NET.on=false;if(NET.role==='host'){if(!G.duo)lobby()}else{if(!G.duo&&!NET.no)dst('Liaison coupée. Nouvel essai…')}}
+setInterval(()=>{if(NET.role!=='guest')return;const now=performance.now();
+  if(document.hidden)return;
+  if(NET.on)duoSend({k:'p',t:now,r:Math.round(NET.rtt)});
+  if((!NET.on||now-NET.seen>5000)&&NET.try&&now-(NET.reT||0)>9000&&(G.duo?!G.done:NET.met)){NET.reT=now;NET.on=false;call()}},1000);
+function fromHost(m){
+  if(m.k==='q'){NET.met=true;const d=performance.now()-num(m.t);if(d>0&&d<5000)NET.rtt+=(d-NET.rtt)*.3;if(!G.duo)dst('Connecté ! L’autre joueur va donner le départ.');return}
+  if(m.k==='no'){NET.met=false;NET.no=true;dst(m.c==='v'?'Vos deux jeux n’ont pas la même version. Fermez et rouvrez la page des deux côtés.':'Il y a déjà deux joueurs dans cette régate.');return}
+  if(m.k==='init'){guestInit(m);return}
+  if(!G.duo)return;
+  if(m.k==='st'){if(num(m.i)>NET.lastI&&Array.isArray(m.b)&&m.b.length===boats.length){NET.lastI=m.i;m.at=performance.now();NET.snap=m;applySnap(m)}}
+  else if(m.k==='toast'){if(['ok','ding','bad','thud'].includes(m.s))sfx(m.s);toast(String(m.t).slice(0,200))}
+  else if(m.k==='go'){G.sig.go=1;horn(.8);onGo((m.oc||[]).filter(i=>boats[i]))}
+  else if(m.k==='inc'){if(R[m.rule]&&boats[m.f]&&(m.m||boats[m.o]))onInc(m)}
+  else if(m.k==='horn')horn(.5);
+  else if(m.k==='bye'){lobby();dst('L’autre joueur a quitté la régate.')}
+  else if(m.k==='end'&&!G.done){const f=v=>v==null?null:num(v,null);(m.b||[]).forEach((q,i)=>{const b=boats[i];if(b)Object.assign(b,{fin:f(q.fin),dsq:!!q.dsq,pens:num(q.pens)|0,lt:Array.isArray(q.lt)?q.lt.map(f):[],st:q.st==null?undefined:num(q.st),nt:num(q.nt)|0,wasOcs:!!q.oc})});G.done=true;showRow(null);showEnd()}}
+function cleanCfg(c){const o={...CFG0},ok={top:['simple','offset'],bot:['mark','gate','pin'],len:['court','moyen','long'],wind:['stable','osc'],gust:['oui','non'],arrow:['oui','non'],line:['equerre','biais'],lvl:['debutant','club','expert'],n:['4','6','8'],spi:['oui','non'],fin:['ligne','bleue'],pen:['1','2']};
+  for(const k in ok)if(ok[k].includes(c?.[k]))o[k]=c[k];o.laps=Math.max(1,Math.min(3,num(c?.laps,2)|0));o.arrow=cfgNow().arrow;return o}
+function guestInit(m){
+  if(G.duo&&G.rid===m.rid)return; // simple reprise après une coupure
+  tuOff();for(const id of['end','card','rules','intro'])$(id).classList.remove('on');
+  reset({cfg:cleanCfg(m.cfg),wb:num(m.wb)});Object.assign(G,{duo:true,host:false,rid:String(m.rid),log:[],ph1:num(m.ph1),ph2:num(m.ph2),t:num(m.t,-60),xOn:!!m.x});setBoats();P=boats[1];P.net=0;cam={x:P.x,y:P.y};
+  if(G.t>-50)G.sig={warn:1,prep:1,one:1,bh:1,ten:G.t>-10,go:G.t>=0,ba:G.t>7};
+  NET.snap=null;NET.lastI=-1;NET.dh=[];NET.sentC=0;NET.seen=performance.now();$('duo').classList.remove('on');G.paused=false;last=performance.now();toast('Tu es Jaune. L’autre joueur est Bleu')}
+function applySnap(m){const now=m.at;G.gx=num(m.g?.[0]);G.gy=num(m.g?.[1]);
+  m.b.forEach((a,i)=>{const b=boats[i],n=j=>num(a[j]);b.s={x:n(0),y:n(1),h:n(2)};b.v=n(3);b.tack=a[4]?'S':'P';b.tacking=!!a[5];b.pen=n(6);b.penAcc=n(7);b.started=!!a[8];b.ocs=!!a[9];b.leg=Math.max(0,Math.min(LEGS.length,n(10)|0));b.spi=n(11);
+    if(b!==P||!(now<b.spiHold))b.spiOn=!!a[12];b.fin=a[13]==null?null:n(13);b.sh=n(14);b.shBy=boats[a[15]]||null;b.gu=n(16);b.lastTackT=n(17);b.pens=n(18);b.st=a[19]==null?undefined:n(19);b.bubble=a[20]?{txt:String(a[20]).slice(0,40),until:G.t+.5}:null});
+  showRow(Array.isArray(m.h)?[m.h[0],String(m.h[1]).slice(0,200)]:null)}
+function guestStep(dt,now){
+  const m=NET.snap,age=m?Math.min(.6,(now-m.at)/1000):0,quiet=now-(m?m.at:NET.seen)>1500,mute=quiet||now-NET.seen>2000;
+  const c=inR-inL;if(c!==NET.sentC){NET.sentC=c;duoSend({k:'c',c})}
+  linkUI(mute?null:NET.rtt,quiet&&now-NET.seen<2500);if(!m||mute)return; // plus de nouvelles : on fige l'image au lieu d'inventer
+  G.t+=dt;const e=num(m.t)+age-G.t;G.t+=Math.abs(e)>1?e:e*Math.min(1,dt*4);G.wd=windAt(G.t);G.gx-=Math.sin(G.wd*D)*1.7*dt;G.gy+=Math.cos(G.wd*D)*1.7*dt;signals();
+  for(const b of boats){const s=b.s;let h=s.h;
+    if(b===P){ // ta barre répond tout de suite : on ajoute à l'état reçu ce que tu as barré depuis
+      const d=(55+25*Math.min(1,b.v/3))*playerCmd(b)*dt;if(b.auto){b.auto.rem-=Math.abs(d);if(b.auto.rem<=0)b.auto=null}
+      NET.dh.push([now,d]);while(NET.dh.length&&NET.dh[0][0]<m.at-NET.rtt-30)NET.dh.shift();
+      h=s.h+NET.dh.reduce((a,q)=>a+q[1],0);b.h=n180(b.h+d);b.h=n180(b.h+n180(h-b.h)*Math.min(1,dt*6))}
+    else b.h=n180(b.h+n180(h-b.h)*Math.min(1,dt*12));
+    const hx=Math.sin(b.h*D)*b.v,hy=-Math.cos(b.h*D)*b.v,tx=s.x+Math.sin(s.h*D)*b.v*age,ty=s.y-Math.cos(s.h*D)*b.v*age,q=Math.hypot(tx-b.x,ty-b.y)>9?1:Math.min(1,dt*6);
+    b.x+=hx*dt;b.y+=hy*dt;b.x+=(tx-b.x)*q;b.y+=(ty-b.y)*q;b.ra=rel(b.h)}
+  trail(dt)}
+/* des deux côtés */
+function linkUI(ms,wait){const t=ms==null?(wait?'L’autre joueur s’est absenté, la course attend':NET.role==='host'?'Jaune déconnecté':'Liaison coupée, on réessaie…'):`Liaison ${Math.round(ms/10)*10} ms`,e=$('lk');e.hidden=false;if(e.textContent!==t){e.textContent=t;e.className='pill'+(ms==null?' bad':'')}}
+function onGo(ids){const oc=ids.map(i=>boats[i]);
+  if(!oc.length){toast('Départ ! Pavillon de classe amené');return}
+  G.xOn=true;horn(.6,1.1);learn('29');toast(oc.includes(P)?'Rappel ! Tu étais au-dessus de la ligne : repasse dessous, puis coupe-la à nouveau':'Pavillon X : rappel individuel pour '+oc.map(b=>b.name).join(', '))}
+function onInc(e){const f=boats[e.f],me=f===P;G.log.push(e);learn(e.rule,'44');sfx(e.m?'tock':e.kind==='contact'?'thud':'bad');
+  toast(e.m?'Marque touchée : fais un tour (règle 31)':me?`Règle ${e.rule}, ${R[e.rule][0].toLowerCase()} : tu es en faute, fais ${p2T()}`:`Règle ${e.rule}, ${R[e.rule][0].toLowerCase()} : ${f.name} est en faute`)}
+function duoLog(){const l=G.duo?G.log:[];$('dlog').hidden=!l.length;if(!l.length)return;
+  $('dlist').replaceChildren(...l.map(e=>{const li=document.createElement('li'),b=document.createElement('button'),f=boats[e.f],n=document.createElement('span'),t=document.createElement('span'),x=document.createElement('b');n.className='num s';n.textContent=e.rule;x.textContent=R[e.rule][0];t.append(x,e.m?'Tu as touché une marque':f===P?`Ta faute, face à ${boats[e.o].name}`:`Faute de ${f.name}`);b.append(n,t);b.onclick=()=>duoCard(e);li.append(b);return li}))}
+function duoCard(e){const f=boats[e.f],o=boats[e.o],ps=(Array.isArray(e.pos)?e.pos:[]).slice(0,2).map(a=>a.slice(0,3).map(q=>({x:num(q.x),y:num(q.y),h:num(q.h),tack:q.tack==='S'?'S':'P',wd:num(q.wd)})));if(!ps.length||ps.some(a=>a.length<3))return;
+  if(e.m)openCard('31',R['31'][0],`Tu as touché ${String(e.m).slice(0,60)}.`,R['31'][1],'La pénalité était d’un tour (règle 44.2).',true,{wd:num(e.wd),boats:[{b:f,pos:ps[0]}]});
+  else{const tf=f.tack,to=o.tack;f.tack=ps[0][2].tack;o.tack=ps[1][2].tack;const sit=incSit(f,o,e.rule,e.kind,e.x?.[0],e.x?.[1]);f.tack=tf;o.tack=to;
+    openCard(e.rule,R[e.rule][0],sit,R[e.rule][1],f===P?`Tu étais en faute. La pénalité était de ${p2T()} (règle 44.2).`:`${f.name} était en faute.`,f===P,{wd:num(e.wd),boats:[{b:f,pos:ps[0]},{b:o,pos:ps[1]}],bubble:{b:1,i:1,txt:HAIL[e.rule]||'Attention !'},contact:e.kind==='contact'})}
+  $('cok').textContent='Retour au bilan'}
+function lobby(){ // le salon : avant la course, et entre deux courses
+  if(G.duo){for(const id of['end','card','rules'])$(id).classList.remove('on');reset()}
+  $('lk').hidden=true;$('intro').classList.remove('on');$('duo').classList.add('on');const h=NET.role==='host',ok=h&&alive();
+  $('d0').hidden=!!NET.role;$('d1').hidden=!NET.role;$('dBig').textContent=h?NET.code:'';$('dShare').hidden=!h||ok;$('dGo').hidden=!ok;
+  $('dTxt').textContent=h?(ok?'':'Donne ce code à l’autre joueur, ou envoie-lui le lien. Garde cette page ouverte.'):`Régate ${NET.code}`;
+  if(h)dst(ok?'L’autre joueur est là.':NET.ws?.readyState===1?'En attente de l’autre joueur…':'Connexion…');else if(NET.on)dst('Connecté ! L’autre joueur va donner le départ.')}
+$('dNew').addEventListener('click',()=>{audio();create()});
+$('dJoin').addEventListener('click',()=>{const c=$('dCode').value.trim().toUpperCase();audio();if(!/^[A-Z]{4}$/.test(c)){$('dCode').focus();return}$('dCode').blur();join(c)});
+$('dGo').addEventListener('click',()=>{if(alive())startDuo();else lobby()});
+$('dShare').addEventListener('click',async()=>{const url=location.origin+location.pathname+'?duo='+NET.code;try{if(navigator.share)await navigator.share({title:'Régate à deux',url});else{await navigator.clipboard.writeText(url);dst('Lien copié. En attente de l’autre joueur…')}}catch(e){}});
+$('dBack').addEventListener('click',()=>{duoSend({k:'bye'});location.href=location.pathname});
+if(DUO&&DUO[1])$('dCode').value=DUO[1].toUpperCase();
+
+function start(d){if(d&&d.saved)Object.assign(saved,d.saved);reset();renderCfg();if(DUO)lobby();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({saved}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }

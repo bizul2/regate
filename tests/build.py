@@ -19,7 +19,7 @@ function __el(id){return new Proxy(function(){},{get(t,k){if(k in t&&k!=='name'&
 var document={getElementById(id){return __els[id]=__els[id]||__el(id)},documentElement:__el('html'),body:__el('body'),querySelector:()=>__el('q'),querySelectorAll:()=>[],createElement:()=>__el('c'),addEventListener(){}};
 var window=globalThis;window.scrollTo=()=>{};window.innerWidth=375;window.innerHeight=812;
 var localStorage={getItem:()=>null,setItem(){}},location={search:'',protocol:'http:'},devicePixelRatio=2,navigator={};
-var matchMedia=()=>({matches:false,addEventListener(){}}),addEventListener=()=>{},requestAnimationFrame=()=>0,performance={now:()=>0},setTimeout=()=>0,clearTimeout=()=>{};
+var matchMedia=()=>({matches:false,addEventListener(){}}),addEventListener=()=>{},requestAnimationFrame=()=>0,performance={now:()=>0},setTimeout=()=>0,clearTimeout=()=>{},setInterval=()=>0,clearInterval=()=>{};
 var getComputedStyle=()=>({color:'#000'}),MutationObserver=class{observe(){}},ResizeObserver=class{observe(){}},Path2D=class{};
 '''
 open(out,'w').write(stub+g[:-1]+'\n'+open(test).read()+'\n}\n')
