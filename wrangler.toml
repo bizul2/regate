@@ -1,6 +1,6 @@
 # Relais de la régate à deux (Cloudflare Workers, offre gratuite)
 name = "regate-relais"
-main = "worker.js"
+main = "relais/worker.js"
 compatibility_date = "2026-01-01"
 workers_dev = true
 
