@@ -90,6 +90,7 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .two .go{height:auto;min-height:52px;padding:6px 8px;font-size:15px;line-height:1.2}
 #tuGo,.stick{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 14px -2px var(--paper),0 22px 0 4px var(--paper)}.stick{background:var(--paper)}
+.gos{display:grid;grid-template-columns:1fr 1.7fr;gap:8px}
 .more{display:flex;align-items:center;gap:4px;margin:0 auto 2px;padding:4px 12px;border:0;background:transparent;color:var(--navy);font-size:14px;font-weight:600;transition:opacity .25s}.more svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;animation:nudge 1.6s ease-in-out infinite}.more.off{opacity:0;pointer-events:none}
 @keyframes nudge{50%{transform:translateY(3px)}}@media (prefers-reduced-motion:reduce){.more svg{animation:none}}
 :root[data-theme=dark] .more{color:#a9c0d4}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .more{color:#a9c0d4}}
@@ -219,7 +220,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div class="opt"><span>Pénalité entre bateaux</span><div class="seg" data-k="pen"><button data-v="2">Deux tours</button><button data-v="1">Un tour</button></div></div>
     <div class="opt"><span>Séquence de départ</span><div class="seg" data-k="seq"><button data-v="court">1 minute</button><button data-v="complet">5 minutes</button></div></div>
   </div>
-  <div class="stick"><button class="more" id="moreHint" type="button">Plus de réglages plus bas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button class="go" id="startBtn">Départ</button></div>
+  <div class="stick"><button class="more" id="moreHint" type="button">Plus de réglages plus bas <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="gos"><button class="go alt" id="duoBtn" type="button">À deux</button><button class="go" id="startBtn">Départ</button></div></div>
   </div>
 </div></div>
 
@@ -230,7 +231,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <button class="go" id="dNew">Créer une régate</button>
   <p class="dor">ou rejoins celle de l’autre</p>
   <div class="djoin"><input id="dCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Code de la régate"><button class="go" id="dJoin">Rejoindre</button></div>
-  <p class="note">C’est un essai. Le parcours est celui que tu as réglé dans le jeu normal. Vos messages de jeu passent directement d’un appareil à l’autre si le réseau le permet, sinon par un petit relais sur Internet.</p>
+  <p class="note">Le parcours est celui réglé dans le menu de celui qui crée la régate. Vos messages de jeu passent directement d’un appareil à l’autre si le réseau le permet, sinon par un petit relais sur Internet.</p>
   </div>
   <div id="d1" hidden>
   <p id="dTxt"></p>
@@ -239,7 +240,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <p class="dst" id="dSt" role="status"></p>
   <button class="go" id="dGo" hidden>Donner le départ</button>
   </div>
-  <button class="go alt" id="dBack">Retour au jeu normal</button>
+  <button class="go alt" id="dBack">Retour au menu</button>
 </div></div>
 
 <div class="sheet" id="card"><div class="panel">
@@ -1556,7 +1557,7 @@ function duoKeep(){if(!G.duo||G.done){duoDrop();return}
   if(G.host)Object.assign(o,{cfg:CFG,G:{...G,seen:[...G.seen]},boats:boats.map(b=>({...b,shBy:null}))});
   try{localStorage.setItem(KEEP,JSON.stringify(o))}catch(e){}}
 function duoRestore(){let o;try{o=JSON.parse(localStorage.getItem(KEEP)||'null')}catch(e){}duoDrop();
-  if(!o||!(Date.now()-o.at<9e5)||!/^[A-Z]{4}$/.test(o.code)||(DUO[1]&&DUO[1].toUpperCase()!==o.code))return false;
+  if(!o||!(Date.now()-o.at<9e5)||!/^[A-Z]{4}$/.test(o.code)||(DUO&&DUO[1]&&DUO[1].toUpperCase()!==o.code))return false;
   try{
     if(o.role==='guest'){NET.who=o.who;join(o.code);return true}
     reset({cfg:o.cfg,wb:o.G.wb});Object.assign(G,o.G,{seen:new Set(o.G.seen),paused:false});boats=o.boats;P=boats[0];pairs={};cam={x:P.x,y:P.y};
@@ -1625,6 +1626,9 @@ function lobby(){duoDrop(); // le salon : avant la course, et entre deux courses
   $('d0').hidden=!!NET.role;$('d1').hidden=!NET.role;$('dBig').textContent=h?NET.code:'';$('dShare').hidden=!h||ok;$('dGo').hidden=!ok;
   $('dTxt').textContent=h?(ok?'':'Donne ce code à l’autre joueur, ou envoie-lui le lien. Garde cette page ouverte.'):`Régate ${NET.code}`;
   if(h)dst(ok?'L’autre joueur est là.':NET.ws?.readyState===1?'En attente de l’autre joueur…':'Connexion…');else if(NET.on)dst('Connecté ! L’autre joueur va donner le départ.')}
+// l'adresse garde ?duo : si l'iPhone recharge la page, on revient au salon et non au menu
+function duoUrl(){if(!DUO)try{history.replaceState(null,'','?duo')}catch(e){}}
+$('duoBtn').addEventListener('click',()=>{duoUrl();lobby();$('duo').querySelector('.panel').scrollTop=0});
 $('dNew').addEventListener('click',()=>{audio();create()});
 $('dJoin').addEventListener('click',()=>{const c=$('dCode').value.trim().toUpperCase();audio();if(!/^[A-Z]{4}$/.test(c)){$('dCode').focus();return}$('dCode').blur();join(c)});
 $('dGo').addEventListener('click',()=>{if(alive())startDuo();else lobby()});
@@ -1632,7 +1636,7 @@ $('dShare').addEventListener('click',async()=>{const url=location.origin+locatio
 $('dBack').addEventListener('click',()=>{duoDrop();duoSend({k:'bye'});location.href=location.pathname});
 if(DUO&&DUO[1])$('dCode').value=DUO[1].toUpperCase();
 
-function start(d){if(d&&d.saved)Object.assign(saved,d.saved);reset();renderCfg();if(DUO&&!duoRestore())lobby();requestAnimationFrame(frame)}
+function start(d){if(d&&d.saved)Object.assign(saved,d.saved);reset();renderCfg();if(duoRestore())duoUrl();else if(DUO)lobby();requestAnimationFrame(frame)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({saved}));
 hot?.ready?hot.ready(start):start(hot?.data??{});
 }
