@@ -137,7 +137,13 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 .seg button:first-child{border-left:0}
 .seg button.on{background:var(--navy);color:light-dark(#fff,#0f1519);font-weight:700}
 .seg button:focus-visible{outline:3px solid var(--act);outline-offset:-3px}
-.mode{margin:4px 0 12px}
+.home{display:grid;gap:8px;margin:4px 0 12px}
+.home button{display:grid;grid-template-columns:48px 1fr 20px;gap:12px;align-items:center;text-align:left;padding:10px 10px 10px 12px;border:0;border-radius:14px;background:var(--pblue);color:var(--ink)}.home button:active{filter:brightness(.94)}
+.home b{display:block;font-size:20px;line-height:1.15;font-weight:800;font-stretch:85%}.home small{display:block;font-size:14px;line-height:1.3;margin-top:2px}
+.home .ic{width:48px;height:48px;fill:none;stroke-linecap:round;stroke-linejoin:round}.home .d{fill:var(--paper);stroke:var(--navy);stroke-width:2.5}.home .i{stroke:var(--ink);stroke-width:1.8}.home .b{stroke:#5b86c9;stroke-width:3}.home .o{fill:var(--orange);stroke:var(--ink);stroke-width:1.5}
+.chv,.bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.chv{opacity:.55}
+.bk{display:flex;align-items:center;gap:4px;height:44px;margin:-6px 0 12px;padding:0 16px 0 8px;border:0;border-radius:22px;background:var(--pblue);color:var(--ink);font-weight:700}
+.home button:focus-visible,.bk:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .ia{width:26px;height:19px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .sclist{list-style:none;padding:0!important;margin:0 0 12px!important;display:grid;gap:8px}
 .sclist button{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:transparent;border:1.5px solid var(--ink);border-radius:14px;padding:10px 12px;min-height:56px}
@@ -183,8 +189,18 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 
 <div class="sheet on" id="intro"><div class="panel">
   <button class="thb" id="thb2" aria-label="Passer en sombre"></button>
-  <h1>Régate des règles</h1>
-  <div class="seg mode" id="mode"><button data-m="tu">Tutoriel</button><button data-m="race">Régate</button><button data-m="sc">Situations</button><button data-m="ju">Jury</button></div>
+  <button class="bk" id="bk" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Menu</button>
+  <h1 id="ih">Régate des règles</h1>
+  <div id="homeBox">
+  <div class="home" id="mode">
+    <button type="button" data-m="tu"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M15 34c4-10 10-14 22-16" class="b" stroke-dasharray="1 5"/><path d="M33 13l5 5-6 3" class="i"/><circle cx="15" cy="34" r="3.5" class="o"/></svg><span><b>Tutoriel</b><small>Première fois ? Commence ici, en dix étapes.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" data-m="race"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M26 12c5 5 7 13 5 25H21c-2-12 0-20 5-25Z" fill="#5b86c9" class="i"/><path d="M26 22v15" class="i"/></svg><span><b>Régate</b><small>Une course complète contre l’ordinateur.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" data-m="duo"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M18 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#5b86c9" class="i"/><path d="M34 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#ecd76a" class="i"/><path d="M18 23v12M34 23v12" class="i"/></svg><span><b>À deux</b><small>La même course avec un ami, chacun sur son téléphone.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" data-m="sc"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M14 34l10-14M38 34L28 20" class="b"/><circle cx="26" cy="17" r="3.5" class="o"/></svg><span><b>Situations</b><small>Un exercice court pour chaque règle de priorité.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" data-m="ju"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M17 34h18M26 15v19M19 19h14M19 19l-4 8h8zM33 19l-4 8h8z" class="i"/></svg><span><b>Jury</b><small>Regarde un schéma et dis qui est en faute.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  <button class="go alt help" id="helpBtn" type="button">Mode d’emploi et règles</button>
+  </div>
   <div id="tuBox" hidden>
   <p>Dix petites étapes pour apprendre à mener ton bateau : barrer, virer, empanner, envoyer le spi, contourner une bouée et laisser passer un bateau prioritaire. Chaque étape se valide toute seule quand tu l’as réussie.</p>
   <ol class="tulist" id="tulist"></ol>
@@ -201,8 +217,6 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   </div>
   <div id="raceBox">
   <p>Choisis ton parcours, puis prends le départ face à tes concurrents. Ils t’apprennent les règles de course en naviguant.</p>
-  <p class="note">Première fois ? Commence par le <b>Tutoriel</b>, ou lis le mode d’emploi.</p>
-  <button class="go alt help" id="helpBtn" type="button">Mode d’emploi et règles</button>
   <svg class="course" id="prev" viewBox="0 0 320 190" role="img" aria-label="Schéma du parcours choisi"></svg>
   <div class="cfg" id="cfg">
     <div class="opt"><span>Bouée au vent</span><div class="seg" data-k="top"><button data-v="simple">Simple</button><button data-v="offset">Avec dégagement 1a</button></div></div>
@@ -1418,8 +1432,10 @@ addEventListener('orientationchange',afterTurn);if(window.visualViewport)visualV
 landMQ.addEventListener('change',e=>{afterTurn();if(!e.matches)return;inL=inR=0;const open=['intro','card','rules','end','jury'].some(id=>$(id)&&$(id).classList.contains('on'));if(!open&&!G.paused&&!G.done)$('rulesBtn').click()});
 function tuOff(){$('main').classList.remove('tuto');$('tuc').hidden=true}
 function cfgNow(){return{...CFG0,...(saved.cfg||{})}}
-function setMode(m){saved.mode=m;save();requestAnimationFrame(moreHint);for(const bt of $('mode').children)bt.classList.toggle('on',bt.dataset.m===m);$('scBox').hidden=m!=='sc';$('tuBox').hidden=m!=='tu';if(m==='tu')renderTu();$('juBox').hidden=m!=='ju';$('raceBox').hidden=m!=='race';if(m==='sc')renderSc();if(m==='ju')renderJu()}
-$('mode').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)setMode(bt.dataset.m)});
+const TITLE={tu:'Tutoriel',race:'Régate',sc:'Situations',ju:'Jury'};
+function setMode(m){requestAnimationFrame(moreHint);const home=!TITLE[m];$('homeBox').hidden=!home;$('bk').hidden=home;$('ih').textContent=TITLE[m]||'Régate des règles';$('scBox').hidden=m!=='sc';$('tuBox').hidden=m!=='tu';if(m==='tu')renderTu();$('juBox').hidden=m!=='ju';$('raceBox').hidden=m!=='race';if(m==='sc')renderSc();if(m==='ju')renderJu();ipan.scrollTop=0}
+$('mode').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m==='duo')$('duoBtn').click();else if(m)setMode(m)});
+$('bk').addEventListener('click',()=>setMode('home'));
 $('sclist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)startSc(+bt.dataset.i)});
 function renderCfg(){
   const c=cfgNow();
@@ -1447,7 +1463,7 @@ function renderCfg(){
   $('prev').setAttribute('aria-label','Parcours : '+LEGS.map(l=>l.t==='fin'?(c.fin==='bleue'?'arrivée sous le comité':'arrivée'):l.t==='gate'?'porte 4':l.m.n==='D'?'bouée de départ':'bouée '+l.m.n).join(', '));
 }
 for(const sg of document.querySelectorAll('.seg[data-k]'))sg.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const c=cfgNow();c[sg.dataset.k]=sg.dataset.k==='laps'?+bt.dataset.v:bt.dataset.v;saved.cfg=c;save();renderCfg()});
-renderCfg();setMode(/[?&]tuto/.test(location.search)?'tu':saved.mode||'tu');
+renderCfg();setMode(/[?&]tuto/.test(location.search)?'tu':'home');
 $('tuGo').addEventListener('click',()=>{const n=saved.tu||0;startTu(n>=TU.length?0:n)});
 $('startBtn').addEventListener('click',()=>{tuOff();reset();audio();$('intro').classList.remove('on');G.paused=false;last=performance.now()});
 $('cok').addEventListener('click',()=>{$('card').classList.remove('on');$('cok').textContent='Continuer';if(G.tu&&G.tu.fail){tuStep(G.tu.i);toast('On recommence l’étape');G.paused=false;last=performance.now();return}if(G.sc){if(G.sc.brief){G.sc.brief=false;audio();}else if(G.sc.fail){scEnd();return}}G.paused=false;last=performance.now()});
@@ -1464,7 +1480,7 @@ $('restart').addEventListener('click',()=>{closePause();if(G.tu){tuStep(G.tu.i);
 $('quit').addEventListener('click',()=>{closePause();if(G.duo){duoSend({k:'bye'});lobby();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');$('intro').classList.add('on')});
 $('rgo').addEventListener('click',()=>$('rclose').click());
 $('rclose').addEventListener('click',()=>{$('rules').classList.remove('on');if($('intro').classList.contains('on')||$('card').classList.contains('on')||$('end').classList.contains('on'))return;G.paused=wasPaused&&false;last=performance.now()});
-$('again').addEventListener('click',()=>{$('end').classList.remove('on');if(G.duo){lobby();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');$('intro').classList.add('on')});
+$('again').addEventListener('click',()=>{$('end').classList.remove('on');if(G.duo){lobby();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('home');$('intro').classList.add('on')});
 $('julist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)openJury(+bt.dataset.i)});
 $('jback').addEventListener('click',()=>{$('jury').classList.remove('on');renderCfg();setMode('ju');$('intro').classList.add('on')});
 $('jnext').addEventListener('click',()=>openJury(+$('jury').dataset.i+1));
