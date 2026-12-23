@@ -195,7 +195,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <h1 id="ih">Régate des règles</h1>
   <div id="homeBox">
   <div class="home" id="mode">
-    <button type="button" class="big" data-m="race"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" fill="#fff"/><path d="M26 11c5 5 7 14 5 27H21c-2-13 0-22 5-27Z" fill="#5b86c9" stroke="#1d2428"/><path d="M26 21l6 15" stroke="#1d2428"/></svg><span><b>Régate</b><small>Gagne dix courses de plus en plus dures, ou règle la tienne.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="big" data-m="race"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" fill="#fff"/><path d="M26 11c5 5 7 14 5 27H21c-2-13 0-22 5-27Z" fill="#5b86c9" stroke="#1d2428"/><path d="M26 21l6 15" stroke="#1d2428"/></svg><span><b>Régate</b><small>Règle ta course, ou gagne dix niveaux de plus en plus durs.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button type="button" data-m="tu"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M15 34c4-10 10-14 22-16" class="b" stroke-dasharray="1 5"/><path d="M33 13l5 5-6 3" class="i"/><circle cx="15" cy="34" r="3.5" class="o"/></svg><span><b>Tutoriel</b><small>Première fois ? Commence ici, en dix étapes.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button type="button" data-m="duo"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M18 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#5b86c9" class="i"/><path d="M34 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#ecd76a" class="i"/><path d="M18 23v12M34 23v12" class="i"/></svg><span><b>À deux</b><small>La même course avec un ami, chacun sur son téléphone.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button type="button" data-m="sc"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M14 34l10-14M38 34L28 20" class="b"/><circle cx="26" cy="17" r="3.5" class="o"/></svg><span><b>Situations</b><small>Un exercice court pour chaque règle de priorité.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -218,7 +218,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <ul class="sclist" id="sclist"></ul>
   </div>
   <div id="raceBox">
-  <div class="seg" id="rmode"><button type="button" data-r="pg">Progression</button><button type="button" data-r="lib">Course libre</button></div>
+  <div class="seg" id="rmode"><button type="button" data-r="lib">Course simple</button><button type="button" data-r="pg">Progression</button></div>
   <div id="pgBox"><p>Finis premier pour ouvrir la course suivante. Il y a dix niveaux, de plus en plus durs.</p>
   <ol class="sclist" id="pglist"></ol></div>
   <div id="libBox">
@@ -253,7 +253,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <button class="go" id="dNew">Créer une régate</button>
   <p class="dor">ou rejoins celle de l’autre</p>
   <div class="djoin"><input id="dCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Code de la régate"><button class="go" id="dJoin">Rejoindre</button></div>
-  <p class="note">Le parcours est celui réglé dans « Course libre » par celui qui crée la régate. Vos messages de jeu passent directement d’un appareil à l’autre si le réseau le permet, sinon par un petit relais sur Internet.</p>
+  <p class="note">Le parcours est celui réglé dans « Course simple » par celui qui crée la régate. Vos messages de jeu passent directement d’un appareil à l’autre si le réseau le permet, sinon par un petit relais sur Internet.</p>
   </div>
   <div id="d1" hidden>
   <p id="dTxt"></p>
@@ -303,7 +303,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <li>En Club et en Expert, chaque concurrent a son <b>style</b> : Jaune et Turquoise marquent (devant toi, ils virent quand tu vires), Vert et Sable jouent les bascules de vent, Rose et Gris attaquent (ils te lofent et te prennent le vent au portant), Violet cherche les risées.</li>
     <li>Après l’arrivée, le <b>bilan</b> montre ta trace et les endroits où tu as perdu le plus de temps.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
-    <li>Une faute envers un autre bateau coûte <b>deux tours</b>, comme dans le livre. Sur un petit parcours, tu peux choisir <b>un tour</b> dans les réglages de la course libre.</li>
+    <li>Une faute envers un autre bateau coûte <b>deux tours</b>, comme dans le livre. Sur un petit parcours, tu peux choisir <b>un tour</b> dans les réglages de la course simple.</li>
     <li>Dans la <b>progression</b>, finis premier pour ouvrir la course suivante. Tu peux rejouer un niveau déjà gagné quand tu veux.</li>
   </ul>
   <p class="note">Jeu simplifié : il juge les règles 10 à 18, 21, 28, 29, 31 et 44 de l’édition 2025-2028, pas toutes les finesses (18.4, 19, 20…).</p>
@@ -465,7 +465,8 @@ function tell(b,t,snd){if(b===P){if(snd)sfx(snd);toast(t)}else if(b.net)duoSend(
 const tk=b=>b.tack==='S'?'tribord amures':'bâbord amures';
 
 /* state */
-let PG=null; // niveau de la progression en cours (null : course libre)
+let LIB=true; // onglet ouvert dans Régate : toujours Course simple en arrivant du menu
+let PG=null; // niveau de la progression en cours (null : course simple)
 let G,boats,P,pairs,CFG,cam={x:0,y:30};
 function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,tx:x-26,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,gybeT:-99,inTack:null,hitT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffTo:0,sty:null,shS:null,script:null,forceIgn:false}}
 function reset(o){
@@ -1469,12 +1470,12 @@ $('mode').addEventListener('click',e=>{const m=e.target.closest('button')?.datas
 for(const b of document.querySelectorAll('.bk'))b.addEventListener('click',goHome);
 $('sclist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)startSc(+bt.dataset.i)});
 const pgNext=()=>Math.min(saved.pg||0,PRO.length-1);
-function renderPg(){const w=saved.pg||0,on=!saved.libre;$('pgBox').hidden=!on;$('libBox').hidden=on;$('moreHint').hidden=on;$('duoBtn').hidden=on;$('rgos').className=on?'':'gos';
+function renderPg(){const w=saved.pg||0,on=!LIB;$('pgBox').hidden=!on;$('libBox').hidden=on;$('moreHint').hidden=on;$('duoBtn').hidden=on;$('rgos').className=on?'':'gos';
   for(const b of $('rmode').children){const q=(b.dataset.r==='pg')===on;b.classList.toggle('on',q);b.setAttribute('aria-pressed',q)}
   $('startBtn').textContent=on?`Départ, niveau ${pgNext()+1}`:'Départ';
   $('pglist').innerHTML=PRO.map((l,i)=>`<li><button type="button" data-i="${i}" ${i>w?'disabled ':''}class="${i>w?'lock':i===w?'now':''}"><span class="num">${i+1}</span><span><b>${l.n}</b><small>${l.d}</small></span>${i<w?'<span class="ok">Gagné</span>':''}</button></li>`).join('')}
 function goLevel(i){PG=i;tuOff();reset();audio();$('intro').classList.remove('on');G.paused=false;last=performance.now()}
-$('rmode').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.r;if(!m)return;saved.libre=m==='lib';save();renderPg();ipan.scrollTop=0;moreHint()});
+$('rmode').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.r;if(!m)return;LIB=m==='lib';renderPg();ipan.scrollTop=0;moreHint()});
 $('pglist').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)goLevel(+b.dataset.i)});
 function renderCfg(){
   const c=cfgNow();
@@ -1504,7 +1505,7 @@ function renderCfg(){
 for(const sg of document.querySelectorAll('.seg[data-k]'))sg.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const c=cfgNow();c[sg.dataset.k]=sg.dataset.k==='laps'?+bt.dataset.v:bt.dataset.v;saved.cfg=c;save();renderCfg()});
 renderCfg();setMode(/[?&]tuto/.test(location.search)?'tu':'home');
 $('tuGo').addEventListener('click',()=>{const n=saved.tu||0;startTu(n>=TU.length?0:n)});
-$('startBtn').addEventListener('click',()=>{if(!saved.libre){goLevel(pgNext());return}PG=null;tuOff();reset();audio();$('intro').classList.remove('on');G.paused=false;last=performance.now()});
+$('startBtn').addEventListener('click',()=>{if(!LIB){goLevel(pgNext());return}PG=null;tuOff();reset();audio();$('intro').classList.remove('on');G.paused=false;last=performance.now()});
 $('cok').addEventListener('click',()=>{$('card').classList.remove('on');$('cok').textContent='Continuer';if(G.tu&&G.tu.fail){tuStep(G.tu.i);toast('On recommence l’étape');G.paused=false;last=performance.now();return}if(G.sc){if(G.sc.brief){G.sc.brief=false;audio();}else if(G.sc.fail){scEnd();return}}G.paused=false;last=performance.now()});
 function renderRules(){$('rlist').innerHTML=ORDER.map(k=>`<dt><span class="num s">${k==='29'?'29.1':k}</span>${R[k][0]}${G.seen.has(k)?'&nbsp;<span class="seen">(vue en course)</span>':''}</dt><dd>${R[k][1]}</dd>`).join('')+'<dt>Définitions</dt><dd><b>Tribord amures</b> : le vent arrive par la droite du bateau (bôme à gauche). <b>Engagés</b> : aucun des deux n’est entièrement derrière la ligne perpendiculaire au tableau arrière de l’autre (lignes pointillées). <b>Zone</b> : cercle de 3 longueurs autour de la bouée.</dd>'}
 let wasPaused=false;
@@ -1518,7 +1519,7 @@ function goHome(){ // tous les boutons « Menu » passent par ici
   if(NET.role){duoSend({k:'bye'});G.duo=false;duoDrop();location.href=location.pathname;return}
   if(DUO||/[?&]duo/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
   for(const e of document.querySelectorAll('.sheet.on'))e.classList.remove('on');
-  PG=null;tuOff();reset();renderCfg();setMode('home');$('intro').classList.add('on')}
+  PG=null;LIB=true;tuOff();reset();renderCfg();setMode('home');$('intro').classList.add('on')}
 function closePause(){$('rules').classList.remove('on')}
 $('restart').addEventListener('click',()=>{closePause();if(G.tu){tuStep(G.tu.i);G.paused=false;last=performance.now();return}if(G.sc){startSc(G.sc.i);return}reset();G.paused=false;last=performance.now();toast('Nouveau départ sur le même parcours')});
 $('quit').addEventListener('click',()=>{closePause();if(G.duo){duoSend({k:'bye'});lobby();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');if(!sc&&!tu)setMode('race');$('intro').classList.add('on')});
