@@ -50,7 +50,7 @@ export class Salon {
     if (m.length > MAX) return ws.close(1009, 'trop long');
     for (const w of this.ouverts(a.role === 'host' ? 'guest' : 'host')) w.send(m);
   }
-  webSocketClose(ws) { this.parti(ws); }
+  webSocketClose(ws) { try { ws.close(); } catch (e) {} this.parti(ws); } // sans cette réponse, l'appareil attend 10 s avant de se reconnecter
   webSocketError(ws) { this.parti(ws); }
   parti(ws) {
     const a = ws.deserializeAttachment();
