@@ -204,7 +204,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <div class="home">
     <button type="button" class="big" data-m="race"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" fill="#fff"/><path d="M26 11c5 5 7 14 5 27H21c-2-13 0-22 5-27Z" fill="#5b86c9" stroke="#1d2428"/><path d="M26 21l6 15" stroke="#1d2428"/></svg><span><b>Régate</b><small>Toi contre l’ordinateur, de&nbsp;4 à 8 bateaux.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button type="button" class="big" data-m="duo"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" fill="#fff"/><path d="M18 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#5b86c9" stroke="#1d2428"/><path d="M34 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#ecd76a" stroke="#1d2428"/><path d="M18 23v12M34 23v12" stroke="#1d2428"/></svg><span><b>Régate à deux</b><small>Avec un ami, chacun sur son téléphone.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" class="big" data-m="du"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" fill="#fff"/><path d="M13 36c1-9 5-16 12-20 1 8-1 15-5 21Z" fill="#5b86c9" stroke="#1d2428"/><path d="M39 36c-1-9-5-16-12-20-1 8 1 15 5 21Z" fill="#ecd76a" stroke="#1d2428"/></svg><span><b>Match racing</b><small>Un contre un, avec des arbitres sur l’eau.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" class="big" data-m="du"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" fill="#fff"/><path d="M13 36c1-9 5-16 12-20 1 8-1 15-5 21Z" fill="#5b86c9" stroke="#1d2428"/><path d="M39 36c-1-9-5-16-12-20-1 8 1 15 5 21Z" fill="#ecd76a" stroke="#1d2428"/></svg><span><b>Match racing</b><small>Un contre un, contre l’ordinateur ou un ami.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
   <h2 class="lh">Apprendre</h2>
   <div class="learn">
@@ -230,7 +230,8 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <ul class="sclist" id="sclist"></ul>
   </div>
   <div id="duBox" hidden>
-  <div class="seg" id="dtab"><button type="button" data-t="un">Match simple</button><button type="button" data-t="tn">Tournoi</button></div>
+  <div class="seg" id="dtab"><button type="button" data-t="un">Match simple</button><button type="button" data-t="tn">Tournoi</button><button type="button" data-t="duo">À deux</button></div>
+  <div id="dpBox" hidden><p>Un match racing contre un ami, <b>chacun sur son téléphone</b>, avec les arbitres et le pavillon Y.</p><p>Crée le match et donne le code à ton ami. S’il l’a déjà créé, entre le sien.</p><p class="note">Vous changez de couleur à chaque match. La durée avant le départ, le parcours, le vent et le spi sont ceux réglés dans « Match simple » par celui qui crée le match.</p></div>
   <div id="tnBox" hidden></div>
   <div id="duOne">
   <p>Un contre un : tu affrontes un seul bateau. Le combat commence avant le départ, et des arbitres suivent la course sur l’eau.</p>
@@ -1482,10 +1483,10 @@ function tnDone(win){const t=saved.tn,x=tnNext();if(!x)return;
   else{t.fs[win?0:1]++;if(t.fs[0]>1||t.fs[1]>1){t.ch=win?0:t.fr;t.ph='fini';t.pl=win?'Vainqueur':'Finaliste';if(win)saved.tnw=(saved.tnw||0)+1}}
   save()}
 function startTn(){const x=tnNext();if(!x)return;startDuel({...duelCfg(),lvl:TNB[x.o].lvl,wind:'osc',side:x.blue?'bleu':'jaune',foe:x.o});toast(`${x.n} : tu affrontes ${tnN(x.o)}`)}
-let TNP=false,tnSure=false; // onglet ouvert dans Match racing
-function renderTn(){const t=saved.tn,x=tnNext(),on=TNP;$('duOne').hidden=on;$('tnBox').hidden=!on;$('duDuo').hidden=!(on&&t&&t.ph!=='fini');
-  for(const b of $('dtab').children){const q=(b.dataset.t==='tn')===on;b.classList.toggle('on',q);b.setAttribute('aria-pressed',q)}
-  $('duDuo').textContent=tnSure?'Tout effacer ?':'Nouveau tournoi';$('duGo').textContent=!on?'Départ':!t?'Commencer le tournoi':x?`Affronter ${tnN(x.o)}`:'Nouveau tournoi';
+let TNP=false,DUP=false,tnSure=false; // onglet ouvert dans Match racing
+function renderTn(){const t=saved.tn,x=tnNext(),on=TNP;$('duOne').hidden=on||DUP;$('dpBox').hidden=!DUP;$('tnBox').hidden=!on;$('duDuo').hidden=!(DUP||on&&t&&t.ph!=='fini');
+  for(const b of $('dtab').children){const q=b.dataset.t===(DUP?'duo':on?'tn':'un');b.classList.toggle('on',q);b.setAttribute('aria-pressed',q)}
+  $('duDuo').textContent=DUP?'J’ai un code':tnSure?'Tout effacer ?':'Nouveau tournoi';$('duGo').textContent=DUP?'Créer un match':!on?'Départ':!t?'Commencer le tournoi':x?`Affronter ${tnN(x.o)}`:'Nouveau tournoi';
   $('duDuo').parentNode.className=$('duDuo').hidden?'':'gos';if(!on)return;
   const me=i=>i===0?'<b>Toi</b>':tnN(i),li=i=>`<li><span class="num">${i}</span><span><b>${tnN(i)}</b><small>${TNB[i].d}</small></span></li>`;let h='';
   if(!t){h=`<p>Sept barreurs, chacun son caractère. Finis dans les deux premiers de ta poule de quatre, gagne ta demi-finale, puis la finale en deux victoires.</p><ul class="tnl">${[1,2,3,4,5,6,7].map(li).join('')}</ul>`}
@@ -1499,7 +1500,7 @@ function renderTn(){const t=saved.tn,x=tnNext(),on=TNP;$('duOne').hidden=on;$('t
   if(saved.tnw)h+=`<p class="note">Tournois gagnés : ${saved.tnw}</p>`;
   $('tnBox').innerHTML=h+'<p class="note">Le vent tourne pendant le tournoi. La durée avant le départ, le parcours et le spi sont ceux réglés dans « Match simple ».</p>'}
 function tnGo(){tnSure=false;if(!saved.tn||saved.tn.ph==='fini'){tnNew();renderTn();ipan.scrollTop=0}else startTn()}
-function tnShow(){for(const id of['end','card','rules'])$(id).classList.remove('on');TNP=true;tnSure=false;tuOff();reset();renderCfg();setMode('du');$('intro').classList.add('on')}
+function tnShow(){for(const id of['end','card','rules'])$(id).classList.remove('on');TNP=true;DUP=false;tnSure=false;tuOff();reset();renderCfg();setMode('du');$('intro').classList.add('on')}
 /* bandeau et boutons */
 function mrLeg(){const t=G.t,[p,e]=mrT();
   if(t<p)return`Reste dehors, ${P.col==='blue'?'à gauche de la bouée':'à droite du comité'} : entrée dans ${fmtC(p-t)}`;
@@ -1829,9 +1830,9 @@ function setMode(m){requestAnimationFrame(moreHint);const home=!TITLE[m];$('home
 $('mode').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m==='duo')$('duoBtn').click();else if(m)setMode(m)});
 function renderDu(){renderTn();const c=duelCfg();for(const sg of document.querySelectorAll('.seg[data-q]'))for(const bt of sg.children){const q=String(c[sg.dataset.q])===bt.dataset.v;bt.classList.toggle('on',q);bt.setAttribute('aria-pressed',q)}}
 for(const sg of document.querySelectorAll('.seg[data-q]'))sg.addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;const k=sg.dataset.q;saved.duel={...DU0,...(saved.duel||{}),[k]:k==='laps'?+v:v};save();renderDu()});
-$('duGo').addEventListener('click',()=>TNP?tnGo():startDuel());
-$('dtab').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;TNP=t==='tn';tnSure=false;renderTn();ipan.scrollTop=0});
-$('duDuo').addEventListener('click',()=>{if(tnSure){tnSure=false;tnNew()}else tnSure=true;renderTn()});
+$('duGo').addEventListener('click',()=>{if(DUP){saved.duoM='duel';save();$('duoBtn').click();$('dNew').click()}else TNP?tnGo():startDuel()});
+$('dtab').addEventListener('click',e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;TNP=t==='tn';DUP=t==='duo';tnSure=false;renderTn();ipan.scrollTop=0});
+$('duDuo').addEventListener('click',()=>{if(DUP){$('duoBtn').click();return}if(tnSure){tnSure=false;tnNew()}else tnSure=true;renderTn()});
 for(const b of document.querySelectorAll('.bk'))b.addEventListener('click',goHome);
 $('sclist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)startSc(+bt.dataset.i)});
 const pgNext=()=>Math.min(saved.pg||0,PRO.length-1);
@@ -1884,7 +1885,7 @@ function goHome(){ // tous les boutons « Menu » passent par ici
   if(NET.role){duoSend({k:'bye'});G.duo=false;duoDrop();location.href=location.pathname;return}
   if(DUO||/[?&]duo/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
   for(const e of document.querySelectorAll('.sheet.on'))e.classList.remove('on');
-  PG=null;LIB=true;TNP=false;tuOff();reset();renderCfg();setMode('home');$('intro').classList.add('on')}
+  PG=null;LIB=true;TNP=DUP=false;tuOff();reset();renderCfg();setMode('home');$('intro').classList.add('on')}
 function closePause(){$('rules').classList.remove('on')}
 $('restart').addEventListener('click',()=>{closePause();if(G.tu){tuStep(G.tu.i);G.paused=false;last=performance.now();return}if(G.sc){startSc(G.sc.i);return}if(mr()){startDuel();return}reset();G.paused=false;last=performance.now();toast('Nouveau départ sur le même parcours')});
 $('quit').addEventListener('click',()=>{closePause();if(G.duo){duoSend({k:'bye'});lobby();return}const sc=!!G.sc,tu=!!G.tu,du=mr();if(CFG.foe){tnShow();return}tuOff();reset();renderCfg();setMode(sc?'sc':tu?'tu':du?'du':'race');$('intro').classList.add('on')});
