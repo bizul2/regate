@@ -4,7 +4,9 @@ Petit jeu de régate pour iPhone qui aide à apprendre les règles de course à 
 
 Dix niveaux de plus en plus durs : il faut finir premier pour ouvrir la course suivante. Une course simple permet aussi de tout régler soi-même.
 
-On peut aussi régater à deux, chacun sur son téléphone, même en 5G : l’un crée la régate et envoie un code à quatre lettres, l’autre le rejoint.
+On peut aussi régater à deux, chacun sur son téléphone, même en 5G : l’un crée la régate et envoie un code à quatre lettres, l’autre le rejoint. En flotte, l’ordinateur mène les autres bateaux.
+
+Le match racing se joue un contre un, avec des arbitres sur l’eau : contre l’ordinateur, contre un ami, ou en tournoi contre sept barreurs.
 
 Jouer : https://bizul2.github.io/regate/
 
