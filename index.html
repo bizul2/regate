@@ -47,7 +47,7 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #zb,#spb{position:absolute;right:10px;bottom:70px;width:48px;height:48px;border-radius:24px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:0 1px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
 #spb{bottom:126px;flex-direction:column;gap:2px;font-size:10.5px;font-weight:600;line-height:1}#spb .spn{font-size:17px;font-weight:800;font-stretch:75%;letter-spacing:.01em}#spb.on{color:#fff;background:var(--act)}#spb.off{color:var(--muted);border-color:var(--muted);box-shadow:none;opacity:.75}#spb.off .spn{text-decoration:line-through;text-decoration-thickness:2px}#spb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 #yb,#pb{position:absolute;right:10px;bottom:182px;width:48px;height:56px;border-radius:12px;border:1.5px solid var(--ink);background:repeating-linear-gradient(135deg,#f2cf3a 0 7px,#c8372f 7px 11px);padding:0;display:grid;place-items:center;box-shadow:0 1px 0 var(--ink);touch-action:none}#yb b{background:#fff;color:#16202a;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1}#yb:active,#yb.on{filter:brightness(.8)}
-#pb{bottom:246px;height:48px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;line-height:1.15;border-radius:24px}#yb:focus-visible,#pb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#pb{bottom:246px;height:48px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;line-height:1.15;border-radius:24px}#pb.off{background:var(--paper);color:var(--ink)}#yb:focus-visible,#pb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 #uf{display:flex;align-items:center;gap:7px;font-weight:600}.fg{width:20px;height:14px;border:1px solid var(--ink);flex:none}.fB{background:#2f5fb3}.fJ{background:var(--yel)}.fN{background:#111}.fG{background:linear-gradient(90deg,#2f8f5b 50%,#fff 50%)}.fY{background:repeating-linear-gradient(135deg,#f2cf3a 0 4px,#c8372f 4px 6px)}
 #fb{position:absolute;right:4px;top:176px;width:72px;min-height:44px;border:0;background:transparent;border-radius:10px;touch-action:manipulation}#fb[hidden]{display:none}#fb:focus-visible{outline:3px solid var(--act)}
 #pav h2{margin:20px 0 4px;font-size:22px}#pav h1+p{margin-top:0}.fl{list-style:none;padding:0!important;margin:0!important}.fl li{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;margin:0!important;padding:11px 0;border-bottom:1px solid var(--muted)}.fl li:last-child{border-bottom:0}.fl canvas{width:78px;height:42px;display:block}.fl b{display:block;font-weight:800;font-size:17px;line-height:1.2}.fl span span{display:block;font-size:15px;line-height:1.35;margin-top:2px}.fl em{font-style:normal;color:var(--muted);font-size:14px;font-weight:400}#pavOk{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 14px -2px var(--paper),0 22px 0 4px var(--paper)}#pavOk[hidden]{display:none}
@@ -63,7 +63,7 @@ main.tuto #row{bottom:auto;top:178px}main.tuto #toast{bottom:auto;top:132px}
 .tulist{margin:10px 0 0;padding-left:22px;display:grid;gap:4px}.tulist li.done{color:var(--muted)}.tulist li.done::after{content:' ✓';color:var(--green);font-weight:700}
 #row.bad{background:var(--red);color:#fff;border-color:var(--red)}
 #row.ok{background:var(--green);color:#fff;border-color:var(--green)}
-#pen{display:none;background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
+#pen{display:none;max-width:236px;background:var(--red);color:#fff;border-color:var(--red);font-weight:600}
 #toast{position:absolute;left:50%;bottom:72px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:8px 14px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;width:max-content;max-width:70%;text-align:center}
 #toast.on{opacity:1}
 .ctl{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;background:var(--band);padding:10px calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 10px)}
@@ -349,7 +349,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <li>Après l’arrivée, le <b>bilan</b> montre ta trace et les endroits où tu as perdu le plus de temps.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
     <li>Une faute envers un autre bateau coûte <b>deux tours</b>, comme dans le livre. Sur un petit parcours, tu peux choisir <b>un tour</b> dans les réglages de la course simple.</li>
-    <li>En <b>match racing</b>, le bouton <b>Y</b> réclame auprès des arbitres, et <b>Faire péna.</b> lance ta pénalité au moment que tu choisis. Le petit bateau gris des arbitres porte les pénalités en attente.</li>
+    <li>En <b>match racing</b>, le bouton <b>Y</b> réclame auprès des arbitres, et le bouton rouge <b>Faire péna.</b> fait ta pénalité, quand tu veux entre le départ et l’arrivée. Tu peux aussi faire toi-même un tour complet. Cela ne compte pas avant le départ, trop près d’une bouée, ou avec le spi en l’air. Le petit bateau gris des arbitres porte les pénalités en attente.</li>
     <li>Dans le <b>tournoi</b> de match racing, finis dans les deux premiers de ta poule, gagne ta demi-finale, puis deux matchs en finale. Le tournoi est gardé en mémoire : tu peux jouer un match par jour.</li>
     <li>Dans la <b>progression</b>, finis premier pour ouvrir la course suivante. Tu peux rejouer un niveau déjà gagné quand tu veux.</li>
   </ul>
@@ -468,7 +468,7 @@ const RM={
 const rTxt=k=>mr()&&RM[k]||R[k][1];
 Object.assign(R,{'C4':['L’entrée avant le départ','Au signal préparatoire, Bleu est entièrement à l’extérieur côté bouée, Jaune côté comité. Chacun doit ensuite couper la ligne vers la zone de départ avant la fin du temps d’entrée.'],
  'C6':['Réclamer avec le pavillon Y','Pour une faute entre bateaux, il faut réclamer tout de suite. Les arbitres sur l’eau répondent : vert et blanc, pas de pénalité ; bleu ou jaune, ce bateau est pénalisé ; noir, il est disqualifié. Une bouée touchée ou une entrée ratée est jugée sans réclamation.'],
- 'C7':['Les pénalités du match racing','Une pénalité peut attendre jusqu’à l’arrivée. En allant vers la bouée au vent, on empanne puis on revient au près. En descendant, on vire puis on abat au-delà du travers, spi affalé. Jamais dans la zone d’une bouée. Si l’autre est pénalisé à son tour, une pénalité s’annule de chaque côté. Avec deux en attente, il faut en faire une au plus vite. À la troisième, c’est le pavillon noir.']});
+ 'C7':['Les pénalités du match racing','Une pénalité peut attendre jusqu’à l’arrivée. En allant vers la bouée au vent, on empanne puis on revient au près. En descendant, on vire puis on abat au-delà du travers, spi affalé. Jamais dans la zone d’une bouée. Si l’autre est pénalisé à son tour, une pénalité s’annule de chaque côté. Avec deux en attente, il faut en faire une au plus vite. À la troisième, c’est le pavillon noir. Dans le jeu, le bouton rouge « Faire péna. » fait la manœuvre pour toi, et un tour complet compte aussi.']});
 const ORDER=['26','29','10','11','12','13','14','15','16','17','18','21','28','31','44'];
 const HAIL={'10':'Tribord !','11':'Lof !','12':'Attention devant !','13':'Tu vires sur moi !','15':'De la place !','16':'De la place !','17':'Pas plus haut !','18':'Place à la bouée !','21':'Écarte-toi !'};
 const SPECS=[{name:'Toi',col:'blue',pale:'pblue',player:1},{name:'Jaune',col:'yel',pale:'pyel'},{name:'Vert',col:'grn',pale:'pgrn'},{name:'Rose',col:'pink',pale:'ppink'},{name:'Violet',col:'pur',pale:'ppur'},{name:'Turquoise',col:'tea',pale:'ptea'},{name:'Gris',col:'gry',pale:'pgry'},{name:'Sable',col:'snd',pale:'psnd'}];
@@ -638,6 +638,7 @@ function evade(b,o){
   let best=null,bd=-1;
   const cands=[20,-20,40,-40,60,-60,90,-90].map(dh=>n180(b.h+dh)).sort((x,y)=>{const dx=Math.abs(n180(x-b.h)),dy=Math.abs(n180(y-b.h));return dx-dy||Math.abs(rel(y))-Math.abs(rel(x))});
   if(b.sty&&b.started&&b.tack==='P'&&o.tack==='S'&&!b.tacking&&G.t-b.lastTackT>8&&LEGS[b.leg]?.t==='top'&&Math.abs(rel(b.h))<60&&dist(b,o)>3.2*L&&(across(b,LEGS[b.leg].m)>b.lane*.35||G.wd-G.wb>3))cands.unshift(absH(-46));
+  if(mr()&&G.t<0&&!b.player){const up=h=>Math.abs(rel(h))<40?1:0;cands.sort((x,y)=>up(x)-up(y))} // avant le départ : se dégager sans s'arrêter face au vent
   for(const h of cands){const v=Math.max(1.5,polar(Math.abs(rel(h)))*SPD*.85),c=cpa(b,h,v,o);if(hitsMark(b,h,v))continue;if(c.d>(b.ev||8)-1||c.t>6)return h;if(c.d>bd){bd=c.d;best=h}}
   return best;
 }
@@ -1344,7 +1345,16 @@ function mrSet(){ // Bleu attend côté bouée, Jaune côté comité (C4.1)
     const q=i&&!G.duo&&TNB[CFG.foe];if(q){b.tr=q;b.name=q.n;b.sk=q.sk;if(q.hd)b.hd=q.hd;if(q.ev)b.ev=q.ev;if(q.goR!=null)b.goR=q.goR+Math.random()*.6}})}
 const legUp=b=>{const l=LEGS[b.leg];return!!l&&(l.t==='top'||l.t==='off')};
 const inRound=b=>[b.leg-1,b.leg].some(i=>LEGS[i]&&LEGS[i].t!=='fin'&&legMarks(LEGS[i]).some(m=>inZoneOf(b,m))); // C7.3(b)
-const penHow=b=>legUp(b)?'empanne, puis reviens au près':'affale le spi, vire, puis abats';
+const penHow=b=>`touche le bouton rouge « Faire péna. », ou fais toi-même un tour complet${legUp(b)?'':', spi affalé'}`;
+function penSay(b){ // la consigne affichée tant qu'une pénalité attend
+  const n=`${b.mp} pénalité${b.mp>1?'s':''} à faire`,go='touche « Faire péna. » ou fais un tour complet',dn=!legUp(b)&&((b.spi||0)>.08||b.spiOn);
+  if(b.ocs)return n+' : reprends d’abord le départ';
+  if(!b.started)return n+' : après le départ. Avant, les tours ne comptent pas';
+  if(b.tkp||b.auto&&!dn&&b.pnT&&G.t-b.pnT<9)return'Pénalité en cours : laisse tourner';
+  if(b.wp)return'Pénalité : le spi descend, puis tu tournes';
+  if(inRound(b))return n+' : éloigne-toi d’abord de la bouée';
+  if(dn)return n+' : touche « Faire péna. », ou affale le spi puis fais un tour';
+  return(b.finBack?'Arrivée pas valable, '+n:n)+' : '+go}
 /* arbitres */
 function ump(e){if(G.duo)duoSend({k:'ump',e});onUmp(e)}
 function mrInc(f,o,rule,kind){
@@ -1400,7 +1410,7 @@ function mrTake(b){
 function doPen(b=P){ // le bouton « Pénalité »
   if(G.paused||!mr()||!b.mp||b.fin)return;
   if(!b.started||b.ocs){tell(b,'Une pénalité se fait après avoir pris le départ');return}
-  if(G.duo&&!G.host)duoSend({k:'pn'});
+  b.pnT=G.t;if(G.duo&&!G.host)duoSend({k:'pn'});
   if(inRound(b)){tell(b,'Pas dans la zone d’une bouée : éloigne-toi d’abord');return}
   const a=rel(b.h),t=Math.abs(a),up=legUp(b);
   if(!up&&(b.spi||0)>.08){b.spiOn=false;b.wp=1;tell(b,'On affale le spi, puis tu vires');return}
@@ -1421,11 +1431,14 @@ function mrPre(b){
   const h=foe(b),s=b.col==='blue'?-1:1,p=mrT()[0],d=dist(b,h);
   if(!b.entered&&!b.inX){if(G.t<p)return s<0?100:-100;return aim(b,Math.abs(b.x)>27?{x:s*21,y:s<0?-6:-10}:{x:s*8,y:16})}
   if(b.y<3&&!b.run)return aim(b,{x:b.x*.5,y:16});
-  if(CFG.lvl==='debutant')return null;if(b.tr?.pre===0)return G.t>-30?mrGo(b,h):null;if(b.run)return mrGo(b,h);const tl=(b.tr?.tail||2.1)*L;
+  if(CFG.lvl==='debutant')return null;if(b.tr?.pre===0)return G.t>-30?mrGo(b,h):null;
+  if(b.run&&!b.player){const w=mrArr(b);if(-G.t-w.arr>6.5&&w.px>pin.x+13)b.run=b.go=0} // trop tôt : il repart à l'attaque
+  if(b.run)return mrGo(b,h);const tl=(b.tr?.tail||2.1)*L;
   const[dx,dy]=FW(absH(-(b.ch||44))),H={x:b.tx-dx*28,y:-dy*28};
-  if(-G.t<dist(b,H)/4+13+b.goR){b.run=1;b.tx=Math.max(-24,Math.min(22,h.x+(h.x>0?-1:1)*2.6*L));return mrGo(b,h)}
+  const w=mrArr(b),turn=Math.abs(n180(-(b.ch||44)-rel(b.h)))/55;
+  if(-G.t<w.arr+turn+2.5+b.goR+Math.max(0,pin.x+10-w.px)/3){b.run=1;b.tx=Math.max(-24,Math.min(22,h.x+(h.x>0?-1:1)*2.6*L));return mrGo(b,h)}
   if(d<1.7*L&&!b.tacking){const v=n180(Math.atan2(b.x-h.x,-(b.y-h.y))/D-G.wd);return Math.abs(v)<50?(v>=0?60:-60):v} // trop près : on se dégage avant de revenir
-  const f=fwd(h),al=(b.x-h.x)*f[0]+(b.y-h.y)*f[1],row=rights(b,h,pairOf(b,h)).row===b;let q;
+  const f=fwd(h),al=(b.x-h.x)*f[0]+(b.y-h.y)*f[1],row=!h.mp&&rights(b,h,pairOf(b,h)).row===b;let q; // déjà pénalisé : il te suit, sans te foncer dessus
   if(al<0)q={x:h.x-f[0]*tl,y:h.y-f[1]*tl}; // derrière lui : on reste dans son tableau arrière, il ne peut plus virer
   else if(row){const k=Math.min(6,d/8);q={x:h.x+f[0]*h.v*k,y:h.y+f[1]*h.v*k}} // prioritaire : droit devant son étrave
   else q={x:h.x-f[0]*2.6*L,y:h.y-f[1]*2.6*L};
@@ -1433,11 +1446,13 @@ function mrPre(b){
   if(row&&d<4*L&&!(G.t-(b.taunt??-1e9)<14)){b.taunt=G.t;say(b,'Je te tiens !')}
   return aim(b,q)}
 /* le départ lui-même : prendre la place juste sous le vent de l'autre, et couper la ligne lancé, au signal */
+function mrArr(b){ // temps pour amener l'étrave sur la ligne, tribord amures au près, relance comprise, et où
+  const ch=b.ch||44,[dx,dy]=FW(absH(-ch)),V=polar(ch)*SPD*(b.sk||1)*(1+.3*(b.gu||0))*(1-.25*(b.sh||0)),run=(b.y+dy*L/2)/-dy;let arr=0;
+  for(let v=b.v,q=0;q<run&&arr<60;arr+=.1){v+=(V-v)*.1/2.2;q+=v*.1}
+  return{ch,dx,dy,run,arr,px:b.x+Math.max(0,run)*dx}}
 function mrGo(b,h){
   if(b.player&&!b.sharp)return null;
-  const ch=b.ch||44,[dx,dy]=FW(absH(-ch)),V=polar(ch)*SPD*(b.sk||1)*(1+.3*(b.gu||0))*(1-.25*(b.sh||0)),left=-G.t;
-  const run=(b.y+dy*L/2)/-dy;let arr=0;for(let v=b.v,q=0;q<run&&arr<60;arr+=.1){v+=(V-v)*.1/2.2;q+=v*.1} // étrave sur la ligne, relance comprise
-  const px=b.x-Math.max(0,run)*dx/dy; // où il couperait la ligne tribord amures
+  const{ch,dx,dy,run,arr,px}=mrArr(b),left=-G.t;
   if(b.go&&px<pin.x+5&&left>arr+4)b.go=0; // il ne passe pas la bouée : il se replace
   if(!b.go){
     if(h.y>0&&h.y<50){const hx=h.x-h.y*dx/dy,lee=hx-1.5*L;b.tx=Math.max(pin.x+13,Math.min(cb.x-7,lee>pin.x+13?lee:hx+1.8*L))}
@@ -1446,7 +1461,10 @@ function mrGo(b,h){
     b.go=1}
   if(px<pin.x+3)b.gp=1;else if(px>pin.x+8)b.gp=0;const s=b.gp&&b.x<cb.x-14?1:-1;
   if(b.y<3.5&&left>1.2)return s*20;
-  return s*(arr<left+b.goR?33:ch)}
+  const early=left+b.goR-arr;if(early<=0)return s*ch;
+  const c=(b.y-1.5)/Math.max(.1,left+b.goR)/(3.1*SPD),a=Math.max(ch,Math.min(96,Math.acos(Math.min(1,c))/D)),tx=b.x+s*Math.max(0,b.y-1.5)*Math.tan(Math.min(80,a)*D); // en avance : il abat et arrive plus vite, au lieu de s'arrêter
+  if(tx>pin.x+6&&tx<cb.x-6)return s*a;
+  return early>4?-s*80:s*(early>.6?33:ch)}
 /* signaux et annonces, des deux côtés */
 function mrSig(){const s=G.sig,t=G.t,[p,e]=mrT(),first=(k,at)=>t>=at&&!s[k]&&(s[k]=1)&&t<at+3;
   if(first('mw',p-7))toast(P.col==='blue'?'Match racing : tu es Bleu. Attends dehors, côté bouée':'Match racing : tu es Jaune. Attends dehors, côté comité');
@@ -1470,7 +1488,7 @@ function mrVer(e){const b=boats[e.b??e.f],me=b===P;
   if(e.s==='B')return me?'Troisième pénalité en attente : pavillon noir.':`${b.name} : troisième pénalité en attente, pavillon noir.`;
   const f=e.kind==='forced'||e.kind==='bear'?'Sans l’esquive, les coques se touchaient : c’est la position 3 du schéma. ':'';
   if(e.c)return f+(me?'Tu es pénalisé, mais l’autre avait une pénalité en attente : elles s’annulent.':`${b.name} est pénalisé : cela efface une de tes pénalités.`);
-  return f+(me?`Pénalité. Tu choisis quand la faire, après le départ et avant l’arrivée : ${G.done?'empanner au près, ou virer au portant':b.started?penHow(b):'empanner au près, ou virer au portant'}.`:`${b.name} est pénalisé. Il devra faire sa pénalité avant l’arrivée.`)}
+  return f+(me?`Pénalité. ${G.done?'Elle se fait entre le départ et l’arrivée, avec le bouton rouge « Faire péna. » ou un tour complet':b.started?'Quand tu veux avant l’arrivée, '+penHow(b):'Tu la feras après le départ : '+penHow(b)}.`:`${b.name} est pénalisé. Il devra faire sa pénalité avant l’arrivée.`)}
 function mrEnd(){
   const w=boats[G.win],win=w===P,o=foe(P),fmt=t=>t==null?'':fmtC(t),pl=(n,t)=>`${n} ${t}${n>1?'s':''}`;
   $('etab').innerHTML='<tr><th></th><th>Bateau</th><th>Temps</th><th>Pénalités</th></tr>'+[w,foe(w)].map((b,i)=>`<tr class="${b===P?'me':''}"><td>${i?'Perdu':'Gagné'}</td><td><span class="sw" style="background:${C[b.col]}"></span>${b===P?'Toi':b.name}</td><td>${fmt(b.fin)}</td><td>${b.pens?`${pl(b.pens,'reçue')}, ${pl(b.penD||0,'faite')}`:'aucune'}</td></tr>`).join('');
@@ -1536,13 +1554,13 @@ function mrLeg(){const t=G.t,[p,e]=mrT();
   if(P.finBack)return P.mp?'Fais ta pénalité, puis remonte au-dessus de la ligne':'Remonte entièrement au-dessus de la ligne, puis recoupe-la';
   return null}
 function mrHud(){const on=mr()&&!P.fin,um=G.um&&G.t<G.um.till?G.um:null,o=mr()?foe(P):null,uf=$('uf');
-  $('yb').hidden=!on;$('pb').hidden=!on||!P.mp||!P.started;$('yb').classList.toggle('on',!!um&&um.s==='Y');
+  $('yb').hidden=!on;$('pb').hidden=!on||!P.mp;$('pb').classList.toggle('off',!P.started||P.ocs||!!P.mp&&inRound(P));$('yb').classList.toggle('on',!!um&&um.s==='Y');
   let c='',t='';
   if(on&&um){const b=boats[um.b];c={Y:'Y',G:'G',B:'N'}[um.s]||(b.col==='blue'?'B':'J');
     t={Y:'Réclamation',G:'Pas de pénalité',B:'Disqualifié',C:'Pénalité faite',X:'Pénalité à refaire',P:um.c?'Pénalités annulées':(b===P?'Tu es pénalisé':b.name+' est pénalisé')}[um.s]}
   else if(on&&o.mp){c=o.col==='blue'?'B':'J';t=`${o.name} : ${o.mp} pénalité${o.mp>1?'s':''} à faire`}
   uf.hidden=!t;if(uf.dataset.k!==c+t){uf.dataset.k=c+t;uf.innerHTML=`<i class="fg f${c}"></i>`+t}
-  const pe=$('pen');if(mr()){pe.style.display=P.mp?'block':'none';if(P.mp){const x=`${P.mp} pénalité${P.mp>1?'s':''} à faire`;if(pe.textContent!==x)pe.textContent=x}}}
+  const pe=$('pen');if(mr()){pe.style.display=P.mp?'block':'none';if(P.mp){const x=penSay(P);if(pe.textContent!==x)pe.textContent=x}}}
 // en duel, la vue recule juste assez pour garder l'autre à l'écran
 function mrZoom(){const o=foe(P);return Math.max(G.t<0?.42:.6,Math.min(1,W*.42/ppm/Math.max(1,Math.abs(o.x-P.x)),H*.36/ppm/Math.max(1,Math.abs(o.y-P.y))))}
 /* le bateau des arbitres suit le duel et porte les pénalités en attente (C5.7) */

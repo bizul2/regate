@@ -36,6 +36,8 @@ set([[0,-60,170,{mp:1,spi:1,spiOn:true}],far],{leg:1});boats[0].auto={dir:-1,rem
 set([[0,-85,170,{mp:1,spi:1,spiOn:true}],[60,-110,60]],{leg:1});doPen(boats[0]);go(12);T('le bouton affale le spi, puis fait la pénalité',boats[0].mp,0);
 set([[3,-116,100,{mp:1}],far]);boats[0].auto={dir:1,rem:230};go(5);T('C7.3(b) pas dans la zone d’une bouée',boats[0].mp,1);
 set([[0,20,44,{mp:1}],far],{t:-30,started:false});doPen(boats[0]);go(3);T('C7.3(c) pas avant le départ',boats[0].mp,1);
+for(const [d,n] of [[1,'droite'],[-1,'gauche']])for(const [h,leg] of [[44,0],[-44,0],[170,1]]){set([[0,-70,h,{mp:1}],far],{leg});let a=0,p=boats[0].h;cmd[0]=()=>a<360?d:0;go(7,()=>{a+=Math.abs(n180(boats[0].h-p));p=boats[0].h});free();T(`un tour complet à la main compte (${n}, ${h}°)`,boats[0].mp,0)}
+{set([[0,20,44,{mp:1}],far],{t:-30,started:false});const q=[penSay(boats[0])];set([[0,-60,44,{mp:1}],far]);q.push(penSay(boats[0]));set([[0,-70,170,{mp:1,spi:1,spiOn:true}],far],{leg:1});q.push(penSay(boats[0]));set([[3,-116,100,{mp:1}],far]);q.push(penSay(boats[0]));T('la consigne affichée suit la situation',q.map((x,i)=>x.includes(['après le départ','tour complet','affale le spi','éloigne-toi'][i])),'true,true,true,true')}
 set([[0,-60,170,{mp:1}],far],{leg:1});boats[0].auto={dir:-1,rem:190};go(12);T('pénalité mal faite : elle reste',ev+' '+boats[0].mp,'X 1');
 set([[0,-100,44,{mp:2}],far],{cfg:{len:'long'}});cmd[0]=b=>Math.sin(G.t)*.01;go(36);free();T('C7.3(c) deux en attente : une au plus vite, sinon une de plus',ev[0]+G.why,'B0noir');
 // arrivée
