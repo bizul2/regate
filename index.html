@@ -49,6 +49,8 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #yb,#pb{position:absolute;right:10px;bottom:182px;width:48px;height:56px;border-radius:12px;border:1.5px solid var(--ink);background:repeating-linear-gradient(135deg,#f2cf3a 0 7px,#c8372f 7px 11px);padding:0;display:grid;place-items:center;box-shadow:0 1px 0 var(--ink);touch-action:none}#yb b{background:#fff;color:#16202a;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1}#yb:active,#yb.on{filter:brightness(.8)}
 #pb{bottom:246px;height:48px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;line-height:1.15;border-radius:24px}#yb:focus-visible,#pb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 #uf{display:flex;align-items:center;gap:7px;font-weight:600}.fg{width:20px;height:14px;border:1px solid var(--ink);flex:none}.fB{background:#2f5fb3}.fJ{background:var(--yel)}.fN{background:#111}.fG{background:linear-gradient(90deg,#2f8f5b 50%,#fff 50%)}.fY{background:repeating-linear-gradient(135deg,#f2cf3a 0 4px,#c8372f 4px 6px)}
+#fb{position:absolute;right:4px;top:176px;width:72px;min-height:44px;border:0;background:transparent;border-radius:10px;touch-action:manipulation}#fb[hidden]{display:none}#fb:focus-visible{outline:3px solid var(--act)}
+#pav h2{margin:20px 0 4px;font-size:22px}#pav h1+p{margin-top:0}.fl{list-style:none;padding:0!important;margin:0!important}.fl li{display:grid;grid-template-columns:78px 1fr;gap:12px;align-items:center;margin:0!important;padding:11px 0;border-bottom:1px solid var(--muted)}.fl li:last-child{border-bottom:0}.fl canvas{width:78px;height:42px;display:block}.fl b{display:block;font-weight:800;font-size:17px;line-height:1.2}.fl span span{display:block;font-size:15px;line-height:1.35;margin-top:2px}.fl em{font-style:normal;color:var(--muted);font-size:14px;font-weight:400}#pavOk{position:sticky;bottom:0;z-index:2;box-shadow:0 -14px 14px -2px var(--paper),0 22px 0 4px var(--paper)}#pavOk[hidden]{display:none}
 #duDuo{font-size:15px;line-height:1.15}#dtab{margin-bottom:14px}#dtab button{font-weight:600}#tnBox h3{margin:16px 0 0;font-size:17px}.tnl{list-style:none;padding:0!important;display:grid;gap:12px}.tnl li{display:flex;gap:12px;align-items:center;margin:0!important}.tnl .num{min-width:36px;height:36px;font-size:15px}.tnl b{display:block;font-weight:800;font-size:18px;line-height:1.15}.tnl small{display:block;font-size:14px;line-height:1.3;color:var(--muted)}.tnx{background:var(--pblue);border-radius:14px;padding:12px 14px;display:grid;gap:3px;font-size:15px;line-height:1.35}.tnx b{font-size:28px;font-weight:800;font-stretch:80%;line-height:1.1}.tnx small{font-size:14px}
 #zb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #zb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
@@ -147,7 +149,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 .ic{fill:none;stroke-linecap:round;stroke-linejoin:round}.home .ic{width:48px;height:48px}#mode .d{fill:var(--paper);stroke:var(--navy);stroke-width:2.5}#mode .i{stroke:var(--ink);stroke-width:1.8}#mode .b{stroke:#5b86c9;stroke-width:3}#mode .o{fill:var(--orange);stroke:var(--ink);stroke-width:1.5}
 .chv,.bk svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.chv{opacity:.55}
 .bk{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:4px;height:44px;margin:-6px 0 12px;padding:0 16px 0 8px;border:0;border-radius:22px;background:var(--pblue);color:var(--ink);font-weight:700}
-.home .big{grid-template-columns:58px 1fr 24px;gap:14px;background:#0c7f74;color:#fff;padding:15px 12px 15px 14px}.home .big .ic{width:58px;height:58px;stroke-width:1.8}.home .big b{font-size:25px}.home .big small{font-size:15px;margin-top:3px}.panel .lh{font-size:19px;margin:20px 0 8px}.learn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.learn button{border:1.5px solid var(--muted);border-radius:14px;background:transparent;color:var(--ink);padding:10px 4px 9px;display:grid;justify-items:center;align-content:start;gap:2px;text-align:center}.learn b{font-size:16px;font-weight:800;font-stretch:85%;line-height:1.2}.learn small{font-size:12.5px;line-height:1.25;color:var(--muted)}.learn .ic{width:38px;height:38px;margin-bottom:3px}.learn button:focus-visible{outline:3px solid var(--act);outline-offset:2px}.home .big .chv{width:24px;height:24px;opacity:1}
+.home .big{grid-template-columns:58px 1fr 24px;gap:14px;background:#0c7f74;color:#fff;padding:15px 12px 15px 14px}.home .big .ic{width:58px;height:58px;stroke-width:1.8}.home .big b{font-size:25px}.home .big small{font-size:15px;margin-top:3px}.panel .lh{font-size:19px;margin:20px 0 8px}.learn{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}.learn button{border:1.5px solid var(--muted);border-radius:14px;background:transparent;color:var(--ink);padding:8px 6px 8px 8px;display:flex;align-items:center;gap:8px;text-align:left}.learn b,.learn small{display:block}.learn b{font-size:16px;font-weight:800;font-stretch:85%;line-height:1.2}.learn small{font-size:12.5px;line-height:1.25;color:var(--muted)}.learn .ic{flex:none;width:36px;height:36px}.learn button:focus-visible{outline:3px solid var(--act);outline-offset:2px}.home .big .chv{width:24px;height:24px;opacity:1}
 .home button:focus-visible,.bk:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .ia{width:26px;height:19px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .sclist{list-style:none;padding:0!important;margin:0 0 12px!important;display:grid;gap:8px}
@@ -183,6 +185,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <div id="toast"></div>
     <div class="pill" id="row"></div>
     <div id="tuc" hidden><b id="tut"></b><span id="tux"></span></div>
+    <button id="fb" hidden aria-label="Que veulent dire ces pavillons ?"></button>
     <button id="pb" hidden aria-label="Faire ta pénalité">Faire<br>péna.</button>
     <button id="yb" hidden aria-label="Réclamer : montrer le pavillon Y aux arbitres"><b>Y</b></button>
     <button id="spb" hidden aria-label="Hisser le spi"><b class="spn">Spi</b><span id="spt">hisser</span></button>
@@ -208,9 +211,10 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   </div>
   <h2 class="lh">Apprendre</h2>
   <div class="learn">
-    <button type="button" data-m="tu"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M15 34c4-10 10-14 22-16" class="b" stroke-dasharray="1 5"/><path d="M33 13l5 5-6 3" class="i"/><circle cx="15" cy="34" r="3.5" class="o"/></svg><b>Tutoriel</b><small>Les premiers bords</small></button>
-    <button type="button" data-m="sc"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M14 34l10-14M38 34L28 20" class="b"/><circle cx="26" cy="17" r="3.5" class="o"/></svg><b>Situations</b><small>Les priorités</small></button>
-    <button type="button" data-m="ju"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M17 34h18M26 15v19M19 19h14M19 19l-4 8h8zM33 19l-4 8h8z" class="i"/></svg><b>Jury</b><small>Qui est en faute&nbsp;?</small></button>
+    <button type="button" data-m="tu"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M15 34c4-10 10-14 22-16" class="b" stroke-dasharray="1 5"/><path d="M33 13l5 5-6 3" class="i"/><circle cx="15" cy="34" r="3.5" class="o"/></svg><span><b>Tutoriel</b><small>Les premiers bords</small></span></button>
+    <button type="button" data-m="sc"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M14 34l10-14M38 34L28 20" class="b"/><circle cx="26" cy="17" r="3.5" class="o"/></svg><span><b>Situations</b><small>Les priorités</small></span></button>
+    <button type="button" data-m="ju"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M17 34h18M26 15v19M19 19h14M19 19l-4 8h8zM33 19l-4 8h8z" class="i"/></svg><span><b>Jury</b><small>Qui est en faute&nbsp;?</small></span></button>
+    <button type="button" data-m="pa"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M17 13v27" class="i"/><path d="M17 14h20v14H17z" fill="#2f5fb3" class="i"/><path d="M23.500 18.500h7v5h-7z" fill="#fff"/></svg><span><b>Pavillons</b><small>Départ et arbitres</small></span></button>
   </div>
   </div>
   <button class="go alt help" id="helpBtn" type="button">Mode d’emploi et règles</button>
@@ -340,7 +344,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <li>Le vent vient du <b>haut de l’écran</b>, du nord (0°). Impossible de remonter à moins de 45° du vent. S’il tourne, la flèche Vent en haut à droite le montre et le bandeau t’annonce les <b>adonnantes</b> et les <b>refusantes</b>. Les <b>risées</b>, taches sombres sur l’eau, donnent jusqu’à 30 % de vitesse en plus : va les chercher. Évite le <b>dévent</b>, le nuage de points sous le vent des autres voiles, et les virements inutiles : chacun te coûte de la vitesse.</li>
     <li>Les flèches <svg class="ia" viewBox="0 0 32 24" aria-label="flèche gauche"><path d="M26 20 C26 10 20 5 9 5"/><path d="M13 1 L8.5 5 L13 9"/></svg> et <svg class="ia" viewBox="0 0 32 24" aria-label="flèche droite"><path d="M6 20 C6 10 12 5 23 5"/><path d="M19 1 L23.5 5 L19 9"/></svg> pour barrer (lofer ou abattre), le bouton turquoise pour <b>virer</b> (ou <b>empanner</b>) d’un coup.</li>
     <li>Au portant, le bouton <b>Spi</b> hisse ou affale le spinnaker : il fait gagner jusqu’à 20 % de vitesse, mais il freine et couche le bateau au près. Affale-le avant la bouée du bas. Tu peux aussi t’entraîner à l’envoyer avant le départ, comme en vrai. La <b>loupe</b> passe en vue large pour voir le parcours et choisir ton côté.</li>
-    <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
+    <li>Le jeu commence au <b>signal d’une minute</b>, ou au signal d’avertissement à 5 minutes si tu le choisis (règle 26). Les pavillons s’affichent sous la flèche du vent : <b>touche-les</b> pour savoir ce qu’ils veulent dire. Sois juste sous la ligne au coup de départ. Si la ligne est <b>biaisée</b>, l’extrémité la plus au vent est favorisée : la flèche Vent t’aide à la trouver.</li>
     <li>En Club et en Expert, chaque concurrent a son <b>style</b> : Jaune et Turquoise marquent (devant toi, ils virent quand tu vires), Vert et Sable jouent les bascules de vent, Rose et Gris attaquent (ils te lofent et te prennent le vent au portant), Violet cherche les risées.</li>
     <li>Après l’arrivée, le <b>bilan</b> montre ta trace et les endroits où tu as perdu le plus de temps.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
@@ -354,6 +358,14 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <p class="note">Résumé simplifié des Règles de course à la voile (chapitres 2 à 4). Le texte officiel fait foi.</p>
   <dl class="rules" id="rlist"></dl>
   <button class="go" id="rclose">Reprendre</button>
+</div></div>
+
+<div class="sheet" id="pav"><div class="panel">
+  <button class="bk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Menu</button>
+  <h1>Pavillons</h1>
+  <p>La flèche dit si le pavillon monte ou descend. C’est le pavillon qui compte, pas le son.</p>
+  <div id="pavL"></div>
+  <button class="go" id="pavOk" type="button">Reprendre</button>
 </div></div>
 
 <div class="sheet" id="end"><div class="panel">
@@ -977,6 +989,7 @@ function signals(){
   }
 }
 
+let fbN=0;
 function flags(){const t=G.t,f=[];
   if(mr()){if(t>=(CFG.seq==='complet'?-300:-126)&&t<0)f.push('1');if(t>=mrT()[0]&&t<-60)f.push('P');if(t>=0&&t<120)for(const b of boats)if(b.ocs)f.push(b.col==='blue'?'B':'J');return f}
   if(t<0)f.push('C');if(t>=-240&&t<-60)f.push('P');if(G.xOn&&t<240&&boats.some(b=>b.ocs))f.push('X');return f}
@@ -986,10 +999,10 @@ function flag(g,x,y,w,h,ty){g.save();g.translate(x,y);g.lineWidth=Math.max(w,h)/
   else if(ty==='B'||ty==='J'){g.fillStyle=ty==='B'?'#2f5fb3':C.yel;g.fillRect(0,0,w,h)}
   else if(ty==='N'){g.fillStyle='#111';g.fillRect(0,0,w,h)}
   else if(ty==='G'){g.fillStyle='#2f8f5b';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(w/2,0,w/2,h)}
-  else if(ty==='1'){g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=C.red;g.beginPath();g.arc(w*.42,h/2,h*.3,0,7);g.fill()}
+  else if(ty==='1'){g.beginPath();g.moveTo(0,0);g.lineTo(w,h*.25);g.lineTo(w,h*.75);g.lineTo(0,h);g.closePath();g.fillStyle='#fff';g.fill();g.stroke();g.fillStyle=C.red;g.beginPath();g.arc(w*.36,h/2,h*.25,0,7);g.fill()}
   else if(ty==='Y'){g.fillStyle='#f2cf3a';g.fillRect(0,0,w,h);g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.strokeStyle='#c8372f';g.lineWidth=h*.17;g.beginPath();for(let i=-2;i<8;i++){g.moveTo(i*h*.42,0);g.lineTo(i*h*.42-h,h)}g.stroke();g.restore()}
   else{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#2f5fb3';g.fillRect(w*.4,0,w*.2,h);g.fillRect(0,h*.4,w,h*.2)}
-  g.strokeRect(0,0,w,h);g.restore()}
+  if(ty!=='1')g.strokeRect(0,0,w,h);g.restore()}
 function step(dt){
   G.t+=dt;G.wd=windAt(G.t);G.gx-=Math.sin(G.wd*D)*1.7*dt;G.gy+=Math.cos(G.wd*D)*1.7*dt;
   if(!G.ff)signals();
@@ -1456,7 +1469,7 @@ function mrEnd(){
   if(!G.duo&&!CFG.foe){$('pgList').hidden=false;$('pgList').textContent='Réglages';$('pgList').parentNode.className='gos'}
   if(P.st!=null)debrief([w,foe(w)]);else $('bil').hidden=true;
   G.paused=true;$('card').classList.remove('on');$('end').classList.add('on');$('end').querySelector('.panel').scrollTop=0;requestAnimationFrame(drawMap)}
-function startDuel(c){PG=null;tuOff();audio();reset({cfg:c||duelCfg()});G.log=[];for(const id of['intro','end','card','rules'])$(id).classList.remove('on');G.paused=false;last=performance.now()}
+function startDuel(c){PG=null;tuOff();audio();reset({cfg:c||duelCfg()});G.log=[];for(const id of['intro','end','card','rules','pav'])$(id).classList.remove('on');G.paused=false;last=performance.now()}
 /* le tournoi : deux poules de quatre, les deux premiers en demi-finale croisée, finale en deux victoires. 0 : toi */
 const TNO=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]]; // les trois tours d'une poule
 const tnN=i=>i?TNB[i].n:'Toi';
@@ -1500,7 +1513,7 @@ function renderTn(){const t=saved.tn,x=tnNext(),on=TNP;$('duOne').hidden=on||DUP
   if(saved.tnw)h+=`<p class="note">Tournois gagnés : ${saved.tnw}</p>`;
   $('tnBox').innerHTML=h+'<p class="note">Le vent tourne pendant le tournoi. La durée avant le départ, le parcours et le spi sont ceux réglés dans « Match simple ».</p>'}
 function tnGo(){tnSure=false;if(!saved.tn||saved.tn.ph==='fini'){tnNew();renderTn();ipan.scrollTop=0}else startTn()}
-function tnShow(){for(const id of['end','card','rules'])$(id).classList.remove('on');TNP=true;DUP=false;tnSure=false;tuOff();reset();renderCfg();setMode('du');$('intro').classList.add('on')}
+function tnShow(){for(const id of['end','card','rules','pav'])$(id).classList.remove('on');TNP=true;DUP=false;tnSure=false;tuOff();reset();renderCfg();setMode('du');$('intro').classList.add('on')}
 /* bandeau et boutons */
 function mrLeg(){const t=G.t,[p,e]=mrT();
   if(t<p)return`Reste dehors, ${P.col==='blue'?'à gauche de la bouée':'à droite du comité'} : entrée dans ${fmtC(p-t)}`;
@@ -1710,6 +1723,7 @@ function draw(now){
   for(const b of boats){const[a,c]=mp(Math.max(-60,Math.min(60,b.x)),Math.max(mark.y-30,Math.min(95,b.y)));cx.fillStyle=C[b.col];cx.beginPath();cx.arc(a,c,b===P?3.5:2.5,0,7);cx.fill();cx.stroke()}
   // wind
   cx.fillStyle=C.ink;cx.strokeStyle=C.ink;cx.lineWidth=1.5;const wx=mx+mw/2,wy=my+mh+25;cx.save();cx.translate(wx,wy);cx.rotate(G.wd*D);cx.beginPath();cx.moveTo(0,-15);cx.lineTo(0,15);cx.moveTo(-6,7);cx.lineTo(0,15);cx.lineTo(6,7);cx.stroke();cx.restore();cx.font='12px Arial';cx.textAlign='center';cx.fillText('Vent '+String(Math.round((G.wd+360)%360)%360).padStart(3,'0')+'°',wx,wy+30);
+  const fN=G.sc?0:flags().length;if($('fb').hidden!==!fN)$('fb').hidden=!fN;if(fN&&fbN!==fN){fbN=fN;$('fb').style.height=8+fN*26+'px'}
   if(!G.sc){const fl=flags();cx.font='11px Arial';fl.forEach((f,i)=>{const fy=wy+44+i*26;flag(cx,wx-26,fy,22,15,f);cx.fillStyle=C.ink;cx.textAlign='left';cx.fillText(f==='C'?'Classe':f==='1'?'Match':f==='B'||f==='J'?'Rappel':f,wx+1,fy+8)})}
 }
 function drawDiag(cnv,d){
@@ -1822,12 +1836,43 @@ const vpMeta=document.querySelector('meta[name=viewport]'),VP=vpMeta.content;
 function settle(){inL=inR=0;for(const id of['lb','rb'])$(id).classList.remove('on');vpMeta.content=VP+',minimum-scale=1';vpMeta.content=VP;window.scrollTo(0,0);document.documentElement.scrollTop=document.body.scrollTop=0;resize();moreHint()}
 function afterTurn(){for(const t of[60,300,700])setTimeout(settle,t)}
 addEventListener('orientationchange',afterTurn);if(window.visualViewport)visualViewport.addEventListener('resize',()=>{if(!landMQ.matches)settle()});
-landMQ.addEventListener('change',e=>{afterTurn();if(!e.matches)return;inL=inR=0;const open=['intro','card','rules','end','jury'].some(id=>$(id)&&$(id).classList.contains('on'));if(!open&&!G.paused&&!G.done)$('rulesBtn').click()});
+landMQ.addEventListener('change',e=>{afterTurn();if(!e.matches)return;inL=inR=0;const open=['intro','card','rules','pav','end','jury'].some(id=>$(id)&&$(id).classList.contains('on'));if(!open&&!G.paused&&!G.done)$('rulesBtn').click()});
 function tuOff(){$('main').classList.remove('tuto');$('tuc').hidden=true}
 function cfgNow(){return{...CFG0,...(saved.cfg||{})}}
+/* pavillons : [dessin, sens (1 monte, -1 descend, 0 montré), titre, son, explication] */
+const PAV=[['Le départ',[
+  ['C',1,'5 minutes, pavillon de classe','un son','Avertissement : la procédure commence. Chaque classe a le sien, celui-ci est inventé pour le jeu.'],
+  ['P',1,'4 minutes, pavillon P','un son','Préparatoire : tu es en course, les règles et les pénalités s’appliquent.'],
+  ['P',-1,'1 minute, pavillon P','un son long','Dernière minute. Prépare ta place sur la ligne.'],
+  ['C',-1,'Départ, pavillon de classe','un son','Coupe la ligne après ce signal, jamais avant.'],
+  ['X',1,'Rappel individuel, pavillon X','un son','Au moins un bateau est parti trop tôt. Si c’est toi, repasse entièrement sous la ligne, puis reprends le départ. Il reste envoyé jusqu’au retour des bateaux en faute, 4 minutes au plus.']],
+  'En version courte, le jeu commence au signal d’une minute.'],
+ ['Le départ en match racing',[
+  ['1',1,'5 minutes, flamme 1','un son','Avertissement du match 1. Reste dehors, de ton côté.'],
+  ['P',1,'4 minutes, pavillon P','un son','Entre par ton extrémité, en coupant la ligne vers le bas.'],
+  ['BJ',1,'2 minutes, bleu ou jaune','un son','Fin du temps d’entrée. Ce signal n’est fait que si le bateau de cette couleur n’est pas bien entré. Dans le jeu, il est aussitôt pénalisé.'],
+  ['P',-1,'1 minute, pavillon P','un son long','Place-toi pour le départ.'],
+  ['1',-1,'Départ, flamme 1','un son','Le match est parti.'],
+  ['BJ',1,'Rappel, bleu ou jaune','un son','Le bateau de cette couleur est parti trop tôt : il repasse sous la ligne, puis repart.']],
+  'En version courte, le pavillon P monte à 2 minutes et l’entrée finit à 1 minute.'],
+ ['Les arbitres du match racing',[
+  ['Y',0,'Pavillon Y','montré par un bateau','« Je réclame. » À montrer tout de suite après la faute de l’autre.'],
+  ['G',0,'Vert et blanc','un son long','Pas de pénalité. Continuez.'],
+  ['BJ',0,'Bleu ou jaune','un son long','Le bateau de cette couleur est pénalisé. Il choisit quand faire sa pénalité.'],
+  ['N',0,'Noir, avec bleu ou jaune','un son long','Le bateau de cette couleur est disqualifié. L’autre gagne le match.']],'']];
+let pavRun=false;
+function pavOpen(run,sec=0){pavRun=run;if(run&&!G.duo)G.paused=true;
+  $('pavL').innerHTML=PAV.map(([h,l,n])=>`<h2>${h}</h2><ul class="fl">${l.map(([f,d,t,so,x])=>`<li><canvas data-f="${f}" data-d="${d}" role="img" aria-label="${d>0?'envoyé':d<0?'amené':'montré'}"></canvas><span><b>${t}${d<0?' amené'+(f==='1'?'e':''):''}</b><em>${so[0].toUpperCase()+so.slice(1)}</em><span>${x}</span></span></li>`).join('')}</ul>${n?`<p class="note">${n}</p>`:''}`).join('');
+  $('pav').querySelector('.bk').hidden=run;$('pavOk').hidden=!run;$('pavOk').textContent=G.duo?'Revenir à la course':mr()?'Reprendre le match':'Reprendre la régate';$('pav').classList.add('on');
+  for(const c of $('pavL').querySelectorAll('canvas')){const g=c.getContext('2d'),q=Math.min(3,devicePixelRatio||1),f=c.dataset.f,d=+c.dataset.d;c.width=78*q;c.height=42*q;g.scale(q,q);
+    if(f==='BJ'){flag(g,1,3,26,36,'B');flag(g,30,3,26,36,'J')}else flag(g,1,3,55,36,f);
+    if(d){g.translate(68,21);g.scale(1,-d);g.strokeStyle=C.ink;g.lineWidth=2;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(0,-11);g.lineTo(0,11);g.moveTo(-6,5);g.lineTo(0,11);g.lineTo(6,5);g.stroke()}}
+  const pn=$('pav').querySelector('.panel');pn.scrollTop=0;if(sec)pn.scrollTop=$('pavL').querySelectorAll('h2')[sec].offsetTop-14}
+$('fb').addEventListener('click',()=>{if(G.done||G.paused)return;$('fb').blur();inL=inR=0;pavOpen(true,mr()?1:0)});
+$('pavOk').addEventListener('click',()=>{$('pav').classList.remove('on');if($('end').classList.contains('on')||$('card').classList.contains('on')||G.done)return;G.paused=false;last=performance.now()});
 const TITLE={du:'Match racing',tu:'Tutoriel',race:'Régate',sc:'Situations',ju:'Jury'};
 function setMode(m){requestAnimationFrame(moreHint);const home=!TITLE[m];$('homeBox').hidden=!home;$('bk').hidden=home;$('ih').textContent=TITLE[m]||'Régate des règles';$('scBox').hidden=m!=='sc';$('tuBox').hidden=m!=='tu';if(m==='tu')renderTu();$('juBox').hidden=m!=='ju';$('duBox').hidden=m!=='du';if(m==='du')renderDu();$('raceBox').hidden=m!=='race';if(m==='race')renderPg();if(m==='sc')renderSc();if(m==='ju')renderJu();ipan.scrollTop=0;}
-$('mode').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m==='duo')$('duoBtn').click();else if(m)setMode(m)});
+$('mode').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m==='duo')$('duoBtn').click();else if(m==='pa')pavOpen(false);else if(m)setMode(m)});
 function renderDu(){renderTn();const c=duelCfg();for(const sg of document.querySelectorAll('.seg[data-q]'))for(const bt of sg.children){const q=String(c[sg.dataset.q])===bt.dataset.v;bt.classList.toggle('on',q);bt.setAttribute('aria-pressed',q)}}
 for(const sg of document.querySelectorAll('.seg[data-q]'))sg.addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;const k=sg.dataset.q;saved.duel={...DU0,...(saved.duel||{}),[k]:k==='laps'?+v:v};save();renderDu()});
 $('duGo').addEventListener('click',()=>{if(DUP){saved.duoM='duel';save();$('duoBtn').click();$('dNew').click()}else TNP?tnGo():startDuel()});
@@ -2016,7 +2061,7 @@ function cleanCfg(c){const o={...CFG0},ok={top:['simple','offset'],bot:['mark','
   for(const k in ok)if(ok[k].includes(c?.[k]))o[k]=c[k];o.laps=Math.max(1,Math.min(3,num(c?.laps,2)|0));o.arrow=cfgNow().arrow;o.hint=duelCfg().hint;if(o.duel==='oui')o.n='2';return o}
 function guestInit(m){
   if(G.duo&&G.rid===m.rid){NET.lastI=-1;NET.dh=[];return} // simple reprise après une coupure
-  tuOff();for(const id of['end','card','rules','intro'])$(id).classList.remove('on');
+  tuOff();for(const id of['end','card','rules','pav','intro'])$(id).classList.remove('on');
   reset({cfg:cleanCfg(m.cfg),wb:num(m.wb)});Object.assign(G,{duo:true,host:false,rid:String(m.rid),log:[],ph1:num(m.ph1),ph2:num(m.ph2),t:num(m.t,-60),xOn:!!m.x});setBoats();P=boats[1];P.net=0;cam={x:P.x,y:P.y};
   if(mr()&&G.t>mrT()[0]-2)G.sig={mw:1};
   if(G.t>-50)G.sig={warn:1,prep:1,one:1,bh:1,ten:G.t>-10,go:G.t>=0,ba:G.t>7};
@@ -2055,7 +2100,7 @@ function duoCard(e){const f=boats[e.f??e.b],o=boats[e.o],ps=(Array.isArray(e.pos
     openCard(e.rule,R[e.rule][0],sit,rTxt(e.rule),mr()?mrVer(e):f===P?`Tu étais en faute. La pénalité était de ${p2T()} (règle 44.2).`:`${f.name} était en faute.`,f===P,{wd:num(e.wd),boats:[{b:f,pos:ps[0]},{b:o,pos:ps[1]}],bubble:{b:1,i:1,txt:HAIL[e.rule]||'Attention !'},contact:e.kind==='contact'})}
   $('cok').textContent='Retour au bilan'}
 function lobby(){duoDrop(); // le salon : avant la course, et entre deux courses
-  if(G.duo){for(const id of['end','card','rules'])$(id).classList.remove('on');reset()}
+  if(G.duo){for(const id of['end','card','rules','pav'])$(id).classList.remove('on');reset()}
   $('lk').hidden=true;$('intro').classList.remove('on');$('duo').classList.add('on');const h=NET.role==='host',ok=h&&alive();
   $('d0').hidden=!!NET.role;$('d1').hidden=!NET.role;$('dBig').textContent=h?NET.code:'';$('dShare').hidden=!h||ok;$('dGo').hidden=!ok;
   $('dmode').hidden=!h;for(const b of $('dmode').children){const q=(b.dataset.d==='duel')===(saved.duoM==='duel');b.classList.toggle('on',q);b.setAttribute('aria-pressed',q)}$('dWhat').hidden=!h;$('dN').hidden=!h||saved.duoM==='duel';$('dWhat').textContent=saved.duoM==='duel'?'Rien que vous deux, avec les arbitres et le pavillon Y. Vous changez de couleur à chaque match. Les réglages sont ceux de la page « Match racing ».':'L’ordinateur mène les autres bateaux. Le parcours est celui réglé dans « Régate », onglet « Course simple ».';
