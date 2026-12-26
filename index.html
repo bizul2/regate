@@ -341,7 +341,7 @@ const D=Math.PI/180, L=4.2, ZONE=3*L, SPD=1.5;
 const pin={x:-32,y:0}, cb={x:32,y:0}, FL={x:cb.x+3.5,y0:4.5,y1:26}; // arrivée sous le comité : de son arrière à la bouée bleue
 let mark={x:0,y:-180,n:'1',r:.9},CM=[],LEGS=[],MARKS=[];
 const CFG0={top:'simple',bot:'mark',laps:2,len:'moyen',wind:'stable',gust:'oui',arrow:'oui',line:'biais',lvl:'club',n:'4',spi:'oui',fin:'ligne',seq:'court',pen:'2'};
-const LVL={debutant:{sk:.9,ign:.35,hd:0,gr:[3,6]},club:{sk:.96,ign:.2,hd:7,gr:[1.5,3],ch:45.5,ev:7},expert:{sk:1.03,ign:.08,hd:4,gr:[.1,.6],ch:46,ev:5.5}};
+const LVL={debutant:{sk:.9,ign:.35,hd:0,gr:[3,6]},club:{sk:.96,ign:.2,hd:7,gr:[1.5,3],ch:45.5,ev:7},expert:{sk:1.01,ign:.08,hd:4,gr:[.1,.6],ch:46,ev:5.5}};
 /* progression : dix courses de plus en plus dures ; finir premier ouvre la suivante. sk : vitesse des concurrents */
 const PRO=[
   {n:'Premier bord',d:'Une petite course à trois, sans spi, face à des débutants.',c:{n:'3',laps:1,len:'court',lvl:'debutant',gust:'non',line:'equerre',spi:'non',pen:'1'}},
@@ -351,9 +351,9 @@ const PRO=[
   {n:'Le vent tourne',d:'Il faut virer au bon moment, et la ligne de départ est biaisée.',c:{n:'4',wind:'osc',sk:.945}},
   {n:'La porte',d:'Six bateaux, et une porte en bas : choisis ton côté.',c:{n:'6',wind:'osc',bot:'gate',sk:.955}},
   {n:'Grande flotte',d:'Huit bateaux, une bouée de dégagement, et plus de flèche pour t’aider.',c:{n:'8',wind:'osc',bot:'gate',top:'offset',arrow:'non',sk:.965}},
-  {n:'Les experts',d:'Quatre bateaux seulement, mais ils ne ratent presque rien.',c:{n:'4',wind:'osc',lvl:'expert',arrow:'non',sk:.99}},
-  {n:'Sous le comité',d:'Six bateaux, des experts, et une arrivée étroite à la bouée bleue.',c:{n:'6',wind:'osc',lvl:'expert',bot:'gate',fin:'bleue',arrow:'non',sk:1.01}},
-  {n:'La finale',d:'Huit bateaux, grand parcours, et des experts au sommet de leur forme.',c:{n:'8',wind:'osc',lvl:'expert',len:'long',bot:'gate',top:'offset',fin:'bleue',arrow:'non',sk:1.03}}];
+  {n:'Les experts',d:'Quatre bateaux seulement, mais ils ne ratent presque rien.',c:{n:'4',wind:'osc',lvl:'expert',arrow:'non',sk:.98}},
+  {n:'Sous le comité',d:'Six bateaux, des experts, et une arrivée étroite à la bouée bleue.',c:{n:'6',wind:'osc',lvl:'expert',bot:'gate',fin:'bleue',arrow:'non',sk:.99}},
+  {n:'La finale',d:'Huit bateaux, grand parcours, et des experts au sommet de leur forme.',c:{n:'8',wind:'osc',lvl:'expert',len:'long',bot:'gate',top:'offset',fin:'bleue',arrow:'non',sk:1}}];
 const STYLE={Jaune:'marquage',Vert:'bascules',Rose:'attaque',Violet:'risees',Turquoise:'marquage',Gris:'attaque',Sable:'bascules'};
 function buildCourse(c,wb=0){
   const Dw={court:120,moyen:180,long:250}[c.len]||180;
@@ -630,7 +630,7 @@ function interactions(dt){
     // 16.2 : au près, tribord ne doit pas abattre sur un bâbord qui passe déjà derrière lui
     if(c16?.bear&&rw.player&&live&&pr.cool<=0&&c.d<2.4&&c.t<1.6&&d<3*L){pr.cool=6;incident(rw,kc,'16','bear')}
     // keep-clear AI avoids
-    if(!kc.player&&!kc.penGo&&!(pr.ignore&&rw.player)&&c.t<4.5&&c.d<(kc.ev||8)&&d<6*L){
+    if(!kc.player&&!kc.penGo&&!(pr.ignore&&rw.player)&&c.t<4.5&&c.d<(kc.ev||8)-(kc.hunt===rw?1.2:0)&&d<6*L){
       kc.avoid=evade(kc,rw);kc.avoidT=G.t+.8;
       if(rw.player&&!pr.okd&&d<4*L){pr.okd=true;say(kc,'OK !')}
     }
@@ -685,10 +685,48 @@ function playerCmd(b){const c=b===P?inR-inL:(b.inp||0);if(c){b.auto=null;if(c!==
 /* tactique : chaque concurrent a son style (niveaux Club et Expert) */
 const across=(b,q)=>{const w=G.wb*D;return(b.x-q.x)*Math.cos(w)+(b.y-q.y)*Math.sin(w)}; // écart en travers du vent moyen, >0 à droite
 const foes=(b,max)=>boats.filter(o=>o!==b&&!o.fin&&o.started&&!o.ocs&&o.leg===b.leg&&dist(o,b)<max);
+/* au contact : la flotte reste groupée autour des joueurs, et un ou deux concurrents viennent les chercher */
+const AG={debutant:.75,club:1,expert:1};
+const fleet=()=>!G.sc&&!G.tu;
+function toGo(b){ // secondes de course restantes, à vitesse normale
+  const w=G.wb*D,ux=Math.sin(w),uy=-Math.cos(w);let x=b.x,y=b.y,t=0;
+  for(let i=b.leg;i<LEGS.length;i++){const lg=LEGS[i],m=lg.t==='fin'?(CFG.fin==='bleue'?{x:FL.x,y:15}:{x:Math.max(pin.x,Math.min(cb.x,x)),y:0}):lg.t==='gate'?{x:(lg.a.x+lg.b.x)/2,y:lg.a.y}:lg.m;
+    const dx=m.x-x,dy=m.y-y,al=dx*ux+dy*uy,ac=Math.abs(dx*uy-dy*ux);t+=al>ac*.6?1.414*Math.max(al,ac)/3.9:Math.hypot(dx,dy)/4.6;x=m.x;y=m.y}
+  return t}
+function contact(){ // deux fois par seconde : qui est au contact, et à quelle allure chacun navigue
+  if(!fleet()||G.t<(G.ctT??-1e9))return;G.ctT=G.t+.5;
+  const ag=AG[CFG.lvl]||AG.club,hs=boats.filter(b=>hum(b)&&!b.fin&&(b.started||G.t<0)),ai=boats.filter(b=>!b.player&&!b.fin);
+  if(!hs.length||G.t<0){for(const b of ai){b.pace=1;b.hunt=null}return}
+  for(const b of boats)b.tg=toGo(b);
+  const ref=hs.reduce((a,b)=>b.tg<a.tg?b:a);
+  if(!(G.t<G.huT)){G.huT=G.t+5;for(const b of ai)b.hunt=null; // les plus proches se mettent en chasse
+    for(const h of hs)for(const b of ai.filter(b=>!b.hunt&&b.started&&!b.ocs&&!b.pen&&Math.abs(b.tg-h.tg)<18).sort((x,y)=>Math.abs(x.tg-h.tg)+dist(x,h)/8-Math.abs(y.tg-h.tg)-dist(y,h)/8).slice(0,CFG.lvl==='debutant'?1:2))b.hunt=h}
+  const back=ai.slice().sort((a,b)=>a.tg-b.tg);
+  back.forEach((b,i)=>{const h=b.hunt||ref,g=b.tg-h.tg,last=LEGS[b.leg]?.t==='fin';
+    // derrière : il revient jusqu'au contact, sans plus ; très loin devant : il lève un peu le pied
+    const slot=b.hunt?0:1.5+i;let k=g>slot?Math.min(1.12-b.sk,(g-slot)*.06):g<-2?Math.max(-.09,(g+2)*.018):0;
+    if(b.hunt&&!last&&g<-.7)k=Math.max(-.1,(g+.7)*.04);
+    b.pace=1+k*ag})}
+// a sur l'amure s couperait-il la route de h ? temps et distance au croisement
+const meet=(a,s,h)=>cpa(a,absH(s*(a.ch||44)),VREF*(a.sk||1),h);
+function huntBeat(b,p,cur,since){ // au près : aller croiser, tribord amures si possible
+  const h=b.hunt;if(!h||h.fin||h.leg!==b.leg||h.tacking||since<6)return 0;
+  const hs=rel(h.h)>=0?1:-1,d=dist(b,h);if(d>70||d<2.5*L)return 0;
+  if(hs>0){const c=meet(b,-1,h);if(c.d<1.6*L&&c.t>2.5&&c.t<16)return-1} // il est bâbord amures : on arrive tribord
+  if(since>9&&Math.abs(across(h,b))>14&&across(h,b)*cur<0)return-cur; // on s'éloigne de lui : on revient
+  return 0}
+function huntRun(b,p,lg){ // au portant : se placer à l'intérieur, engagé, avant la zone
+  const h=b.hunt;if(!h||h.fin||h.leg!==b.leg||dist(b,h)>60)return null;
+  const m=lg.t==='fin'?null:lg.t==='gate'?(dist(h,lg.a)<dist(h,lg.b)?lg.a:lg.b):lg.m,sd=m&&lg.t==='gate'&&m===lg.a?-1:1;
+  if(m&&lg.t==='gate'&&!b.gsL)b.gs=m===lg.a?'a':'b';
+  const v=m?passVec(lg,m,sd):{rx:across(b,h)>0?1:-1,ry:0},f=fwd(h),lead=dist(b,h)*.9;
+  const q={x:h.x+f[0]*lead-v.rx*1.5*L,y:h.y+f[1]*lead-v.ry*1.5*L},a=rel(Math.atan2(q.x-b.x,-(q.y-b.y))/D);
+  return Math.abs(a)>125?Math.sign(a)*Math.min(168,Math.abs(a)):null}
 function beatTactic(b,p,s){ // renvoie l'amure voulue : 1 bâbord, -1 tribord
   const cur=rel(b.h)>=0?1:-1,dm=dist(b,p),pro=CFG.lvl==='expert',me=legDist(b);
   if(b.tacking||dm<28)return s;
   const lift=(G.wd-G.wb)*-cur,since=G.t-b.lastTackT; // lift>0 : le vent nous adonne sur cette amure
+  const hu=huntBeat(b,p,cur,since);if(hu)return hu;
   // 1. marquage : devant, on reste sur la même amure que son poursuivant, entre lui et la bouée
   if(b.sty==='marquage'&&since>5&&lift<7){
     const c=foes(b,pro?70:55).filter(o=>legDist(o)>me+5).sort((x,y)=>(hum(y)?8:0)-(hum(x)?8:0)+legDist(x)-legDist(y))[0];
@@ -699,7 +737,8 @@ function beatTactic(b,p,s){ // renvoie l'amure voulue : 1 bâbord, -1 tribord
   if(b.shS!=null&&G.t-b.shS>4){b.shS=null;if(!foes(b,14).some(o=>cur>0?across(o,b)<0:across(o,b)>0))return-cur}
   return s}
 function runTactic(b,p,brg){ // au portant : cap voulu, en angle au vent
-  const sd=rel(b.h)>=0?1:-1,dm=dist(b,p);if(dm<40)return brg;
+  const sd=rel(b.h)>=0?1:-1,dm=dist(b,p);if(dm<(b.hunt?20:40))return brg;
+  const hr=huntRun(b,p,LEGS[b.leg]);if(hr!=null)return hr;if(dm<40)return brg;
   if(b.sh>.22){b.shS??=G.t}else if(b.shS!=null&&G.t-b.shS>4)b.shS=null;
   if(b.shS!=null&&G.t-b.shS>1.5)return sd*Math.max(140,Math.min(158,Math.abs(brg)-14)); // on lofe un peu pour sortir du dévent
   if(b.sty==='attaque'){ // on se place au vent de celui de devant pour lui couper le vent
@@ -712,10 +751,10 @@ function aim(b,p){
     if(b.hd&&G.t-b.lastTackT>(b.lock||8)&&!b.tacking){const sh=G.wd-G.wb;if(s<0&&sh<-b.hd)s=1;else if(s>0&&sh>b.hd)s=-1}
     if(b.hd&&gustsOn()&&G.t-b.lastTackT>12&&!b.tacking&&s===(a>=0?1:-1)){const nose=b.nose?.55:.9,look=h=>{const[fx,fy]=FW(absH(h));let g=0;for(const r of[12,24,36])g+=gustAt(b.x+fx*r,b.y+fy*r);return g};
       if(look(-s*ch)>look(s*ch)+nose)s=-s}
-    if(b.sty&&b.started&&LEGS[b.leg]?.t==='top')s=beatTactic(b,p,s);
+    if((b.sty||b.hunt)&&b.started&&LEGS[b.leg]?.t==='top')s=beatTactic(b,p,s);
     if(s<0&&b.x<p.x-b.lane)s=1;else if(s>0&&b.x>p.x+b.lane)s=-1;return s*ch}
   let g=Math.abs(brg)>168?(a>=0?1:-1)*168:brg;
-  if(b.sty&&b.started&&!b.pen&&Math.abs(brg)>130&&LEGS[b.leg]&&LEGS[b.leg].t!=='top')g=runTactic(b,p,g);
+  if((b.sty||b.hunt)&&b.started&&!b.pen&&Math.abs(brg)>130&&LEGS[b.leg]&&LEGS[b.leg].t!=='top')g=runTactic(b,p,g);
   return g;
 }
 function aiDesired(b){if(b.script){const v=b.script(G.t-(G.sc?G.sc.t0:0));if(v!=null)return absH(v)}return absH(aiRel(b))}
@@ -808,7 +847,7 @@ function phys(b,cmd,dt){
   b.spi=Math.max(0,Math.min(1,(b.spi||0)+(b.spiOn?dt/4:-dt/2.5)));
   const ta=Math.abs(a),sg=ta<80?-.4:ta<110?-.4+.5*(ta-80)/30:ta<150?.1+.1*(ta-110)/40:.2;
   if(b.player&&!G.ff&&b.spi>.5&&ta<85&&G.t>(b.spiWarn||-1e9)){b.spiWarn=G.t+6;tell(b,'Ton spi freine et te couche : affale-le avant de remonter au vent')}
-  let tv=polar(ta)*SPD*(b.sk||1)*(1+.3*b.gu)*(1-.25*b.sh)*(1+b.spi*sg);if(cmd)tv*=1-.25*Math.abs(cmd);
+  let tv=polar(ta)*SPD*(b.sk||1)*(b.player?1:b.pace||1)*(1+.3*b.gu)*(1-.25*b.sh)*(1+b.spi*sg);if(cmd)tv*=1-.25*Math.abs(cmd);
   b.v+=(tv-b.v)*Math.min(1,dt/(tv>b.v?2.2:1.4));
   b.x+=Math.sin(b.h*D)*b.v*dt;b.y-=Math.cos(b.h*D)*b.v*dt;
 }
@@ -864,7 +903,7 @@ function flag(g,x,y,w,h,ty){g.save();g.translate(x,y);g.lineWidth=Math.max(w,h)/
 function step(dt){
   G.t+=dt;G.wd=windAt(G.t);G.gx-=Math.sin(G.wd*D)*1.7*dt;G.gy+=Math.cos(G.wd*D)*1.7*dt;
   if(!G.ff)signals();
-  interactions(dt);if(G.sc)scTick();if(G.tu)tuTick(dt);
+  contact();interactions(dt);if(G.sc)scTick();if(G.tu)tuTick(dt);
   for(const b of boats){phys(b,b.player?playerCmd(b):aiCmd(b),dt);progress(b)}
   trail(dt);
 }
