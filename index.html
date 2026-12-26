@@ -46,6 +46,9 @@ canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hud{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none;max-width:calc(100% - 110px)}
 #zb,#spb{position:absolute;right:10px;bottom:70px;width:48px;height:48px;border-radius:24px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:0 1px 0 var(--ink);display:flex;align-items:center;justify-content:center;padding:0}
 #spb{bottom:126px;flex-direction:column;gap:2px;font-size:10.5px;font-weight:600;line-height:1}#spb .spn{font-size:17px;font-weight:800;font-stretch:75%;letter-spacing:.01em}#spb.on{color:#fff;background:var(--act)}#spb.off{color:var(--muted);border-color:var(--muted);box-shadow:none;opacity:.75}#spb.off .spn{text-decoration:line-through;text-decoration-thickness:2px}#spb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#yb,#pb{position:absolute;right:10px;bottom:182px;width:48px;height:56px;border-radius:12px;border:1.5px solid var(--ink);background:repeating-linear-gradient(135deg,#f2cf3a 0 7px,#c8372f 7px 11px);padding:0;display:grid;place-items:center;box-shadow:0 1px 0 var(--ink);touch-action:none}#yb b{background:#fff;color:#16202a;width:30px;height:30px;border-radius:15px;display:grid;place-items:center;font-size:19px;font-weight:800;line-height:1}#yb:active,#yb.on{filter:brightness(.8)}
+#pb{bottom:246px;height:48px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;line-height:1.15;border-radius:24px}#yb:focus-visible,#pb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+#uf{display:flex;align-items:center;gap:7px;font-weight:600}.fg{width:20px;height:14px;border:1px solid var(--ink);flex:none}.fB{background:#2f5fb3}.fJ{background:var(--yel)}.fN{background:#111}.fG{background:linear-gradient(90deg,#2f8f5b 50%,#fff 50%)}.fY{background:repeating-linear-gradient(135deg,#f2cf3a 0 4px,#c8372f 4px 6px)}
 #zb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 #zb:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 .pill{background:var(--paper);border:1px solid var(--ink);border-radius:16px;padding:4px 11px;font-size:13.5px;line-height:1.3;box-shadow:0 1px 0 var(--ink)}
@@ -175,10 +178,12 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   </header>
   <main id="main">
     <canvas id="c"></canvas>
-    <div id="hud"><div class="inst"><div><small>Cap</small><b id="cap">090°</b></div><div><small>Vitesse</small><b id="spd">0,0 nd</b></div><div><small>Angle au vent</small><b id="twa">90°</b></div></div><div class="pill" id="st">Tribord amures, au près</div><div class="pill" id="rk" hidden></div><div class="pill" id="lk" hidden></div><div class="pill" id="pen"></div></div>
+    <div id="hud"><div class="inst"><div><small>Cap</small><b id="cap">090°</b></div><div><small>Vitesse</small><b id="spd">0,0 nd</b></div><div><small>Angle au vent</small><b id="twa">90°</b></div></div><div class="pill" id="st">Tribord amures, au près</div><div class="pill" id="rk" hidden></div><div class="pill" id="lk" hidden></div><div class="pill" id="pen"></div><div class="pill" id="uf" hidden></div></div>
     <div id="toast"></div>
     <div class="pill" id="row"></div>
     <div id="tuc" hidden><b id="tut"></b><span id="tux"></span></div>
+    <button id="pb" hidden aria-label="Faire ta pénalité">Faire<br>péna.</button>
+    <button id="yb" hidden aria-label="Réclamer : montrer le pavillon Y aux arbitres"><b>Y</b></button>
     <button id="spb" hidden aria-label="Hisser le spi"><b class="spn">Spi</b><span id="spt">hisser</span></button>
     <button id="zb" aria-label="Vue large : voir plus loin sur le parcours"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path id="zbp" d="M7 10h6"/></svg></button>
   </main>
@@ -197,7 +202,8 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <div class="home" id="mode">
     <button type="button" class="big" data-m="race"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" fill="#fff"/><path d="M26 11c5 5 7 14 5 27H21c-2-13 0-22 5-27Z" fill="#5b86c9" stroke="#1d2428"/><path d="M26 21l6 15" stroke="#1d2428"/></svg><span><b>Régate</b><small>Règle ta course, ou gagne dix niveaux de plus en plus durs.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button type="button" data-m="tu"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M15 34c4-10 10-14 22-16" class="b" stroke-dasharray="1 5"/><path d="M33 13l5 5-6 3" class="i"/><circle cx="15" cy="34" r="3.5" class="o"/></svg><span><b>Tutoriel</b><small>Première fois ? Commence ici, en dix étapes.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-    <button type="button" data-m="duo"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M18 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#5b86c9" class="i"/><path d="M34 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#ecd76a" class="i"/><path d="M18 23v12M34 23v12" class="i"/></svg><span><b>À deux</b><small>La même course avec un ami, chacun sur son téléphone.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" data-m="duo"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M18 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#5b86c9" class="i"/><path d="M34 14c4 4 6 11 4 21h-8c-2-10 0-17 4-21Z" fill="#ecd76a" class="i"/><path d="M18 23v12M34 23v12" class="i"/></svg><span><b>À deux</b><small>En flotte ou en match racing avec un ami, chacun sur son téléphone.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button type="button" data-m="du"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M13 36c1-9 5-16 12-20 1 8-1 15-5 21Z" fill="#5b86c9" class="i"/><path d="M39 36c-1-9-5-16-12-20-1 8 1 15 5 21Z" fill="#ecd76a" class="i"/></svg><span><b>Match racing</b><small>Un contre un, avec des arbitres sur l’eau.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button type="button" data-m="sc"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M14 34l10-14M38 34L28 20" class="b"/><circle cx="26" cy="17" r="3.5" class="o"/></svg><span><b>Situations</b><small>Un exercice court pour chaque règle de priorité.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     <button type="button" data-m="ju"><svg class="ic" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24.5" class="d"/><path d="M17 34h18M26 15v19M19 19h14M19 19l-4 8h8zM33 19l-4 8h8z" class="i"/></svg><span><b>Jury</b><small>Regarde un schéma et dis qui est en faute.</small></span><svg class="chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
@@ -216,6 +222,26 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <div id="scBox" hidden>
   <p>De courts exercices qui démarrent au cœur d’une situation de course. Un schéma explique ce qu’il fallait faire.</p>
   <ul class="sclist" id="sclist"></ul>
+  </div>
+  <div id="duBox" hidden>
+  <p>Un contre un : tu affrontes un seul bateau. Le combat commence avant le départ, et des arbitres suivent la course sur l’eau.</p>
+  <ul>
+    <li><b>Entre</b> au signal préparatoire : coupe la ligne vers le bas, chacun depuis son bout.</li>
+    <li>L’autre fait une faute ? Appuie tout de suite sur <b>Y</b> pour réclamer. Sans réclamation, pas de pénalité.</li>
+    <li>Pénalisé, tu choisis ton moment avant l’arrivée : <b>empanne</b> au près, ou <b>vire</b> au portant, spi affalé. Si l’autre est pénalisé à son tour, une pénalité s’annule de chaque côté.</li>
+    <li>À la <b>troisième</b> pénalité en attente, c’est le pavillon noir : match perdu.</li>
+  </ul>
+  <div class="cfg" id="dcfg">
+    <div class="opt" data-solo><span>Adversaire</span><div class="seg" data-q="lvl"><button data-v="debutant">Débutant</button><button data-v="club">Club</button><button data-v="expert">Expert</button></div></div>
+    <div class="opt" data-solo><span>Ton bateau</span><div class="seg" data-q="side"><button data-v="bleu">Bleu, côté bouée</button><button data-v="jaune">Jaune, côté comité</button></div></div>
+    <div class="opt"><span>Avant le départ</span><div class="seg" data-q="seq"><button data-v="court">2 minutes</button><button data-v="complet">4 minutes, officiel</button></div></div>
+    <div class="opt"><span>Priorités affichées</span><div class="seg" data-q="hint"><button data-v="oui">Oui</button><button data-v="non">Non, à toi de juger</button></div></div>
+    <div class="opt"><span>Tours</span><div class="seg" data-q="laps"><button data-v="1">1</button><button data-v="2">2</button></div></div>
+    <div class="opt"><span>Longueur</span><div class="seg" data-q="len"><button data-v="court">Courte</button><button data-v="moyen">Moyenne</button><button data-v="long">Longue</button></div></div>
+    <div class="opt"><span>Vent</span><div class="seg" data-q="wind"><button data-v="stable">Stable</button><button data-v="osc">Qui tourne</button></div></div>
+    <div class="opt"><span>Spi au portant</span><div class="seg" data-q="spi"><button data-v="oui">Avec spi</button><button data-v="non">Sans spi</button></div></div>
+  </div>
+  <div class="stick"><div class="gos"><button class="go alt" id="duDuo" type="button">À deux</button><button class="go" id="duGo" type="button">Départ</button></div></div>
   </div>
   <div id="raceBox">
   <div class="seg" id="rmode"><button type="button" data-r="lib">Course simple</button><button type="button" data-r="pg">Progression</button></div>
@@ -253,11 +279,13 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
   <button class="go" id="dNew">Créer une régate</button>
   <p class="dor">ou rejoins celle de l’autre</p>
   <div class="djoin"><input id="dCode" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Code" aria-label="Code de la régate"><button class="go" id="dJoin">Rejoindre</button></div>
-  <p class="note">Le parcours est celui réglé dans « Course simple » par celui qui crée la régate. Vos messages de jeu passent directement d’un appareil à l’autre si le réseau le permet, sinon par un petit relais sur Internet.</p>
+  <p class="note">Celui qui crée la régate choisit entre une course en flotte et un match racing, et son parcours. Vos messages de jeu passent directement d’un appareil à l’autre si le réseau le permet, sinon par un petit relais sur Internet.</p>
   </div>
   <div id="d1" hidden>
   <p id="dTxt"></p>
   <div id="dBig"></div>
+  <div class="seg" id="dmode" hidden><button type="button" data-d="flotte">En flotte</button><button type="button" data-d="duel">Match racing</button></div>
+  <p class="note" id="dWhat" hidden></p>
   <button class="go alt" id="dShare" hidden>Envoyer le lien</button>
   <p class="dst" id="dSt" role="status"></p>
   <button class="go" id="dGo" hidden>Donner le départ</button>
@@ -304,6 +332,7 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
     <li>Après l’arrivée, le <b>bilan</b> montre ta trace et les endroits où tu as perdu le plus de temps.</li>
     <li>Le bandeau du bas te dit qui est <b>prioritaire</b> et selon quelle règle. En cas de contact, un <b>schéma</b> comme dans le livre des règles explique la faute.</li>
     <li>Une faute envers un autre bateau coûte <b>deux tours</b>, comme dans le livre. Sur un petit parcours, tu peux choisir <b>un tour</b> dans les réglages de la course simple.</li>
+    <li>En <b>match racing</b>, le bouton <b>Y</b> réclame auprès des arbitres, et <b>Faire péna.</b> lance ta pénalité au moment que tu choisis. Le petit bateau gris des arbitres porte les pénalités en attente.</li>
     <li>Dans la <b>progression</b>, finis premier pour ouvrir la course suivante. Tu peux rejouer un niveau déjà gagné quand tu veux.</li>
   </ul>
   <p class="note">Jeu simplifié : il juge les règles 10 à 18, 21, 28, 29, 31 et 44 de l’édition 2025-2028, pas toutes les finesses (18.4, 19, 20…).</p>
@@ -337,10 +366,12 @@ svg.course{width:100%;height:auto;display:block;margin:6px 0 8px;border:1px soli
 <script>
 {
 const $=id=>document.getElementById(id);
-const D=Math.PI/180, L=4.2, ZONE=3*L, SPD=1.5;
+const D=Math.PI/180, L=4.2, SPD=1.5;
+let ZONE=3*L; // deux longueurs en duel (C2.4)
 const pin={x:-32,y:0}, cb={x:32,y:0}, FL={x:cb.x+3.5,y0:4.5,y1:26}; // arrivée sous le comité : de son arrière à la bouée bleue
 let mark={x:0,y:-180,n:'1',r:.9},CM=[],LEGS=[],MARKS=[];
-const CFG0={top:'simple',bot:'mark',laps:2,len:'moyen',wind:'stable',gust:'oui',arrow:'oui',line:'biais',lvl:'club',n:'4',spi:'oui',fin:'ligne',seq:'court',pen:'2'};
+const CFG0={top:'simple',bot:'mark',laps:2,len:'moyen',wind:'stable',gust:'oui',arrow:'oui',line:'biais',lvl:'club',n:'4',spi:'oui',fin:'ligne',seq:'court',pen:'2',duel:'non'};
+const DU0={lvl:'club',side:'bleu',seq:'court',laps:2,len:'court',wind:'stable',spi:'oui',hint:'oui'}; // réglages du duel
 const LVL={debutant:{sk:.9,ign:.35,hd:0,gr:[3,6]},club:{sk:.96,ign:.2,hd:7,gr:[1.5,3],ch:45.5,ev:7},expert:{sk:1.01,ign:.08,hd:4,gr:[.1,.6],ch:46,ev:5.5}};
 /* progression : dix courses de plus en plus dures ; finir premier ouvre la suivante. sk : vitesse des concurrents */
 const PRO=[
@@ -355,7 +386,7 @@ const PRO=[
   {n:'Sous le comité',d:'Six bateaux, des experts, et une arrivée étroite à la bouée bleue.',c:{n:'6',wind:'osc',lvl:'expert',bot:'gate',fin:'bleue',arrow:'non',sk:.99}},
   {n:'La finale',d:'Huit bateaux, grand parcours, et des experts au sommet de leur forme.',c:{n:'8',wind:'osc',lvl:'expert',len:'long',bot:'gate',top:'offset',fin:'bleue',arrow:'non',sk:1}}];
 const STYLE={Jaune:'marquage',Vert:'bascules',Rose:'attaque',Violet:'risees',Turquoise:'marquage',Gris:'attaque',Sable:'bascules'};
-function buildCourse(c,wb=0){
+function buildCourse(c,wb=0){ZONE=(c.duel==='oui'?2:3)*L;
   const Dw={court:120,moyen:180,long:250}[c.len]||180;
   mark={x:Math.round(Dw*Math.sin(wb*D)),y:-Math.round(Dw*Math.cos(wb*D)),n:'1',r:.9}; // la bouée au vent reste dans l'axe du vent moyen
   const off={x:mark.x-45,y:mark.y+6,n:'1a',r:.75},m4={x:0,y:-30,n:'4',r:.8},gS={x:-15,y:-30,n:'4S',r:.8},gP={x:15,y:-30,n:'4P',r:.8},pM={x:pin.x,y:pin.y,n:'D',r:.6};
@@ -403,6 +434,15 @@ const R={
  '31':['Toucher une marque','Interdit de toucher une marque de départ avant de partir, une marque du bord que l’on navigue, ou une marque d’arrivée.'],
  '44':['Pénalités','Faute contre le chapitre 2 : deux tours (chacun avec un virement et un empannage). Marque touchée : un tour. Les instructions de course peuvent prévoir un seul tour dans tous les cas, ce qui est courant sur les petits parcours. À faire au plus vite, à l’écart des autres.']
 };
+// ce que l'annexe C change à ces règles
+const RM={
+ '13':'Dès qu’il a dépassé le vent debout et jusqu’à ce qu’il soit au près, un bateau doit se maintenir à l’écart des autres. En match racing, celui qui empanne aussi, jusqu’à ce que sa grand-voile soit regonflée.',
+ '16':'Un bateau prioritaire qui change de route doit laisser à l’autre la place de se maintenir à l’écart. En match racing, au près, un tribord ne doit pas abattre au-delà du travers sur un bâbord obligé de réagir aussitôt.',
+ '18':'En match racing, la zone fait 2 longueurs. Quand le premier bateau y entre : s’ils sont engagés, l’extérieur laisse à l’intérieur la place de passer la bouée ; sinon, celui qui n’y est pas encore laisse la place à l’autre. C’est vrai aussi sur des bords opposés. S’il ressort de la zone, on repart de zéro.'};
+const rTxt=k=>mr()&&RM[k]||R[k][1];
+Object.assign(R,{'C4':['L’entrée avant le départ','Au signal préparatoire, Bleu est entièrement à l’extérieur côté bouée, Jaune côté comité. Chacun doit ensuite couper la ligne vers la zone de départ avant la fin du temps d’entrée.'],
+ 'C6':['Réclamer avec le pavillon Y','Pour une faute entre bateaux, il faut réclamer tout de suite. Les arbitres sur l’eau répondent : vert et blanc, pas de pénalité ; bleu ou jaune, ce bateau est pénalisé ; noir, il est disqualifié. Une bouée touchée ou une entrée ratée est jugée sans réclamation.'],
+ 'C7':['Les pénalités du match racing','Une pénalité peut attendre jusqu’à l’arrivée. En allant vers la bouée au vent, on empanne puis on revient au près. En descendant, on vire puis on abat au-delà du travers, spi affalé. Jamais dans la zone d’une bouée. Si l’autre est pénalisé à son tour, une pénalité s’annule de chaque côté. Avec deux en attente, il faut en faire une au plus vite. À la troisième, c’est le pavillon noir.']});
 const ORDER=['26','29','10','11','12','13','14','15','16','17','18','21','28','31','44'];
 const HAIL={'10':'Tribord !','11':'Lof !','12':'Attention devant !','13':'Tu vires sur moi !','15':'De la place !','16':'De la place !','17':'Pas plus haut !','18':'Place à la bouée !','21':'Écarte-toi !'};
 const SPECS=[{name:'Toi',col:'blue',pale:'pblue',player:1},{name:'Jaune',col:'yel',pale:'pyel'},{name:'Vert',col:'grn',pale:'pgrn'},{name:'Rose',col:'pink',pale:'ppink'},{name:'Violet',col:'pur',pale:'ppur'},{name:'Turquoise',col:'tea',pale:'ptea'},{name:'Gris',col:'gry',pale:'pgry'},{name:'Sable',col:'snd',pale:'psnd'}];
@@ -438,6 +478,7 @@ const SFX={
   thud:()=>{tone(120,.3,{type:'triangle',v:.4,dec:1,f2:50});noise(.18,.35,600)},
   tock:()=>{tone(320,.18,{type:'triangle',v:.3,dec:1,f2:180});noise(.06,.2,1500)},
   ok:()=>{tone(784,.25,{v:.1,dec:1});tone(1175,.45,{v:.1,dec:1,at:.11})},
+  whl:()=>{tone(1900,.75,{v:.07,a:.03});tone(1930,.75,{v:.05,a:.03})},whs:()=>tone(1900,.14,{v:.07}),
   bad:()=>{tone(220,.22,{type:'square',v:.05,lp:900});tone(175,.32,{type:'square',v:.05,lp:900,at:.18})}
 };
 const sfx=k=>SFX[k]&&SFX[k]();
@@ -459,7 +500,7 @@ function wouldTouch(a,ha,b){const[fx,fy]=FW(ha),[gx,gy]=fwd(b),va=Math.max(a.v,2
 function cpaSide(a,ha,b){const c=cpa(a,ha,a.v,b),[fx,fy]=FW(ha),[gx,gy]=fwd(b);return(b.x+gx*b.v*c.t-a.x-fx*a.v*c.t)*fx+(b.y+gy*b.v*c.t-a.y-fy*a.v*c.t)*fy}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const kn=b=>(b.v/SPD*1.944).toFixed(1).replace('.',',');
-const nm=b=>b===P?(b.id?b.name:'Bleu')+' (toi)':b.name,who=b=>b===P?'toi':b.name;
+const cn=b=>b.col==='blue'?'Bleu':b.col==='yel'?'Jaune':b.name,nm=b=>b===P?cn(b)+' (toi)':b.name,who=b=>b===P?'toi':b.name;
 const hum=b=>b===P||!!b.net; // barré par une personne
 function tell(b,t,snd){if(b===P){if(snd)sfx(snd);toast(t)}else if(b.net)duoSend({k:'toast',t,s:snd})}
 const tk=b=>b.tack==='S'?'tribord amures':'bâbord amures';
@@ -468,7 +509,7 @@ const tk=b=>b.tack==='S'?'tribord amures':'bâbord amures';
 let LIB=true; // onglet ouvert dans Régate : toujours Course simple en arrivant du menu
 let PG=null; // niveau de la progression en cours (null : course simple)
 let G,boats,P,pairs,CFG,cam={x:0,y:30};
-function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,tx:x-26,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-99,gybeT:-99,inTack:null,hitT:-99,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffTo:0,sty:null,shS:null,script:null,forceIgn:false}}
+function mk(s,i,x,y,h){return{...s,id:i,x,y,h,v:2.5,tack:h>=0?'P':'S',tacking:false,pen:0,penAcc:0,penDir:1,started:false,ocs:false,leg:0,sub:0,clr:null,gs:null,py:y,fin:null,dsq:false,hist:[],dir:h>0?1:-1,sx:x,tx:x-26,goT:0,goR:1.5+Math.random()*3,back:false,lane:22+Math.random()*25,fx:-14+Math.random()*28,bubble:null,lastTackT:-999,gybeT:-999,inTack:null,hitT:-999,auto:null,avoid:null,avoidT:-1e9,markCool:0,foam:[],pbx:x,pby:y,px:x,pens:0,sk:1,hd:0,luffT:-1e9,luffTo:0,sty:null,shS:null,script:null,forceIgn:false}}
 function reset(o){
   CFG={...CFG0,...(o?o.cfg:PG!=null?PRO[PG].c:saved.cfg||{})};
   const wb=o&&o.wb!=null?o.wb:CFG.line==='biais'?(Math.random()<.5?-1:1)*Math.round(5+Math.random()*7):0;buildCourse(CFG,wb);
@@ -481,7 +522,7 @@ function reset(o){
     // chacun sa place sur la ligne : au moins 8 m entre deux cibles
     const ai=boats.filter(b=>!b.player).sort((a,b)=>a.tx-b.tx);const gap=Math.min(8,46/Math.max(1,ai.length-1));for(let i=1;i<ai.length;i++)if(ai[i].tx-ai[i-1].tx<gap)ai[i].tx=ai[i-1].tx+gap;
     const over=Math.max(0,ai[ai.length-1].tx-20);for(const b of ai)b.tx-=over;
-  P=boats[0];pairs={};cam={x:P.x,y:P.y};
+  P=boats[0];pairs={};if(mr()){G.t=mrT()[0]-6;mrSet()}cam={x:P.x,y:P.y};
 }
 reset();
 
@@ -489,11 +530,12 @@ reset();
 const duty=(keep,row,rule)=>({keep,row,rule});
 // 21.1 : seulement quand il redescend vers la ligne ; un bateau en rappel qui continue garde ses droits
 const returning=b=>b.ocs&&-Math.cos(b.h*D)>.1;
-const turning=b=>b.pen>0&&Math.abs(b.penAcc)>25; // 21.2 : il a commencé ses tours
+const turning=b=>!!b.tkp||b.pen>0&&Math.abs(b.penAcc)>25; // 21.2 : il a commencé sa pénalité
+const swing=b=>b.tacking||mr()&&G.t-b.gybeT<.8; // en duel, la règle 13 couvre aussi l'empannage (C2.6)
 function sectionA(a,b){
   const k=(keep,rule)=>duty(keep,keep===a?b:a,rule);
-  if(a.tacking!==b.tacking)return k(a.tacking?a:b,'13');
-  if(a.tacking&&b.tacking)return k(clearAstern(a,b)?a:clearAstern(b,a)?b:sideOf(a,b)<0?a:b,'13');
+  if(swing(a)!==swing(b))return k(swing(a)?a:b,'13');
+  if(swing(a)&&swing(b))return k(clearAstern(a,b)?a:clearAstern(b,a)?b:sideOf(a,b)<0?a:b,'13');
   if(a.tack!==b.tack)return k(a.tack==='P'?a:b,'10');
   if(overlapped(a,b))return k(leewardOf(b,a)?a:b,'11');
   return k(clearAstern(a,b)?a:b,'12');
@@ -526,9 +568,9 @@ function markRoom(a,b,pr){
   const m=pr.m&&ms.includes(pr.m)?pr.m:ms.sort((p,q)=>Math.min(dist(a,p),dist(b,p))-Math.min(dist(a,q),dist(b,q)))[0];
   if(pr.m&&pr.m!==m)roomEnd(pr);pr.leg=a.leg;pr.m=m;
   const beat=lg.t==='top'&&Math.abs(rel(a.h))<90&&Math.abs(rel(b.h))<90;
-  if(a.tack!==b.tack&&beat){pr.late=true;pr.ent=null;pr.mode=null;return} // 18.1(a)(1)
+  if(!mr()&&a.tack!==b.tack&&beat){pr.late=true;pr.ent=null;pr.mode=null;return} // 18.1(a)(1)
   // 18.3 : viré de bâbord à tribord dans la zone, devant un tribord qui passe la bouée sans virer
-  if(lg.t==='top')for(const[t,o]of[[a,b],[b,a]])if(t.inTack===a.leg&&!t.tacking&&t.tack==='S'&&fetching(o,m)&&o.inTack!==a.leg){
+  if(!mr()&&lg.t==='top')for(const[t,o]of[[a,b],[b,a]])if(t.inTack===a.leg&&!t.tacking&&t.tack==='S'&&fetching(o,m)&&o.inTack!==a.leg){
     pr.mode='c';pr.ent=null;pr.r183=t.id;pr.room=duty(t,o,'18');return}
   const ov=overlapped(a,b);
   if(!pr.mode){
@@ -539,7 +581,8 @@ function markRoom(a,b,pr){
   }
   if(pr.mode==='a'){
     const e=a.id===pr.ent?a:b;if(inZoneOf(e,m))pr.entIn=true;
-    if(e.tacking||(pr.entIn&&!inZoneOf(e,m))){pr.mode='c';pr.ent=null} // 18.2(b)
+    if(mr()){if(pr.entIn&&!inZoneOf(e,m)){roomEnd(pr);return}} // C2.9 : sorti de la zone, on repart de zéro
+    else if(e.tacking||(pr.entIn&&!inZoneOf(e,m))){pr.mode='c';pr.ent=null} // 18.2(b)
   }
   if(pr.mode==='c'){
     const e=ov?inside(a,b,m):null,o=e===a?b:a;
@@ -562,7 +605,7 @@ function ownMark(b,m){if(G.sc||G.tu)return true;if(m.free)return false;
   if(!b.started)return start&&G.t>=-240;
   const lg=LEGS[b.leg],pv=LEGS[b.leg-1],is=l=>!!l&&(l.t==='fin'?(CFG.fin==='bleue'?m.k==='cb'||m.k==='blue':start):legMarks(l).some(q=>Math.hypot(q.x-m.x,q.y-m.y)<.1));
   return is(lg)||(b.leg===0?start:is(pv))}
-function pairOf(a,b){const key=a.id<b.id?a.id+'-'+b.id:b.id+'-'+a.id;return pairs[key]||(pairs[key]={cool:0,ignore:false,near:false,room:null,m:null,ent:null,mode:null,late:false,keepId:null,acq:null,acqT:-99,hailed:false,okd:false,forced:false})}
+function pairOf(a,b){const key=a.id<b.id?a.id+'-'+b.id:b.id+'-'+a.id;return pairs[key]||(pairs[key]={cool:0,ignore:false,near:false,room:null,m:null,ent:null,mode:null,late:false,keepId:null,acq:null,acqT:-999,hailed:false,okd:false,forced:false})}
 
 const hitsMark=(b,h,v)=>MARKS.some(m=>Math.hypot(m.x-b.x,m.y-b.y)<14&&(q=>q.t<3.5&&q.d<m.r+1.6)(cpa(b,h,v,{x:m.x,y:m.y,h:0,v:0})));
 function evade(b,o){
@@ -580,7 +623,7 @@ function hintFor(me,{d,o,r,c,pr}){
   if(pr.r17===me.id&&r.rule==='11'&&G.t>=0)return['bad','Règle 17 : engagé par derrière, ne lofe pas au-dessus de ta route normale'];
   if(r.keep===me)return['bad',`Écarte-toi de ${o.name}. Règle ${r.rule} : ${R[r.rule][0].toLowerCase()}`];
   if(r.rule==='18'&&pr.free)return['ok',`${o.name} te doit la place à la bouée (règle 18). Passe au plus près, sans t’écarter`];
-  if(pr.ignore&&!hum(o)&&c.t<3&&c.d<5)return['ok',`${o.name} ne s’écarte pas ! Évite le contact (règle 14)`];
+  if(pr.ignore&&!hum(o)&&c.t<3&&c.d<5)return['ok',`${o.name} ne s’écarte pas ! Évite le contact (règle 14)${mr()?', puis réclame avec Y':''}`];
   return['ok',d>2.5*L?`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route`:`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route, ou change-la en lui laissant la place (règle 16)`];
 }
 function showRow(h){const el=$('row');if(!h){el.style.display='none';return}el.className='pill '+(h[0]==='bad'?'bad':'ok');el.textContent=h[1];el.style.display='block'}
@@ -595,7 +638,7 @@ function ghost(a,b,pr,dt){
   if(touch(g,f)){ // le schéma montre l'autre là où il aurait été
     const k={x:o.x,y:o.y,h:o.h,tack:o.tack},ft=f.tack;pr.gh=null;pr.forced=true;pr.cool=6;
     Object.assign(o,{x:g.x,y:g.y,h:g.h,tack:g.ot});f.tack=g.ft;incident(f,o,g.rule,g.kind);Object.assign(o,k);f.tack=ft}
-  else if(G.t-g.t>2.5){pr.gh=null;if(!pr.passed&&!G.ff){pr.passed=true;tell(f,`De justesse avec ${o.name}, mais ça passait : pas de faute`)}}
+  else if(G.t-g.t>2.5){pr.gh=null;if(!mr()&&!pr.passed&&!G.ff){pr.passed=true;tell(f,`De justesse avec ${o.name}, mais ça passait : pas de faute`)}}
 }
 function interactions(dt){
   const act=boats.filter(b=>!b.fin);
@@ -606,10 +649,11 @@ function interactions(dt){
     pr.cool=Math.max(0,pr.cool-dt);
     if(d>8*L){pr.near=false;pr.hailed=false;pr.okd=false;pr.forced=false;pr.gh=null;pr.passed=false;roomEnd(pr);pr.keepId=null;pr.astern=null;pr.ovT=null;continue}
     if(!pr.near){pr.near=true;pr.ignore=(a.player||b.player)&&(G.sc?!!(a.forceIgn||b.forceIgn):Math.random()<(LVL[CFG.lvl]||LVL.club).ign)}
+    if(mr()&&!(G.t<pr.mrT)){pr.mrT=G.t+15;pr.ignore=Math.random()<MIGN[CFG.lvl];pr.hailed=pr.okd=pr.luffed=pr.forced=false} // seuls à seuls : on ne se quitte jamais
     // engagement : depuis quand, et qui venait de derrière
     const same=a.tack===b.tack,geo=overlapped(a,b),ov=same&&geo;
     if(!geo){pr.ovT=null;pr.astern=clearAstern(a,b)?a.id:clearAstern(b,a)?b.id:null;pr.r17=null}
-    else if(pr.ovT==null)pr.ovT=pr.astern!=null?G.t:-99;
+    else if(pr.ovT==null)pr.ovT=pr.astern!=null?G.t:-999;
     markRoom(a,b,pr);
     let r=rights(a,b,pr);
     // étrave dans le tableau arrière : l'engagement naît du choc lui-même, c'est encore la règle 12
@@ -617,31 +661,33 @@ function interactions(dt){
     // règle 17 : engagé sous le vent en venant de derrière, à moins de deux longueurs
     if(!ov)pr.r17=null;
     else if(!pr.ov){const lw=leewardOf(b,a)?b:a,ww=lw===a?b:a;if(pr.astern===lw.id&&Math.abs(sideOf(lw,ww))<2*L){pr.r17=lw.id;pr.r17h=Math.abs(rel(lw.h))}}
-    if(pr.r17!=null&&d>2.6*L)pr.r17=null;
+    if(pr.r17!=null&&(d>2.6*L||mr()))pr.r17=null; // pas de règle 17 en duel (C2.8)
     pr.ov=ov;
     let above=0; // de combien le bateau tenu par la règle 17 navigue au-dessus de sa route normale
     if(pr.r17!=null&&G.t>=0){const lw=a.id===pr.r17?a:b,pc=properTwa(lw)??pr.r17h;if(!lw.tacking)above=Math.min(pc,Math.max(pr.r17h,42))-Math.abs(rel(lw.h))}
     if(above>18&&live&&pr.cool<=0&&r.rule==='11'){const lw=a.id===pr.r17?a:b,wb=lw===a?b:a;
       if(lw.player){pr.cool=6;incident(lw,wb,'17','luff')}}
     // tactique : un concurrent sous le vent peut lofer celui qui le double au vent, en douceur (règle 16) et si la règle 17 le permet
-    if(!G.sc&&!G.tu&&r.rule==='11'&&r.row.sty&&r.row.started&&!r.row.pen&&pr.r17!==r.row.id&&d<2*L&&!pr.luffed&&!inZone(r.row)&&!inZone(r.keep)){
-      const lw=r.row,up=LEGS[lw.leg]?.t==='top',gain=(r.keep.v-lw.v)>.1||hum(r.keep);
+    if(!G.sc&&!G.tu&&r.rule==='11'&&r.row.sty&&(r.row.started||mr()&&G.t<-25)&&!r.row.tkp&&!r.row.pen&&pr.r17!==r.row.id&&d<2*L&&!pr.luffed&&!inZone(r.row)&&!inZone(r.keep)){
+      const lw=r.row,up=G.t<0?Math.abs(rel(lw.h))<80:LEGS[lw.leg]?.t==='top',gain=(r.keep.v-lw.v)>.1||hum(r.keep);
       if(gain&&Math.random()<(lw.sty==='attaque'?.25:.08)*(hum(r.keep)?4:1)*dt){pr.luffed=true;lw.luffT=G.t+(up?1.8:2.5);lw.luffTo=(rel(lw.h)>=0?1:-1)*(up?36:Math.max(60,Math.abs(rel(lw.h))-32));if(kcNear(r.keep))say(lw,'Lof !')}}
     // rule 15 tracking
     if(pr.keepId!=null&&pr.keepId!==r.keep.id&&r.rule!=='18'&&r.rule!=='21'&&(G.t-Math.max(r.row.lastTackT,r.row.gybeT)<1.6||(r.rule==='11'&&pr.astern===r.row.id&&G.t-pr.ovT<2))){pr.acq=r.row.id;pr.acqT=G.t}
     pr.keepId=r.keep.id;
     const kc=r.keep,rw=r.row;
     const c=cpa(kc,kc.h,kc.v,rw);
-    const fresh=pr.acq===rw.id&&G.t-pr.acqT<2.5; // priorité toute neuve : l'autre doit d'abord avoir la place (règle 15)
+    const fresh=pr.acq===rw.id&&G.t-pr.acqT<(mr()?1.7:2.5); // priorité toute neuve : l'autre doit d'abord avoir la place (règle 15)
     // règle 16 : le prioritaire change de route alors que l'autre serait passé clair ; pendant 3 s, l'autre n'a pas encore eu la place de réagir
     const h2=rw.hist[rw.hist.length-2];
     if(h2&&(h2.tack===rw.tack||G.t-rw.gybeT<1.5)&&!rw.tacking&&!(G.t<rw.avoidT)&&r.rule!=='18'&&r.rule!=='21'&&Math.abs(n180(rw.h-h2.h))>10){
       if(!wouldTouch(rw,h2.h,kc)&&!(pr.c16&&pr.c16.id===rw.id&&G.t-pr.c16.t<4)){const t0=Math.abs(n180(h2.h-h2.wd)),t1=Math.abs(rel(rw.h)),k=Math.abs(rel(kc.h));
-        pr.c16={id:rw.id,t:G.t,kh:kc.h,bear:r.rule==='10'&&(G.sc||LEGS[rw.leg]?.t==='top')&&t0<60&&t1>t0&&k>=38&&k<100&&cpaSide(rw,h2.h,kc)<0}}
+        pr.c16={id:rw.id,t:G.t,kh:kc.h,bear:r.rule==='10'&&(G.sc||LEGS[rw.leg]?.t==='top')&&t0<60&&t1>t0&&(!mr()||t1>90&&G.t>=0)&&k>=38&&k<100&&cpaSide(rw,h2.h,kc)<0}}
     }
     const c16=pr.c16&&pr.c16.id===rw.id&&G.t-pr.c16.t<3&&Math.abs(n180(kc.h-pr.c16.kh))<25?pr.c16:null,wasClear=!!c16;
     // 16.2 : au près, tribord ne doit pas abattre sur un bâbord qui passe déjà derrière lui
-    if(c16?.bear&&rw.player&&live&&pr.cool<=0&&c.d<2.4&&c.t<1.6&&d<3*L)setGhost(pr,rw,kc,'16','bear')
+    if(c16?.bear&&(rw.player||mr())&&live&&pr.cool<=0&&c.d<2.4&&c.t<1.6&&d<3*L)setGhost(pr,rw,kc,'16','bear')
+    // duel : le prioritaire, joueur ou non, a dû changer de route au dernier moment
+    if(mr()&&(rw.player||kc.player)&&live&&pr.cool<=0&&!rw.tkp&&!fresh&&!wasClear&&c.t<1.3&&c.d<2.6&&d<3*L)setGhost(pr,kc,rw,r.rule,'forced');
     if(pr.gh)ghost(a,b,pr,dt);
     // keep-clear AI avoids
     if(!kc.player&&!kc.penGo&&!(pr.ignore&&rw.player)&&c.t<4.5&&c.d<(kc.ev||8)-(kc.hunt===rw?1.2:0)&&d<6*L){
@@ -653,7 +699,7 @@ function interactions(dt){
     if(!rw.player&&rw.pen<=0&&c.t<1.3&&c.d<2.8&&d<3*L){
       if(!(G.t<rw.rwT)){rw.avoid=evade(rw,kc);rw.rwT=G.t+.6} // une esquive franche, sans zigzag
       rw.avoidT=G.t+1;
-      if(kc.player&&pr.cool<=0&&live)setGhost(pr,kc,rw,r.rule,'forced',!pr.forced&&!fresh&&!wasClear&&above<=8)
+      if(!mr()&&kc.player&&pr.cool<=0&&live)setGhost(pr,kc,rw,r.rule,'forced',!pr.forced&&!fresh&&!wasClear&&above<=8)
     }
     // player hint
     for(const me of[a,b])if(me.player&&d<(nears[me.id]?.d??1e9))nears[me.id]={d,o:me===a?b:a,r,c,pr}
@@ -668,13 +714,13 @@ function interactions(dt){
       const px=b.x-a.x,py=b.y-a.y,m=Math.hypot(px,py)||1;a.x-=px/m*.7;a.y-=py/m*.7;b.x+=px/m*.7;b.y+=py/m*.7;a.v*=.4;b.v*=.4;
       fault.hitT=other.hitT=G.t;
       const g=pr.gh; // le prioritaire a esquivé vers toi alors que, sans bouger, il passait : personne n'est puni
-      if(g&&g.f===fault.id&&fault.player&&!touch(g,fault)&&!wouldTouch(fault,fault.h,g)){pr.gh=null;tell(fault,`Contact en s’évitant avec ${other.name} : sans son esquive, ça passait, pas de faute`)}
+      if(g&&g.f===fault.id&&fault.player&&!touch(g,fault)&&!wouldTouch(fault,fault.h,g)){pr.gh=null;if(!mr())tell(fault,`Contact en s’évitant avec ${other.name} : sans son esquive, ça passait, pas de faute`)}
       else if(G.t<-240&&!G.sc&&!G.tu){if(!G.ff)toast('Contact avant le signal préparatoire : pas encore en course, pas de pénalité')}
       else if((a.player||b.player)&&!G.ff)incident(fault,other,rule,'contact');
       else{givePen(fault,p2());if(!G.ff)toast(`Contact ${a.name}/${b.name} : ${fault.name} se pénalise (règle ${rule})`)}
     }
   }
-  if(!G.ff)for(const b of act)if(b.player){const h=nears[b.id]?hintFor(b,nears[b.id]):null;if(b===P)showRow(h);else b.hint=h}
+  if(!G.ff)for(const b of act)if(b.player){const h=nears[b.id]&&!(mr()&&CFG.hint==='non'&&b===P)?hintFor(b,nears[b.id]):null;if(b===P)showRow(h);else b.hint=h}
   // marks (rule 31)
   for(const b of act){
     b.markCool=Math.max(0,b.markCool-dt);if(b.markCool>0)continue;
@@ -683,7 +729,7 @@ function interactions(dt){
       if(!ownMark(b,m)){if(b.player&&!G.ff)tell(b,`Tu as touché ${m.n}, mais elle ne fait pas partie de ton bord : pas de pénalité (règle 31)`);break}
       // 44.1(a) : déjà en faute dans le même incident ; 43.1(b) : poussé sur la marque par celui qui lui devait la place
       const push=act.find(o=>o!==b&&dist(o,b)<1.3*L&&pairOf(o,b).room?.row===b);
-      if(G.t-(b.hitT??-99)<3){if(b.player&&!G.ff)tell(b,'Marque touchée dans le même incident : pas de tour en plus (règle 44.1)');break}
+      if(G.t-(b.hitT??-999)<3){if(b.player&&!G.ff)tell(b,'Marque touchée dans le même incident : pas de tour en plus (règle 44.1)');break}
       if(push&&(push.player||b.player)&&!G.ff)incident(push,b,'18','push');
       else if(push)givePen(push,p2());
       else if(b.player&&!G.ff)markIncident(b,m);else givePen(b,360);
@@ -693,7 +739,7 @@ function interactions(dt){
 
 const p2=()=>CFG.pen==='1'?360:720; // faute du chapitre 2 : deux tours, ou un seul si on l'a choisi
 const p2T=()=>CFG.pen==='1'?'un tour':'deux tours';
-function givePen(b,deg){b.pen+=deg;b.pens++;b.penDir=rel(b.h)>=0?1:-1}
+function givePen(b,deg){if(mr()){mrUmp(b,'31');return}b.pen+=deg;b.pens++;b.penDir=rel(b.h)>=0?1:-1}
 
 /* control */
 let inL=0,inR=0;
@@ -713,6 +759,7 @@ function toGo(b){ // secondes de course restantes, à vitesse normale
 function contact(){ // deux fois par seconde : qui est au contact, et à quelle allure chacun navigue
   if(!fleet()||G.t<(G.ctT??-1e9))return;G.ctT=G.t+.5;
   const ag=AG[CFG.lvl]||AG.club,hs=boats.filter(b=>hum(b)&&!b.fin&&(b.started||G.t<0)),ai=boats.filter(b=>!b.player&&!b.fin);
+  if(mr())for(const b of ai)b.sty=CFG.lvl==='debutant'&&!b.net?null:b.tg<foe(b).tg?'marquage':'attaque';
   if(!hs.length||G.t<0){for(const b of ai){b.pace=1;b.hunt=null}return}
   for(const b of boats)b.tg=toGo(b);
   const ref=hs.reduce((a,b)=>b.tg<a.tg?b:a);
@@ -779,6 +826,7 @@ function aiRel(b){
   const t=G.t;
   if(b.fin)return aim(b,{x:b.x+20,y:120});
   if(t<0){
+    if(mr()){const v=mrPre(b);if(v!=null)return v}
     // temps pour atteindre la ligne au près, en comptant la relance du bateau
     // on attend sous le vent de sa cible T, sur la route tribord amures qui y mène, puis on part au bon moment
     const ch=b.ch||44,V=polar(ch)*SPD*(b.sk||1),[dx,dy]=FW(absH(-ch)),T={x:b.tx,y:0},H={x:T.x-dx*28,y:T.y-dy*28};
@@ -795,6 +843,7 @@ function aiRel(b){
   const lg=LEGS[b.leg];
   if(lg.t==='gate'){if(!b.gs){if(b.y<lg.a.y-35)return aim(b,{x:b.fx*.6,y:lg.a.y-30});const cost=k=>dist(b,lg[k])+(b.sty?9*foes(b,45).filter(o=>o.gs===k&&legDist(o)<legDist(b)).length:0);b.gs=cost('a')<cost('b')?'a':'b'}return rounding(b,lg,lg[b.gs],b.gs==='a'?-1:1)}
   if(lg.t!=='fin')return rounding(b,lg,lg.m,1);
+  if(b.finBack)return aim(b,{x:b.fx,y:-14});
   return aim(b,CFG.fin==='bleue'?{x:FL.x+8,y:(FL.y0+FL.y1)/2+b.fx*.25}:{x:b.fx,y:20});
 }
 /* contournement d'une bouée : on vise le point de passage, puis on tourne autour à 3,5 m (side 1 = bouée à bâbord) */
@@ -830,6 +879,7 @@ function aiSpi(b){
   if(!dw||b.pen>0||dm<drop||ta<95)b.spiOn=false;else if(G.t-(b.legT||0)>dly&&ta>115)b.spiOn=true}
 function aiCmd(b){
   aiSpi(b);
+  if(mr()){const v=mrPenCmd(b);if(v!=null)return v}
   let near=null;
   if(b.pen>0){if(!b.penGo){ // règle 44.2 : bien se dégager des autres (et des marques), puis tourner sans attendre
       b.penT??=G.t;near=MARKS.find(m=>Math.hypot(m.x-b.x,m.y-b.y)<m.r+9);
@@ -873,6 +923,7 @@ function progress(b){
   const[fx,fy]=fwd(b),bx=b.x+fx*L/2,by=b.y+fy*L/2,sy=b.y-fy*L/2,inLine=x=>x>pin.x&&x<cb.x;
   if(G.t>=0&&!b.started&&!b.fin){
     if(b.ocs){if(by>0&&sy>0){b.ocs=false;if(b.player&&!G.ff)tell(b,'Tu es revenu : reprends le départ')}}
+    else if(mr()&&b.pby>0&&by<=0&&!inLine(bx)){b.ocs=b.wasOcs=true;if(!G.ff)tell(b,'Tu as coupé le prolongement de la ligne : redescends, puis passe entre la bouée et le comité','bad')} // C3.2(a)(2)
     else if(b.pby>0&&by<=0&&inLine(bx)){b.started=true;b.st=G.t;if(b.player&&!G.ff)tell(b,'Bon départ !')}
   }
   const lg=LEGS[b.leg];
@@ -883,7 +934,7 @@ function progress(b){
     else if(lg.t==='gate'){const y=lg.a.y;
       if(b.py<y&&b.y>=y&&b.x>lg.a.x&&b.x<lg.b.x){b.sub=1;if(b.player&&!G.ff)tell(b,'Dans la porte : contourne 4S ou 4P')}
       if(b.py>=y&&b.y<y){if(b.sub&&(b.x<lg.a.x||b.x>lg.b.x)){done=true;m=b.x<lg.a.x?lg.a:lg.b}else if(b.sub){b.sub=0;if(b.player&&!G.ff)tell(b,'Contourne une des bouées de la porte (règle 28)')}}}
-    else if(CFG.fin==='bleue'?b.pbx<FL.x&&bx>=FL.x&&by>FL.y0&&by<FL.y1:b.pby<0&&by>=0&&inLine(bx)){b.fin=G.t;if(b.pen>0)b.dsq=true;if(b.player&&!G.ff&&!G.sc){if(G.duo)duoFin(b);else{horn(.5);finish()}}}
+    else if(CFG.fin==='bleue'?b.pbx<FL.x&&bx>=FL.x&&by>FL.y0&&by<FL.y1:b.pby<0&&by>=0&&inLine(bx)){if(mr()){mrCross(b);b.pbx=bx;b.pby=by;b.px=b.x;b.py=b.y;return}b.fin=G.t;if(b.pen>0)b.dsq=true;if(b.player&&!G.ff&&!G.sc){if(G.duo)duoFin(b);else{horn(.5);finish()}}}
     if(done){
       (b.lt=b.lt||[])[b.leg]=G.t;
       b.leg++;b.sub=0;b.gs=null;b.orb=0;b.back2=0;b.legT=G.t;
@@ -895,33 +946,41 @@ function progress(b){
 
 function signals(){
   const s=G.sig,t=G.t;
+  if(mr())mrSig();else{
   if(!s.warn){s.warn=1;if(t<-200){horn(.8);toast('Avertissement : pavillon de classe envoyé, un son (règle 26)')}}
   if(t>=-240&&!s.prep){s.prep=1;if(t<-200){horn(.8);toast('Préparatoire : pavillon P envoyé, un son')}}
   if(t>=-60&&!s.one){s.one=1;horn(1.8);toast((G.pg!=null?`Niveau ${G.pg+1} : finis premier ! Départ dans une minute`:'Une minute : pavillon P amené, son long (règle 26)'))}
+  }
   if(G.wb&&t>=-52&&!s.bh){s.bh=1;toast(`Ligne biaisée : le vent vient du ${String((G.wb+360)%360).padStart(3,'0')}°. Quelle extrémité est la plus au vent ?`)}
   if(t>=-10&&!s.ten){s.ten=1;toast('Dix secondes !')}
   if(G.wb&&t>=7&&!s.ba){s.ba=1;const end=G.wb>0?'côté comité':'côté bouée',gain=Math.round(Math.abs(64*Math.sin(G.wb*D)));toast(`La ligne était biaisée de ${Math.abs(G.wb)}° : l’extrémité ${end} était favorisée, environ ${gain} m d’avance.`)}
   if(t<0&&t>=-10){const sec=Math.ceil(-t);if((sec<=5||sec===10)&&s.bp!==sec){s.bp=sec;sfx('beep')}}
   if(t>=0&&!s.go&&(!G.duo||G.host)){s.go=1;horn(.8);
-    const oc=[];for(const b of boats){const[fx,fy]=fwd(b),by=b.y-Math.abs(fy)*L/2,bx=b.x+fx*L/2;if(by<0&&bx>pin.x-15&&bx<cb.x+15){b.ocs=b.wasOcs=true;oc.push(b)}}
-    if(G.duo){const ids=oc.map(b=>b.id);duoSend({k:'go',oc:ids});onGo(ids);return}
+    const oc=[];for(const b of boats){const[fx,fy]=fwd(b),by=b.y-Math.abs(fy)*L/2,bx=b.x+fx*L/2;if(by<0&&(mr()||bx>pin.x-15&&bx<cb.x+15)&&!b.started){b.ocs=b.wasOcs=true;oc.push(b)}}
+    if(G.duo||mr()){const ids=oc.map(b=>b.id);duoSend({k:'go',oc:ids});onGo(ids);return}
     if(oc.length){G.xOn=true;horn(.6,1.1);if(P.ocs)ocsCard();else toast('Pavillon X : rappel individuel pour '+oc.map(b=>b.name).join(', '))}
     else toast('Départ ! Pavillon de classe amené');
   }
 }
 
 function flags(){const t=G.t,f=[];
+  if(mr()){if(t>=(CFG.seq==='complet'?-300:-126)&&t<0)f.push('1');if(t>=mrT()[0]&&t<-60)f.push('P');if(t>=0&&t<120)for(const b of boats)if(b.ocs)f.push(b.col==='blue'?'B':'J');return f}
   if(t<0)f.push('C');if(t>=-240&&t<-60)f.push('P');if(G.xOn&&t<240&&boats.some(b=>b.ocs))f.push('X');return f}
 function flag(g,x,y,w,h,ty){g.save();g.translate(x,y);g.lineWidth=Math.max(w,h)/22;g.strokeStyle=C.ink;
   if(ty==='C'){g.fillStyle=C.yel;g.fillRect(0,0,w,h);g.fillStyle=C.ink;g.beginPath();g.moveTo(w*.45,h*.18);g.lineTo(w*.45,h*.78);g.lineTo(w*.78,h*.78);g.closePath();g.fill()}
   else if(ty==='P'){g.fillStyle='#2f5fb3';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(w*.3,h*.3,w*.4,h*.4)}
+  else if(ty==='B'||ty==='J'){g.fillStyle=ty==='B'?'#2f5fb3':C.yel;g.fillRect(0,0,w,h)}
+  else if(ty==='N'){g.fillStyle='#111';g.fillRect(0,0,w,h)}
+  else if(ty==='G'){g.fillStyle='#2f8f5b';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(w/2,0,w/2,h)}
+  else if(ty==='1'){g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle=C.red;g.beginPath();g.arc(w*.42,h/2,h*.3,0,7);g.fill()}
+  else if(ty==='Y'){g.fillStyle='#f2cf3a';g.fillRect(0,0,w,h);g.save();g.beginPath();g.rect(0,0,w,h);g.clip();g.strokeStyle='#c8372f';g.lineWidth=h*.17;g.beginPath();for(let i=-2;i<8;i++){g.moveTo(i*h*.42,0);g.lineTo(i*h*.42-h,h)}g.stroke();g.restore()}
   else{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#2f5fb3';g.fillRect(w*.4,0,w*.2,h);g.fillRect(0,h*.4,w,h*.2)}
   g.strokeRect(0,0,w,h);g.restore()}
 function step(dt){
   G.t+=dt;G.wd=windAt(G.t);G.gx-=Math.sin(G.wd*D)*1.7*dt;G.gy+=Math.cos(G.wd*D)*1.7*dt;
   if(!G.ff)signals();
-  contact();interactions(dt);if(G.sc)scTick();if(G.tu)tuTick(dt);
-  for(const b of boats){phys(b,b.player?playerCmd(b):aiCmd(b),dt);progress(b)}
+  contact();interactions(dt);if(mr())mrStep(dt);if(G.sc)scTick();if(G.tu)tuTick(dt);
+  for(const b of boats){phys(b,b.player?playerCmd(b):aiCmd(b),dt);if(mr())mrTake(b);progress(b)}
   trail(dt);
 }
 function trail(dt){
@@ -1003,18 +1062,19 @@ function learn(...rs){for(const r of rs)G.seen.add(r);saved.seen=[...G.seen];sav
 function openCard(num,title,sit,rule,ver,fault,diag){
   $('cn').textContent=num;
   G.paused=true;inL=inR=0;
-  $('ct').textContent=title;$('cs').textContent=sit;$('cr').textContent=rule;$('cv').textContent=ver;$('cv').className='ver'+(fault?' f':'');
+  const nb=t=>t.replace(/ ([:;?!%])/g,'\u00a0$1');
+  $('ct').textContent=title;$('cs').textContent=nb(sit);$('cr').textContent=nb(rule);$('cv').textContent=nb(ver);$('cv').className='ver'+(fault?' f':'');
   $('card').classList.add('on');
   requestAnimationFrame(()=>drawDiag($('dg'),diag));
 }
-function incSit(fault,other,rule,kind,r183,ocs){
+function incSit(fault,other,rule,kind,r183,ocs,gy){
   const row=other,keep=fault;
   let sit;
   switch(rule){
     case'10':sit=`${nm(row)} est ${tk(row)}, ${nm(keep)} est ${tk(keep)}.`;break;
     case'11':sit=`Même bord et engagés : ${nm(keep)} est au vent, ${nm(row)} sous le vent.`;break;
     case'12':sit=`Même bord, pas engagés : ${nm(keep)} est en route libre derrière ${who(row)}.`;break;
-    case'13':sit=`${nm(keep)} était en train de virer (entre vent debout et le près).`;break;
+    case'13':sit=gy?`${nm(keep)} était en train d’empanner : sa grand-voile n’était pas encore regonflée (règle 13.2).`:`${nm(keep)} était en train de virer (entre vent debout et le près).`;break;
     case'15':sit=`${nm(fault)} vient de devenir prioritaire par sa propre manœuvre, sans laisser à ${who(other)} la place de s’écarter.`;break;
     case'18':sit=r183?`${nm(fault)} a viré dans la zone devant ${nm(other)}, tribord amures, qui passait la bouée sans virer (règle 18.3).`:`Dans la zone, ${nm(other)} avait droit à la place pour passer la bouée.`;break;
     case'16':sit=kind==='bear'?`${nm(fault)}, tribord amures au près, a abattu sur ${nm(other)} qui passait déjà derrière (règle 16.2).`:`${nm(fault)} était prioritaire, mais a changé de route sans laisser à ${who(other)} la place de s’écarter.`;break;
@@ -1032,6 +1092,7 @@ function incVer(fault,other,kind){
   else ver=`${fault.name} est en faute et fait ${CFG.pen==='1'?'son tour':'ses deux tours'} (règle 44.2). ${kind==='push'?'Tu as touché la marque à cause de lui : tu es exonéré (règle 43.1).':'Tu devais quand même éviter le contact si possible (règle 14), mais sans dommage tu n’es pas pénalisé.'}`;
   return ver}
 function incident(fault,other,rule,kind){
+  if(mr()){mrInc(fault,other,rule,kind);return}
   const x=[pairOf(fault,other).r183===fault.id,fault.ocs];
   if(G.duo){givePen(fault,p2());const ev={k:'inc',f:fault.id,o:other.id,rule,kind,x,wd:G.wd,pos:[threePos(fault),threePos(other)]};if(fault===P||other===P)onInc(ev);if(fault.net||other.net)duoSend(ev);return}
   const sit=incSit(fault,other,rule,kind,...x),ver=incVer(fault,other,kind);
@@ -1043,6 +1104,7 @@ function incident(fault,other,rule,kind){
   openCard(rule==='29'?'29.1':rule,R[rule][0],sit,R[rule][1],ver,fault.player,{wd:G.wd,boats:[fault,other].map(b=>({b,pos:threePos(b)})),bubble:{b:1,i:1,txt:HAIL[rule]||'Attention !'},contact:kind==='contact'});
 }
 function markIncident(b,m){
+  if(mr()){mrUmp(b,'31',m);return}
   if(G.duo){givePen(b,360);const ev={k:'inc',f:b.id,m:m.n,rule:'31',wd:G.wd,pos:[threePos(b)]};if(b===P)onInc(ev);else duoSend(ev);return}
   givePen(b,360);sfx('tock');learn('31','44');if(G.sc)G.sc.fail={rule:'31',me:true};
   openCard('31',R['31'][0],`Tu as touché ${m.n}.`,R['31'][1],'Pénalité : un tour (règle 44.2) avec le bouton « Tours ».',true,{boats:[{b,pos:threePos(b)}]});
@@ -1230,6 +1292,173 @@ function openJury(i){const c=JU[i];buildCourse({...CFG0});G.wd=0;
   requestAnimationFrame(()=>drawDiag($('jdg'),{wd:0,boats:bs,bubble:c.bubble,contact:c.contact}));
 }
 
+/* duel (match racing) : annexe C des Règles de Course à la Voile 2025-2028.
+   Deux bateaux, une entrée par chaque bout de la ligne, des arbitres sur l'eau et des pénalités qui peuvent attendre. */
+const MIGN={debutant:.35,club:.2,expert:.08}; // étourderies de l'ordinateur, retirées au sort toutes les 15 s
+function mr(){return CFG.duel==='oui'}
+function mrT(){return CFG.seq==='complet'?[-240,-120]:[-120,-60]} // préparatoire, fin de l'entrée
+function foe(b){return boats[0]===b?boats[1]:boats[0]}
+function duelCfg(){return{...CFG0,...DU0,...(saved.duel||{}),duel:'oui',n:'2',line:'equerre',top:'simple',bot:'mark',fin:'ligne',gust:'oui'}}
+function mrSet(){ // Bleu attend côté bouée, Jaune côté comité (C4.1)
+  const sw=CFG.side==='jaune',ev={debutant:7,club:5.5,expert:4.5}[CFG.lvl];
+  boats.forEach((b,i)=>{const blue=(i===0)!==sw;b.col=blue?'blue':'yel';b.pale=blue?'pblue':'pyel';b.name=i===0&&!G.duo?'Toi':blue?'Bleu':'Jaune';
+    Object.assign(b,blue?{x:-72,y:-12,h:100}:{x:78,y:-17,h:-100});b.ra=b.h;b.tack=b.h>=0?'P':'S';b.px=b.pbx=b.x;b.py=b.pby=b.epy=b.y;
+    Object.assign(b,{mp:0,penD:0,entered:0,inX:0,finBack:0,crossT:null,tkp:null,tkGo:0,tkd:null,wp:0,yT:-1e9,p2T:null,run:0,ev,goR:{debutant:2.5,club:1,expert:.3}[CFG.lvl]+Math.random()*1.4,...(!b.player&&CFG.lvl==='debutant'?{sk:.93}:{}),mg:b.gybeT,mt:false,lane:32+Math.random()*14})})}
+const legUp=b=>{const l=LEGS[b.leg];return!!l&&(l.t==='top'||l.t==='off')};
+const inRound=b=>[b.leg-1,b.leg].some(i=>LEGS[i]&&LEGS[i].t!=='fin'&&legMarks(LEGS[i]).some(m=>inZoneOf(b,m))); // C7.3(b)
+const penHow=b=>legUp(b)?'empanne, puis reviens au près':'affale le spi, vire, puis abats';
+/* arbitres */
+function ump(e){if(G.duo)duoSend({k:'ump',e});onUmp(e)}
+function mrInc(f,o,rule,kind){
+  if(G.mi&&!G.mi.jd)mrMiss();
+  G.mi={f:f.id,o:o.id,rule,kind,x:[false,f.ocs,!f.tacking&&G.t-f.gybeT<.8],pos:[threePos(f),threePos(o)],wd:G.wd,t:G.t,jd:0,ai:0};
+  if(!o.player&&Math.random()<({debutant:.6,club:.9,expert:1}[CFG.lvl]))G.mi.ai=G.t+.6+Math.random()*.8}
+function mrMiss(){const i=G.mi;i.jd=1;const{jd,ai,t,...e}=i;ump({s:'N',b:e.f,...e})} // personne n'a réclamé : pas de pénalité
+function raiseY(b){if(G.done||G.uq||G.t<b.yT||b.fin)return;b.yT=G.t+6;G.uq={t:G.t+1.6,b:b.id};ump({s:'Y',b:b.id})}
+function mrUmp(b,rule,m){mrPen(b,{rule,m:m?m.n:undefined,pos:[threePos(b)],wd:G.wd})} // décidé par les arbitres eux-mêmes (C8.2)
+function mrPen(b,ev){ // C6.5, C7.2(e)
+  if(G.done)return;const o=foe(b),{jd,ai,t,...e}=ev;b.pens++;let c=0;
+  if(o.mp>0){o.mp--;c=1;o.tkGo=0;o.wp=0}else b.mp++;
+  if(b.mp>2){b.mp=2;ump({...e,s:'B',b:b.id});mrWin(o,'noir');return}
+  ump({...e,s:'P',b:b.id,c,n:b.mp});
+  if(c&&o.mp===0&&o.finBack){o.fin=o.crossT;mrWin(o,'ligne')}} // il avait déjà coupé la ligne : son arrivée compte (C2.1)
+function mrStep(dt){
+  if(G.done||G.ff||G.duo&&!G.host)return;const[p,e]=mrT(),t=G.t;
+  if(t>=p&&!G.mP){G.mP=1;for(const b of boats){const xs=ends(b).map(q=>q[0]);if(b.col==='blue'?Math.max(...xs)>pin.x:Math.min(...xs)<cb.x)mrUmp(b,'C4')}}
+  for(const b of boats){const ys=ends(b).map(q=>q[1]);
+    if(!b.entered){const inl=b.x>pin.x&&b.x<cb.x;if(b.epy<0&&b.y>=0&&inl)b.inX=1;
+      if(b.inX&&Math.min(...ys)>0){b.entered=1;tell(b,'Tu es entré : maintenant, gêne l’autre et prépare ton départ','ok')}}
+    b.epy=b.y;
+    if(b.finBack&&!b.mp&&Math.max(...ys)<0){b.finBack=0;tell(b,'Pénalité faite : coupe maintenant la ligne d’arrivée')}
+    if(b.wp&&b.mp&&(b.spi||0)<.08){b.wp=0;doPen(b)}
+    if(b.mp>1&&b.started&&!b.ocs){b.p2T??=t;if(t-b.p2T>5&&!b.p2W){b.p2W=1;tell(b,'Deux pénalités : fais-en une tout de suite, sinon c’est le pavillon noir','bad')}
+      if(t-b.p2T>35&&!b.tkp){b.p2T=null;mrUmp(b,'C7')}}else{b.p2T=null;b.p2W=0}
+    if(G.done)return}
+  if(t>=e&&!G.mE){G.mE=1;for(const b of boats)if(!b.entered){b.entered=2;mrUmp(b,'C4')}}
+  const i=G.mi;
+  if(i&&!i.jd){if(i.ai&&t>=i.ai){i.ai=0;raiseY(boats[i.o])}if(t-i.t>6&&!G.uq)mrMiss()}
+  if(G.uq&&t>=G.uq.t&&!(pairOf(boats[0],boats[1]).gh&&t<G.uq.t+2)){const q=G.uq;G.uq=null;
+    if(G.mi&&!G.mi.jd){G.mi.jd=1;mrPen(boats[G.mi.f],G.mi)}else ump({s:'G',b:q.b})}
+}
+function mrCross(b){ // ligne d'arrivée : on ne finit pas avec une pénalité en attente (C7.2(d))
+  if(b.finBack)return;
+  if(b.mp>0){b.finBack=1;b.crossT=G.t;tell(b,'Tu n’as pas fini : fais ta pénalité, remonte entièrement au-dessus de la ligne, puis recoupe-la','bad');return}
+  b.fin=G.t;if(!G.ff)mrWin(b,'ligne')}
+function mrWin(b,why){if(G.done)return;G.win=b.id;G.why=why;G.done=true;showRow(null);horn(.5);if(G.duo)duoEnd();showEnd()}
+/* faire sa pénalité (C7.2) : le jeu la reconnaît à la manœuvre, comme les arbitres */
+function mrTake(b){
+  const a=Math.abs(rel(b.h)),up=legUp(b),gy=b.gybeT!==b.mg,tc=b.tacking&&!b.mt;b.mg=b.gybeT;b.mt=b.tacking;
+  if(!b.started||b.ocs||b.fin||G.ff){b.tkp=null;return}
+  const z=inRound(b),stop=()=>{b.tkp=null;b.tkGo=0;b.tkd=null};
+  if(b.tkp){const q=b.tkp,sp=!q.up&&b.tacking&&(b.spi||0)>.1;
+    if(!b.mp)stop();
+    else if(z||sp||q.leg!==b.leg||b.tack!==q.s||G.t-q.t>9||q.up&&b.tacking){stop();ump({s:'X',b:b.id,y:z?'z':sp?'s':''})}
+    else if(q.up?a<=52:!b.tacking&&a>90){stop();b.mp--;b.penD++;b.p2T=null;ump({s:'C',b:b.id,n:b.mp})}}
+  else if(b.mp>0&&(up?gy:tc)){
+    if(z)tell(b,'Dans la zone d’une bouée, ta pénalité ne compte pas');
+    else if(!up&&(b.spi||0)>.1)tell(b,'Spi pas affalé : ta pénalité ne compte pas');
+    else b.tkp={t:G.t,up,leg:b.leg,s:b.tack}}}
+function doPen(b=P){ // le bouton « Pénalité »
+  if(G.paused||!mr()||!b.mp||b.fin)return;
+  if(!b.started||b.ocs){tell(b,'Une pénalité se fait après avoir pris le départ');return}
+  if(G.duo&&!G.host)duoSend({k:'pn'});
+  if(inRound(b)){tell(b,'Pas dans la zone d’une bouée : éloigne-toi d’abord');return}
+  const a=rel(b.h),t=Math.abs(a),up=legUp(b);
+  if(!up&&(b.spi||0)>.08){b.spiOn=false;b.wp=1;tell(b,'On affale le spi, puis tu vires');return}
+  b.auto=up?{dir:a>=0?1:-1,rem:314-t}:{dir:a>=0?-1:1,rem:t+100}}
+/* l'ordinateur : quand faire sa pénalité, et comment */
+function mrPenCmd(b){
+  if(!b.mp||!b.started||b.ocs||b.fin){b.tkGo=0;b.tkd=null;return null}
+  const o=foe(b),up=legUp(b),lg=LEGS[b.leg],d=dist(b,o),lead=(o.tg??0)-(b.tg??0),last=lg.t==='fin';
+  if(!b.tkGo){
+    if(inRound(b)||!last&&legDist(b)<5*L)return null;
+    const must=b.mp>1||last&&(legDist(b)<50||b.finBack);if(!must&&!(lead>11))return null;
+    b.pw??=G.t;if(d<3.2*L&&G.t-b.pw<(must?6:1e9))return null;b.tkGo=1;b.pw=null}
+  if(!up&&(b.spi||0)>.08){b.spiOn=false;return null}
+  if(b.tkd==null){const a=rel(b.h);b.tkd=(a>=0?1:-1)*(up?1:-1)}
+  return b.tkd}
+/* l'ordinateur avant le départ : entrer, venir au contact, puis partir (null : la routine de départ habituelle) */
+function mrPre(b){
+  const h=foe(b),s=b.col==='blue'?-1:1,p=mrT()[0],d=dist(b,h);
+  if(!b.entered&&!b.inX){if(G.t<p)return s<0?100:-100;return aim(b,Math.abs(b.x)>27?{x:s*21,y:s<0?-6:-10}:{x:s*8,y:16})}
+  if(b.y<3&&!b.run)return aim(b,{x:b.x*.5,y:16});
+  if(b.run||CFG.lvl==='debutant'){return null}
+  const[dx,dy]=FW(absH(-(b.ch||44))),H={x:b.tx-dx*28,y:-dy*28};
+  if(-G.t<dist(b,H)/4+13+b.goR){b.run=1;b.tx=Math.max(-24,Math.min(22,h.x+(h.x>0?-1:1)*2.6*L));return null}
+  if(d<1.7*L&&!b.tacking){const v=n180(Math.atan2(b.x-h.x,-(b.y-h.y))/D-G.wd);return Math.abs(v)<50?(v>=0?60:-60):v} // trop près : on se dégage avant de revenir
+  const f=fwd(h),al=(b.x-h.x)*f[0]+(b.y-h.y)*f[1],row=rights(b,h,pairOf(b,h)).row===b;let q;
+  if(al<0)q={x:h.x-f[0]*2.1*L,y:h.y-f[1]*2.1*L}; // derrière lui : on reste dans son tableau arrière, il ne peut plus virer
+  else if(row){const k=Math.min(6,d/8);q={x:h.x+f[0]*h.v*k,y:h.y+f[1]*h.v*k}} // prioritaire : droit devant son étrave
+  else q={x:h.x-f[0]*2.6*L,y:h.y-f[1]*2.6*L};
+  q.x=Math.max(-48,Math.min(48,q.x));q.y=Math.max(9,Math.min(58,q.y));
+  if(row&&d<4*L&&!(G.t-(b.taunt??-1e9)<14)){b.taunt=G.t;say(b,'Je te tiens !')}
+  return aim(b,q)}
+/* signaux et annonces, des deux côtés */
+function mrSig(){const s=G.sig,t=G.t,[p,e]=mrT(),first=(k,at)=>t>=at&&!s[k]&&(s[k]=1)&&t<at+3;
+  if(first('mw',p-7))toast(P.col==='blue'?'Match racing : tu es Bleu. Attends dehors, côté bouée':'Match racing : tu es Jaune. Attends dehors, côté comité');
+  if(first('mp',p)){horn(.8);toast('Préparatoire : entre maintenant, en coupant la ligne vers le bas')}
+  if(first('me',e)){if(e<-60){horn(.4);toast('Fin du temps d’entrée')}}
+  if(first('one',-60)){horn(1.8);toast('Une minute : place-toi pour le départ')}}
+function onUmp(e){
+  const b=boats[e.b],me=b===P,o=foe(b),it=b.name;G.um={s:e.s,b:e.b,c:e.c,till:G.t+(e.s==='Y'?4:5)};
+  if(e.pos){G.log.push(e);if(R[e.rule]&&/^\d/.test(e.rule))learn(e.rule)}
+  if(e.s==='Y'){sfx('whs');b.bubble={txt:'Y !',until:G.t+2};toast(me?'Tu réclames : les arbitres décident…':`${it} réclame : les arbitres décident…`)}
+  else if(e.s==='G'){sfx('whl');toast('Pavillon vert et blanc : pas de pénalité')}
+  else if(e.s==='N'){G.um=null;if(o===P)toast(`${it} était en faute (règle ${e.rule}). Sans pavillon Y, pas de pénalité`)}
+  else if(e.s==='C'){sfx('whs');toast(me?(e.n?'Pénalité faite. Il t’en reste une':'Pénalité faite'):`${it} a fait sa pénalité`)}
+  else if(e.s==='X'){for(const k of[0,.2,.4])tone(1900,.09,{v:.05,at:k});if(me)toast(e.y==='z'?'Trop près de la bouée : la pénalité reste à faire':e.y==='s'?'Spi pas affalé : la pénalité reste à faire':'Pénalité mal faite : elle reste à faire')}
+  else if(e.s==='B'){sfx('whl');toast(me?'Pavillon noir : tu es disqualifié':`Pavillon noir : ${it} est disqualifié`)}
+  else if(e.s==='P'){sfx('whl');
+    toast(`Pavillon ${b.col==='blue'?'bleu':'jaune'} : ${e.c?'une pénalité s’annule de chaque côté':me?'tu es pénalisé':it+' est pénalisé'} (${/^\d/.test(e.rule)?'règle '+e.rule:R[e.rule][0].toLowerCase()})`);
+    if(!G.duo&&e.o!=null){duoCard(e);$('cok').textContent='Continuer'}}}
+function mrVer(e){const b=boats[e.b??e.f],me=b===P;
+  if(e.s==='N')return me?`Tu étais en faute, mais ${foe(b).name} n’a pas réclamé : pas de pénalité.`:`${b.name} était en faute. Tu n’as pas montré le pavillon Y : pas de pénalité.`;
+  if(e.s==='B')return me?'Troisième pénalité en attente : pavillon noir.':`${b.name} : troisième pénalité en attente, pavillon noir.`;
+  const f=e.kind==='forced'||e.kind==='bear'?'Sans l’esquive, les coques se touchaient : c’est la position 3 du schéma. ':'';
+  if(e.c)return f+(me?'Tu es pénalisé, mais l’autre avait une pénalité en attente : elles s’annulent.':`${b.name} est pénalisé : cela efface une de tes pénalités.`);
+  return f+(me?`Pénalité. Tu choisis quand la faire, après le départ et avant l’arrivée : ${G.done?'empanner au près, ou virer au portant':b.started?penHow(b):'empanner au près, ou virer au portant'}.`:`${b.name} est pénalisé. Il devra faire sa pénalité avant l’arrivée.`)}
+function mrEnd(){
+  const w=boats[G.win],win=w===P,o=foe(P),fmt=t=>t==null?'':fmtC(t),pl=(n,t)=>`${n} ${t}${n>1?'s':''}`;
+  $('etab').innerHTML='<tr><th></th><th>Bateau</th><th>Temps</th><th>Pénalités</th></tr>'+[w,foe(w)].map((b,i)=>`<tr class="${b===P?'me':''}"><td>${i?'Perdu':'Gagné'}</td><td><span class="sw" style="background:${C[b.col]}"></span>${b===P?'Toi':b.name}</td><td>${fmt(b.fin)}</td><td>${b.pens?`${pl(b.pens,'reçue')}, ${pl(b.penD||0,'faite')}`:'aucune'}</td></tr>`).join('');
+  $('et').textContent=win?'Match gagné !':'Match perdu';
+  let n=G.why==='noir'?(win?`${o.name} est disqualifié par le pavillon noir. `:'Trois pénalités en attente : pavillon noir. '):!win&&P.finBack?'Tu avais coupé la ligne avec une pénalité à faire. ':'';
+  if(G.duo){const q=NET.sc=NET.sc||[0,0];q[win?0:1]++;n+=`Score du jour : toi ${q[0]}, l’autre joueur ${q[1]}.`}
+  else{const q=(saved.mr=saved.mr||{})[CFG.lvl]=(saved.mr[CFG.lvl]||[0,0]);q[win?0:1]++;save();n+=`En ${{debutant:'Débutant',club:'Club',expert:'Expert'}[CFG.lvl]} : ${pl(q[0],'victoire')}, ${pl(q[1],'défaite')}.`}
+  $('enote').textContent=n;$('scBtns').hidden=true;duoLog();pgBtn(null);
+  $('again').classList.remove('alt');$('again').textContent=G.duo?'Revenir au salon':'Revanche';
+  if(!G.duo){$('pgList').hidden=false;$('pgList').textContent='Réglages';$('pgList').parentNode.className='gos'}
+  if(P.st!=null)debrief([w,foe(w)]);else $('bil').hidden=true;
+  G.paused=true;$('card').classList.remove('on');$('end').classList.add('on');$('end').querySelector('.panel').scrollTop=0;requestAnimationFrame(drawMap)}
+function startDuel(){PG=null;tuOff();audio();reset({cfg:duelCfg()});G.log=[];for(const id of['intro','end','card','rules'])$(id).classList.remove('on');G.paused=false;last=performance.now()}
+/* bandeau et boutons */
+function mrLeg(){const t=G.t,[p,e]=mrT();
+  if(t<p)return`Reste dehors, ${P.col==='blue'?'à gauche de la bouée':'à droite du comité'} : entrée dans ${fmtC(p-t)}`;
+  if(!P.entered&&t<e)return`Entre : coupe la ligne vers le bas, encore ${fmtC(e-t)}`;
+  if(P.finBack)return P.mp?'Fais ta pénalité, puis remonte au-dessus de la ligne':'Remonte entièrement au-dessus de la ligne, puis recoupe-la';
+  return null}
+function mrHud(){const on=mr()&&!P.fin,um=G.um&&G.t<G.um.till?G.um:null,o=mr()?foe(P):null,uf=$('uf');
+  $('yb').hidden=!on;$('pb').hidden=!on||!P.mp||!P.started;$('yb').classList.toggle('on',!!um&&um.s==='Y');
+  let c='',t='';
+  if(on&&um){const b=boats[um.b];c={Y:'Y',G:'G',B:'N'}[um.s]||(b.col==='blue'?'B':'J');
+    t={Y:'Réclamation',G:'Pas de pénalité',B:'Disqualifié',C:'Pénalité faite',X:'Pénalité à refaire',P:um.c?'Pénalités annulées':(b===P?'Tu es pénalisé':b.name+' est pénalisé')}[um.s]}
+  else if(on&&o.mp){c=o.col==='blue'?'B':'J';t=`${o.name} : ${o.mp} pénalité${o.mp>1?'s':''} à faire`}
+  uf.hidden=!t;if(uf.dataset.k!==c+t){uf.dataset.k=c+t;uf.innerHTML=`<i class="fg f${c}"></i>`+t}
+  const pe=$('pen');if(mr()){pe.style.display=P.mp?'block':'none';if(P.mp){const x=`${P.mp} pénalité${P.mp>1?'s':''} à faire`;if(pe.textContent!==x)pe.textContent=x}}}
+// en duel, la vue recule juste assez pour garder l'autre à l'écran
+function mrZoom(){const o=foe(P);return Math.max(G.t<0?.42:.6,Math.min(1,W*.42/ppm/Math.max(1,Math.abs(o.x-P.x)),H*.36/ppm/Math.max(1,Math.abs(o.y-P.y))))}
+/* le bateau des arbitres suit le duel et porte les pénalités en attente (C5.7) */
+function drawUmp(k){
+  const a=boats[0],b=boats[1],q={x:(a.x+b.x)/2+4*L,y:(a.y+b.y)/2+4.5*L};
+  for(const o of boats){const d=dist(q,o)||1;if(d<3.4*L){q.x=o.x+(q.x-o.x)/d*3.4*L;q.y=o.y+(q.y-o.y)/d*3.4*L}}
+  const u=G.ub=G.ub||{...q};if(Math.hypot(q.x-u.x,q.y-u.y)>60)Object.assign(u,q);u.x+=(q.x-u.x)*.02;u.y+=(q.y-u.y)*.02;
+  cx.save();cx.translate(u.x,u.y);cx.lineWidth=1/k;cx.strokeStyle=C.ink;cx.fillStyle='#c9ccd3';
+  cx.beginPath();cx.moveTo(0,-2);cx.quadraticCurveTo(1.1,-1,1,1.6);cx.lineTo(-1,1.6);cx.quadraticCurveTo(-1.1,-1,0,-2);cx.fill();cx.stroke();cx.fillStyle=C.orange;cx.fillRect(-.45,-.4,.9,.9);
+  const f=[];const um=G.um&&G.t<G.um.till?G.um:null;
+  for(const o of boats)for(let i=0;i<(o.mp||0);i++)f.push(o.col==='blue'?'B':'J');
+  f.forEach((y,i)=>flag(cx,1.6,-1.6+i*1.5,1.7,1.1,y));
+  if(um&&'GPB'.includes(um.s)){const w=5;cx.beginPath();cx.moveTo(-1,0);cx.lineTo(-1,-6.5);cx.stroke();flag(cx,-1-w,-6.5,w,3.4,um.s==='G'?'G':um.s==='B'?'N':boats[um.b].col==='blue'?'B':'J')}
+  cx.restore()}
+
 /* finish */
 function finish(){
   G.done=true;G.ff=true;let n=0;if(G.duo)for(const b of boats)if(!b.fin)b.player=0;
@@ -1239,6 +1468,7 @@ function finish(){
 function pgBtn(i,win){const b=$('pgList');b.hidden=i==null;b.parentNode.className=i==null?'':'gos';$('again').dataset.pg=i??'';
   if(i!=null)$('again').textContent=win?`Niveau ${i+1} : ${PRO[i].n}`:'Recommencer le niveau';else if(G.pg!=null)$('again').textContent='Voir les niveaux'}
 function showEnd(){
+  if(mr()){mrEnd();return}
   const list=[...boats].sort((a,b)=>(a.dsq-b.dsq)||((a.fin??1e9)-(b.fin??1e9)));
   const fmt=t=>t==null?'—':`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
   $('etab').innerHTML='<tr><th>Place</th><th>Bateau</th><th>Temps</th><th>Notes</th></tr>'+list.map((b,i)=>`<tr class="${b===P?'me':''}"><td>${b.dsq?'DSQ':i+1}</td><td><span class="sw" style="background:${C[b.col]}"></span>${b===P?'Toi':b.name}</td><td>${fmt(b.fin)}</td><td>${b.dsq?'pénalité non faite':b.pens?b.pens+' pénalité'+(b.pens>1?'s':''):''}</td></tr>`).join('');
@@ -1358,7 +1588,7 @@ function foam(g,b,k){
 }
 function draw(now){
   if(!W)return;
-  zCur+=((saved.zoom?.4:1)-zCur)*.12;const k=ppm*zCur;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle=C.sea;cx.fillRect(0,0,W,H);
+  zCur+=((saved.zoom?.4:mr()?mrZoom():1)-zCur)*(mr()?.05:.12);const k=ppm*zCur;cx.setTransform(DPR,0,0,DPR,0,0);cx.fillStyle=C.sea;cx.fillRect(0,0,W,H);
   const ox=W/2-cam.x*k,oy=H*.55-cam.y*k;
   cx.setTransform(DPR*k,0,0,DPR*k,DPR*ox,DPR*oy);
   const x0=-ox/k,x1=(W-ox)/k,y0=-oy/k,y1=(H-oy)/k;
@@ -1388,15 +1618,16 @@ function draw(now){
   const fl=now/60;
   for(const b of boats)if(b!==P)drawBoat(cx,b,C[b.col],k,null,fl+b.id);
   drawBoat(cx,P,C[P.col],k,null,fl);
+  if(mr())drawUmp(k);
   cx.fillStyle=C.muted;cx.font=`${11/k}px Arial`;cx.textAlign='left';cx.textBaseline='middle';
-  if(zCur>.7)for(const b of boats)if(b!==P&&!b.fin)cx.fillText(kn(b)+' nd',b.x+3,b.y+3.2);
+  if(zCur>.55)for(const b of boats)if(b!==P&&!b.fin)cx.fillText(kn(b)+' nd',b.x+3,b.y+3.2);
   if(!P.fin){cx.fillStyle=C.ink;cx.font=`700 ${12/k}px Arial`;cx.fillText(kn(P)+' nd',P.x+3,P.y+3.2)}
   for(const b of boats)if(b.bubble&&G.t<b.bubble.until)bubble(cx,b.x+5,b.y-5.5,b.bubble.txt,k,b.x+1.2,b.y-1.2);
   if(P.pen>0){cx.strokeStyle=C.red;cx.lineWidth=2.5/k;cx.beginPath();cx.arc(P.x,P.y,3.4,-Math.PI/2,-Math.PI/2+Math.min(1,Math.abs(P.penAcc)/P.pen)*Math.PI*2);cx.stroke()}
   // HUD
   cx.setTransform(DPR,0,0,DPR,0,0);
   // objective arrow
-  const lms=legMarks(LEGS[P.leg]);const tgt=!P.started||P.ocs?{x:Math.max(pin.x+4,Math.min(cb.x-4,P.x)),y:P.ocs?10:0}:lms.length?{x:lms.reduce((s,m)=>s+m.x,0)/lms.length,y:lms[0].y}:CFG.fin==='bleue'?{x:FL.x,y:(FL.y0+FL.y1)/2}:{x:0,y:0};
+  const lms=legMarks(LEGS[P.leg]);const tgt=P.finBack?{x:0,y:-10}:!P.started||P.ocs?{x:Math.max(pin.x+4,Math.min(cb.x-4,P.x)),y:P.ocs?10:0}:lms.length?{x:lms.reduce((s,m)=>s+m.x,0)/lms.length,y:lms[0].y}:CFG.fin==='bleue'?{x:FL.x,y:(FL.y0+FL.y1)/2}:{x:0,y:0};
   const sx=ox+tgt.x*k,sy=oy+tgt.y*k;
   if(sx<0||sx>W||sy<0||sy>H){const ang=Math.atan2(sy-H*.55,sx-W/2),ex=Math.max(22,Math.min(W-22,W/2+Math.cos(ang)*W)),ey=Math.max(70,Math.min(H-60,H*.55+Math.sin(ang)*H));
     cx.save();cx.translate(ex,ey);cx.rotate(ang);cx.fillStyle=C.orange;cx.strokeStyle=C.ink;cx.lineWidth=1;cx.beginPath();cx.moveTo(12,0);cx.lineTo(-8,-9);cx.lineTo(-4,0);cx.lineTo(-8,9);cx.closePath();cx.fill();cx.stroke();cx.restore()}
@@ -1405,10 +1636,10 @@ function draw(now){
   const mp=(x,y)=>[mx+mw/2+x*sc,my+12+(y-mark.y)*sc];
   cx.setLineDash([2,2]);cx.beginPath();cx.moveTo(...mp(pin.x,0));cx.lineTo(...mp(cb.x,0));cx.stroke();cx.setLineDash([]);
   for(const m of CM){cx.fillStyle=lms.includes(m)?C.orange:C.paper;cx.beginPath();cx.arc(...mp(m.x,m.y),m===mark?3:2.4,0,7);cx.fill();cx.stroke()}
-  for(const b of boats){const[a,c]=mp(Math.max(-90,Math.min(90,b.x)),Math.max(mark.y-30,Math.min(95,b.y)));cx.fillStyle=C[b.col];cx.beginPath();cx.arc(a,c,b===P?3.5:2.5,0,7);cx.fill();cx.stroke()}
+  for(const b of boats){const[a,c]=mp(Math.max(-60,Math.min(60,b.x)),Math.max(mark.y-30,Math.min(95,b.y)));cx.fillStyle=C[b.col];cx.beginPath();cx.arc(a,c,b===P?3.5:2.5,0,7);cx.fill();cx.stroke()}
   // wind
   cx.fillStyle=C.ink;cx.strokeStyle=C.ink;cx.lineWidth=1.5;const wx=mx+mw/2,wy=my+mh+25;cx.save();cx.translate(wx,wy);cx.rotate(G.wd*D);cx.beginPath();cx.moveTo(0,-15);cx.lineTo(0,15);cx.moveTo(-6,7);cx.lineTo(0,15);cx.lineTo(6,7);cx.stroke();cx.restore();cx.font='12px Arial';cx.textAlign='center';cx.fillText('Vent '+String(Math.round((G.wd+360)%360)%360).padStart(3,'0')+'°',wx,wy+30);
-  if(!G.sc){const fl=flags();cx.font='11px Arial';fl.forEach((f,i)=>{const fy=wy+44+i*26;flag(cx,wx-26,fy,22,15,f);cx.fillStyle=C.ink;cx.textAlign='left';cx.fillText(f==='C'?'Classe':f,wx+1,fy+8)})}
+  if(!G.sc){const fl=flags();cx.font='11px Arial';fl.forEach((f,i)=>{const fy=wy+44+i*26;flag(cx,wx-26,fy,22,15,f);cx.fillStyle=C.ink;cx.textAlign='left';cx.fillText(f==='C'?'Classe':f==='1'?'Match':f==='B'||f==='J'?'Rappel':f,wx+1,fy+8)})}
 }
 function drawDiag(cnv,d){
   const r=cnv.getBoundingClientRect(),w=r.width,h=r.height;cnv.width=w*DPR;cnv.height=h*DPR;const g=cnv.getContext('2d');
@@ -1440,8 +1671,8 @@ function hud(){
   const a=rel(P.h),twa=Math.abs(a);
   const allure=twa<32?'face au vent !':twa<60?'au près':twa<110?'travers':twa<160?'au largue':'vent arrière';
   $('clock').textContent=G.t<0?fmtC(G.t):fmtC(G.t);
-  let leg;
-  if(G.t<0){const[fx,fy]=fwd(P);leg=P.y+fy*L/2<0?'Au-dessus de la ligne ! Redescends avant le départ':'Départ dans '+fmtC(G.t)+', reste sous la ligne'}
+  let leg=mr()?mrLeg():null;
+  if(leg);else if(G.t<0){const[fx,fy]=fwd(P);leg=P.y+fy*L/2<0?'Au-dessus de la ligne ! Redescends avant le départ':'Départ dans '+fmtC(G.t)+', reste sous la ligne'}
   else if(P.ocs)leg='Rappel ! Repasse sous la ligne (règle 29.1)';
   else if(!P.started)leg='Coupe la ligne de départ entre la bouée et le comité';
   else leg=G.tu?'Tutoriel':G.sc?'Situation : '+G.sc.t:legText(LEGS[P.leg]);
@@ -1455,11 +1686,12 @@ function hud(){
   let rk='';if(!G.sc&&!G.tu&&G.t>=0&&P.started&&!P.fin){
     const sc=b=>b.fin!=null?1e7-b.fin:!b.started?-1e6:b.leg*1e4-legDist(b),ord=[...boats].sort((x,y)=>sc(y)-sc(x)),i=ord.indexOf(P);
     rk=`${i+1}${i?'e':'er'} sur ${boats.length}`;if(i>0&&ord[i-1].fin==null&&ord[i-1].started&&ord[i-1].leg===P.leg){const gp=Math.round(sc(ord[i-1])-sc(P));rk+=`, ${gp} m derrière ${ord[i-1].name}`}}
+  mrHud();
   const spx=CFG.spi==='non',spv=!G.sc&&!P.fin,spo=!spx&&!!P.spiOn;
   const key=[leg,st,lofL,tkb,tks,rk,spv,spo,spx].join('|');
   if(key!==lastHud){lastHud=key;$('leg').textContent=leg;$('st').textContent=st;$('ll').textContent=lofL;$('rl').textContent=lofR;$('tkb').textContent=tkb;$('tks').textContent=tks;$('tk').classList.toggle('pen',P.pen>0);$('rk').hidden=!rk;$('rk').textContent=rk;
     $('spb').hidden=!spv;$('spb').classList.toggle('on',spo);$('spb').classList.toggle('off',spx);$('spt').textContent=spx?'sans':spo?'affaler':'hisser';$('spb').setAttribute('aria-label',spx?'Course sans spi':spo?'Affaler le spi':'Hisser le spi');
-    const pe=$('pen');if(P.pen>0){pe.style.display='block';pe.textContent=`Pénalité : ${P.pen/360} tour${P.pen>360?'s':''} à faire`}else pe.style.display='none'}
+    const pe=$('pen');if(mr());else if(P.pen>0){pe.style.display='block';pe.textContent=`Pénalité : ${P.pen/360} tour${P.pen>360?'s':''} à faire`}else pe.style.display='none'}
 }
 
 /* loop */
@@ -1490,8 +1722,10 @@ function virer(b=P){
   if(t<=95)b.auto={dir:a>=0?-1:1,rem:t+Math.max(t,45)};
   else b.auto={dir:a>=0?1:-1,rem:Math.max(40,2*(180-t))};
 }
+function reclame(){if(G.paused||G.done||!mr()||P.fin)return;if(G.duo&&!G.host)duoSend({k:'y'});else raiseY(P)}
+$('yb').addEventListener('pointerdown',e=>{e.preventDefault();reclame()});$('pb').addEventListener('pointerdown',e=>{e.preventDefault();doPen()});
 $('tk').addEventListener('pointerdown',e=>{e.preventDefault();virer()});
-addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')inL=1;else if(e.key==='ArrowRight')inR=1;else if(e.key===' '){e.preventDefault();virer()}else if(e.key==='s'||e.key==='S')toggleSpi();else if(e.key==='z'||e.key==='Z')$('zb').click()});
+addEventListener('keydown',e=>{if(e.repeat)return;if(e.key==='ArrowLeft')inL=1;else if(e.key==='ArrowRight')inR=1;else if(e.key===' '){e.preventDefault();virer()}else if(e.key==='s'||e.key==='S')toggleSpi();else if(e.key==='y'||e.key==='Y')reclame();else if(e.key==='p'||e.key==='P')doPen();else if(e.key==='z'||e.key==='Z')$('zb').click()});
 addEventListener('keyup',e=>{if(e.key==='ArrowLeft')inL=0;else if(e.key==='ArrowRight')inR=0});
 
 // clair ou sombre : par défaut le réglage du téléphone ; un appui force l’un ou l’autre, et le choix est gardé
@@ -1520,9 +1754,13 @@ addEventListener('orientationchange',afterTurn);if(window.visualViewport)visualV
 landMQ.addEventListener('change',e=>{afterTurn();if(!e.matches)return;inL=inR=0;const open=['intro','card','rules','end','jury'].some(id=>$(id)&&$(id).classList.contains('on'));if(!open&&!G.paused&&!G.done)$('rulesBtn').click()});
 function tuOff(){$('main').classList.remove('tuto');$('tuc').hidden=true}
 function cfgNow(){return{...CFG0,...(saved.cfg||{})}}
-const TITLE={tu:'Tutoriel',race:'Régate',sc:'Situations',ju:'Jury'};
-function setMode(m){requestAnimationFrame(moreHint);const home=!TITLE[m];$('homeBox').hidden=!home;$('bk').hidden=home;$('ih').textContent=TITLE[m]||'Régate des règles';$('scBox').hidden=m!=='sc';$('tuBox').hidden=m!=='tu';if(m==='tu')renderTu();$('juBox').hidden=m!=='ju';$('raceBox').hidden=m!=='race';if(m==='race')renderPg();if(m==='sc')renderSc();if(m==='ju')renderJu();ipan.scrollTop=0;}
+const TITLE={du:'Match racing',tu:'Tutoriel',race:'Régate',sc:'Situations',ju:'Jury'};
+function setMode(m){requestAnimationFrame(moreHint);const home=!TITLE[m];$('homeBox').hidden=!home;$('bk').hidden=home;$('ih').textContent=TITLE[m]||'Régate des règles';$('scBox').hidden=m!=='sc';$('tuBox').hidden=m!=='tu';if(m==='tu')renderTu();$('juBox').hidden=m!=='ju';$('duBox').hidden=m!=='du';if(m==='du')renderDu();$('raceBox').hidden=m!=='race';if(m==='race')renderPg();if(m==='sc')renderSc();if(m==='ju')renderJu();ipan.scrollTop=0;}
 $('mode').addEventListener('click',e=>{const m=e.target.closest('button')?.dataset.m;if(m==='duo')$('duoBtn').click();else if(m)setMode(m)});
+function renderDu(){const c=duelCfg();for(const sg of document.querySelectorAll('.seg[data-q]'))for(const bt of sg.children){const q=String(c[sg.dataset.q])===bt.dataset.v;bt.classList.toggle('on',q);bt.setAttribute('aria-pressed',q)}}
+for(const sg of document.querySelectorAll('.seg[data-q]'))sg.addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.v;if(!v)return;const k=sg.dataset.q;saved.duel={...DU0,...(saved.duel||{}),[k]:k==='laps'?+v:v};save();renderDu()});
+$('duGo').addEventListener('click',startDuel);
+$('duDuo').addEventListener('click',()=>{saved.duoM='duel';save();$('duoBtn').click()});
 for(const b of document.querySelectorAll('.bk'))b.addEventListener('click',goHome);
 $('sclist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)startSc(+bt.dataset.i)});
 const pgNext=()=>Math.min(saved.pg||0,PRO.length-1);
@@ -1563,11 +1801,11 @@ renderCfg();setMode(/[?&]tuto/.test(location.search)?'tu':'home');
 $('tuGo').addEventListener('click',()=>{const n=saved.tu||0;startTu(n>=TU.length?0:n)});
 $('startBtn').addEventListener('click',()=>{if(!LIB){goLevel(pgNext());return}PG=null;tuOff();reset();audio();$('intro').classList.remove('on');G.paused=false;last=performance.now()});
 $('cok').addEventListener('click',()=>{$('card').classList.remove('on');$('cok').textContent='Continuer';if(G.tu&&G.tu.fail){tuStep(G.tu.i);toast('On recommence l’étape');G.paused=false;last=performance.now();return}if(G.sc){if(G.sc.brief){G.sc.brief=false;audio();}else if(G.sc.fail){scEnd();return}}G.paused=false;last=performance.now()});
-function renderRules(){$('rlist').innerHTML=ORDER.map(k=>`<dt><span class="num s">${k==='29'?'29.1':k}</span>${R[k][0]}${G.seen.has(k)?'&nbsp;<span class="seen">(vue en course)</span>':''}</dt><dd>${R[k][1]}</dd>`).join('')+'<dt>Définitions</dt><dd><b>Tribord amures</b> : le vent arrive par la droite du bateau (bôme à gauche). <b>Engagés</b> : aucun des deux n’est entièrement derrière la ligne perpendiculaire au tableau arrière de l’autre (lignes pointillées). <b>Zone</b> : cercle de 3 longueurs autour de la bouée.</dd>'}
+function renderRules(){$('rlist').innerHTML=ORDER.map(k=>`<dt><span class="num s">${k==='29'?'29.1':k}</span>${R[k][0]}${G.seen.has(k)?'&nbsp;<span class="seen">(vue en course)</span>':''}</dt><dd>${R[k][1]}</dd>`).join('')+'<dt>En match racing (annexe C)</dt><dd>La règle 17 disparaît : on peut lofer l’autre bien plus librement. La zone fait 2 longueurs.</dd>'+['C4','C6','C7'].map(k=>`<dt><span class="num s">${k}</span>${R[k][0]}</dt><dd>${R[k][1]}</dd>`).join('')+'<dt>Définitions</dt><dd><b>Tribord amures</b> : le vent arrive par la droite du bateau (bôme à gauche). <b>Engagés</b> : aucun des deux n’est entièrement derrière la ligne perpendiculaire au tableau arrière de l’autre (lignes pointillées). <b>Zone</b> : cercle de 3 longueurs autour de la bouée (2 en match racing).</dd>'}
 let wasPaused=false;
 // mode d'emploi depuis le menu : la même fiche, sans les boutons de course
 $('helpBtn').addEventListener('click',()=>{renderRules();$('rh').hidden=true;$('pctl').hidden=true;$('rclose').hidden=true;$('rules').classList.add('on');$('rules').querySelector('.panel').scrollTop=0});
-$('rulesBtn').addEventListener('click',()=>{$('rh').hidden=false;$('pctl').hidden=false;$('rclose').hidden=false;wasPaused=G.paused;if(!G.duo)G.paused=true;$('rh').textContent=G.duo?'La course continue':'Pause';$('restart').hidden=!!G.duo;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc)||!!G.duo;$('rgo').textContent=G.tu?'Reprendre le tutoriel':G.sc?'Reprendre la situation':'Reprendre la régate';$('restart').textContent=G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.duo?'Revenir au salon':G.tu?'Revoir la liste des étapes':G.sc?'Retour aux situations':'Abandonner et changer de parcours';$('rules').classList.add('on')});
+$('rulesBtn').addEventListener('click',()=>{$('rh').hidden=false;$('pctl').hidden=false;$('rclose').hidden=false;wasPaused=G.paused;if(!G.duo)G.paused=true;$('rh').textContent=G.duo?'La course continue':'Pause';$('restart').hidden=!!G.duo;renderRules();$('skip').hidden=!(G.t<-60&&!G.sc)||!!G.duo||mr();$('rgo').textContent=mr()?'Reprendre le match':G.tu?'Reprendre le tutoriel':G.sc?'Reprendre la situation':'Reprendre la régate';$('restart').textContent=mr()?'Recommencer le match':G.tu?'Recommencer cette étape':G.sc?'Rejouer cette situation':'Recommencer ce parcours';$('quit').textContent=G.duo?'Revenir au salon':G.tu?'Revoir la liste des étapes':G.sc?'Retour aux situations':mr()?'Abandonner et changer les réglages':'Abandonner et changer de parcours';$('rules').classList.add('on')});
 const sndTxt=()=>{$('snd').textContent=saved.mute?'Remettre le son':'Couper le son'};sndTxt();
 $('snd').addEventListener('click',()=>{saved.mute=!saved.mute;save();sndTxt();if(!saved.mute)sfx('beep')});
 $('skip').addEventListener('click',()=>{G.t=-60;G.sig.warn=G.sig.prep=1;$('rclose').click()});
@@ -1577,12 +1815,12 @@ function goHome(){ // tous les boutons « Menu » passent par ici
   for(const e of document.querySelectorAll('.sheet.on'))e.classList.remove('on');
   PG=null;LIB=true;tuOff();reset();renderCfg();setMode('home');$('intro').classList.add('on')}
 function closePause(){$('rules').classList.remove('on')}
-$('restart').addEventListener('click',()=>{closePause();if(G.tu){tuStep(G.tu.i);G.paused=false;last=performance.now();return}if(G.sc){startSc(G.sc.i);return}reset();G.paused=false;last=performance.now();toast('Nouveau départ sur le même parcours')});
-$('quit').addEventListener('click',()=>{closePause();if(G.duo){duoSend({k:'bye'});lobby();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(tu)setMode('tu');if(!sc&&!tu)setMode('race');$('intro').classList.add('on')});
+$('restart').addEventListener('click',()=>{closePause();if(G.tu){tuStep(G.tu.i);G.paused=false;last=performance.now();return}if(G.sc){startSc(G.sc.i);return}if(mr()){startDuel();return}reset();G.paused=false;last=performance.now();toast('Nouveau départ sur le même parcours')});
+$('quit').addEventListener('click',()=>{closePause();if(G.duo){duoSend({k:'bye'});lobby();return}const sc=!!G.sc,tu=!!G.tu,du=mr();tuOff();reset();renderCfg();setMode(sc?'sc':tu?'tu':du?'du':'race');$('intro').classList.add('on')});
 $('rgo').addEventListener('click',()=>$('rclose').click());
 $('rclose').addEventListener('click',()=>{$('rules').classList.remove('on');if($('intro').classList.contains('on')||$('card').classList.contains('on')||$('end').classList.contains('on'))return;G.paused=wasPaused&&false;last=performance.now()});
-$('pgList').addEventListener('click',()=>{$('again').dataset.pg='';$('again').click()});
-$('again').addEventListener('click',()=>{const q=$('again').dataset.pg;if(q&&G.pg!=null){$('end').classList.remove('on');goLevel(+q);return}$('end').classList.remove('on');if(G.duo){lobby();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(!sc)setMode('race');$('intro').classList.add('on')});
+$('pgList').addEventListener('click',()=>{if(mr()){$('end').classList.remove('on');tuOff();reset();renderCfg();setMode('du');$('intro').classList.add('on');return}$('again').dataset.pg='';$('again').click()});
+$('again').addEventListener('click',()=>{const q=$('again').dataset.pg;if(q&&G.pg!=null){$('end').classList.remove('on');goLevel(+q);return}$('end').classList.remove('on');if(G.duo){lobby();return}if(mr()){startDuel();return}const sc=!!G.sc,tu=!!G.tu;tuOff();reset();renderCfg();if(sc)setMode('sc');if(!sc)setMode('race');$('intro').classList.add('on')});
 $('julist').addEventListener('click',e=>{const bt=e.target.closest('button');if(bt)openJury(+bt.dataset.i)});
 $('jback').addEventListener('click',()=>{$('jury').classList.remove('on');renderCfg();setMode('ju');$('intro').classList.add('on')});
 $('jnext').addEventListener('click',()=>openJury(+$('jury').dataset.i+1));
@@ -1601,7 +1839,7 @@ const relayed=()=>NET.peerOn&&NET.ws?.readyState===1;
 const duoSend=o=>{try{if(direct())NET.ev.send(JSON.stringify(o));else if(relayed())NET.ws.send(JSON.stringify(o))}catch(e){}};
 const alive=()=>NET.on&&performance.now()-NET.seen<4000;
 function dst(t){$('dSt').textContent=t}
-const V=2;
+const V=3;
 function wsOpen(){
   const ws=NET.ws=new WebSocket(`${RELAY}/r/${NET.code}?role=${NET.role}&who=${NET.who}&v=${V}`);NET.peerOn=false;
   clearInterval(NET.hb);NET.hb=setInterval(()=>{if(ws.readyState===1)ws.send('ping')},15000);
@@ -1638,30 +1876,33 @@ async function answer(m){if(!m.sdp)return;
   try{const pc=mkPc();await pc.setRemoteDescription(m.sdp);await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);if(NET.pc===pc)wsSend({k:'_a',n:m.n,sdp:sdpOf(pc)})}catch(e){}}
 function guestIn(){if(G.duo&&!G.done){boats[1].left=false;sendInit();back()}else lobby()}
 function sendInit(){duoSend({k:'init',v:V,rid:G.rid,cfg:CFG,wb:G.wb,ph1:G.ph1,ph2:G.ph2,t:G.t,x:!!G.xOn})}
-function setBoats(){boats[0].name='Bleu';const o=boats[1],b=boats[1]=mk({...SPECS[1],player:1},1,o.x,o.y,o.h);b.net=1}
-function startDuo(){audio();tuOff();reset({cfg:{...cfgNow(),seq:'court'}});G.duo=G.host=true;G.rid=Math.random().toString(36).slice(2);G.log=[];setBoats();NET.snT=0;
-  sendInit();$('duo').classList.remove('on');G.paused=false;last=performance.now();toast('Tu es Bleu. L’autre joueur est Jaune')}
-function back(){const b=boats[1];if(b.player||b.fin||G.done)return;b.player=1;b.inp=0;b.auto=null;b.avoidT=b.luffT=-1e9;b.penGo=false;toast('Jaune a repris la barre')}
+function setBoats(){boats[0].name='Bleu';const o=boats[1],b=boats[1]=mk({...SPECS[1],player:1},1,o.x,o.y,o.h);b.net=1;if(mr())mrSet()}
+function startDuo(){audio();tuOff();const du=saved.duoM==='duel';if(du)NET.alt=!NET.alt;reset({cfg:du?{...duelCfg(),side:NET.alt?'bleu':'jaune'}:{...cfgNow(),seq:'court'}});G.duo=G.host=true;G.rid=Math.random().toString(36).slice(2);G.log=[];setBoats();NET.snT=0;
+  sendInit();$('duo').classList.remove('on');G.paused=false;last=performance.now();toast(`Tu es ${cn(P)}. L’autre joueur est ${boats[1].name}`)}
+function back(){const b=boats[1];if(b.player||b.fin||G.done)return;b.player=1;b.inp=0;b.auto=null;b.avoidT=b.luffT=-1e9;b.penGo=false;toast(`${b.name} a repris la barre`)}
 function fromGuest(m){
   if(m.k==='a'){NET.seen=-1e9;return} // il a quitté l'écran : l'ordinateur barre en attendant
   if(m.k==='p'){duoSend({k:'q',t:m.t});NET.rtt=num(m.r,80);if(!G.duo&&$('dGo').hidden)lobby()}
   if(!G.duo||G.done)return;const b=boats[1];
-  if(m.k==='bye'){b.left=true;b.player=0;toast('Jaune a quitté la régate : l’ordinateur prend sa barre');return}
+  if(m.k==='bye'){b.left=true;b.player=0;toast(`${b.name} a quitté la régate : l’ordinateur prend sa barre`);return}
   if(!b.left)back();
   if(m.k==='c')b.inp=Math.sign(num(m.c));
   else if(m.k==='v'&&b.player)virer(b);
+  else if(m.k==='y'&&mr())raiseY(b);
+  else if(m.k==='pn'&&mr())doPen(b);
   else if(m.k==='s'&&b.player&&CFG.spi!=='non'){b.spiOn=!!m.on;if(b.spiOn&&Math.abs(rel(b.h))<100)tell(b,'Le spi se hisse au portant : abats d’abord')}}
 function hostTick(now){
-  const b=boats[1];if(b.player&&!b.fin&&!alive()){b.player=0;b.inp=0;b.auto=null;toast('Jaune ne répond plus : l’ordinateur barre en attendant')}
+  const b=boats[1];if(b.player&&!b.fin&&!alive()){b.player=0;b.inp=0;b.auto=null;toast(`${b.name} ne répond plus : l’ordinateur barre en attendant`)}
   linkUI(alive()?NET.rtt:null);
   const d=direct(),ch=d?NET.st:relayed()?NET.ws:null;
   if(ch&&now-NET.snT>=(d?60:90)){NET.snT=now;if(ch.bufferedAmount<6000)try{ch.send(JSON.stringify(snapAll()))}catch(e){}}
   // fini quand les deux joueurs sont arrivés, ou deux minutes après le premier
+  if(mr())return; // un duel s'arrête à la première arrivée
   if(!G.done&&P.fin!=null&&(b.fin!=null||!b.player)||(b.fin!=null&&G.t-b.fin>120)||(P.fin!=null&&G.t-P.fin>120))finish()}
 function snapAll(){return{k:'st',i:NET.sn=(NET.sn||0)+1,t:r2(G.t),g:[r2(G.gx),r2(G.gy)],h:boats[1].hint&&!boats[1].fin?boats[1].hint:0,
-  b:boats.map(b=>[r2(b.x),r2(b.y),r2(b.h),r2(b.v),b.tack==='S'?1:0,b.tacking?1:0,b.pen,Math.round(b.penAcc),b.started?1:0,b.ocs?1:0,b.leg,r2(b.spi||0),b.spiOn?1:0,b.fin==null?null:r2(b.fin),r2(b.sh||0),b.shBy?b.shBy.id:-1,r2(b.gu||0),r2(b.lastTackT),b.pens,b.st==null?null:r2(b.st),b.bubble&&G.t<b.bubble.until?b.bubble.txt:0])}}
+  b:boats.map(b=>[r2(b.x),r2(b.y),r2(b.h),r2(b.v),b.tack==='S'?1:0,b.tacking?1:0,b.pen,Math.round(b.penAcc),b.started?1:0,b.ocs?1:0,b.leg,r2(b.spi||0),b.spiOn?1:0,b.fin==null?null:r2(b.fin),r2(b.sh||0),b.shBy?b.shBy.id:-1,r2(b.gu||0),r2(b.lastTackT),b.pens,b.st==null?null:r2(b.st),b.bubble&&G.t<b.bubble.until?b.bubble.txt:0,b.mp|0,b.entered|0,b.finBack|0,b.tkp?1:0])}}
 function duoFin(b){tell(b,boats.some(o=>o!==b&&o.player&&!o.fin)?'Arrivé ! On attend l’autre joueur':'Arrivé !');if(b===P)horn(.5);else duoSend({k:'horn'})}
-function duoEnd(){duoDrop();duoSend({k:'end',b:boats.map(b=>({fin:b.fin,dsq:b.dsq,pens:b.pens,lt:b.lt||[],st:b.st??null,nt:b.nt||0,oc:!!b.wasOcs}))})}
+function duoEnd(){duoDrop();duoSend({k:'end',w:G.win,y:G.why,b:boats.map(b=>({fin:b.fin,dsq:b.dsq,pens:b.pens,lt:b.lt||[],st:b.st??null,nt:b.nt||0,oc:!!b.wasOcs,pd:b.penD||0}))})}
 /* côté invité */
 function join(c){NET.role='guest';NET.code=c;lobby();dst('Recherche de la régate…');wsOpen()}
 async function call(){const n=++NET.try;try{const pc=mkPc();await pc.setLocalDescription(await pc.createOffer());await gathered(pc);if(n===NET.try&&NET.pc===pc)wsSend({k:'_o',n,sdp:sdpOf(pc)})}catch(e){}}
@@ -1695,20 +1936,22 @@ function fromHost(m){
   else if(m.k==='toast'){if(['ok','ding','bad','thud'].includes(m.s))sfx(m.s);toast(String(m.t).slice(0,200))}
   else if(m.k==='go'){G.sig.go=1;horn(.8);onGo((m.oc||[]).filter(i=>boats[i]))}
   else if(m.k==='inc'){if(R[m.rule]&&boats[m.f]&&(m.m||boats[m.o]))onInc(m)}
+  else if(m.k==='ump'){const e=m.e;if(mr()&&e&&typeof e==='object'&&boats[e.b]&&'YGPNBCX'.includes(e.s)&&(e.rule==null||R[e.rule])&&(e.o==null||boats[e.o]&&boats[e.f]))onUmp(e)}
   else if(m.k==='horn')horn(.5);
   else if(m.k==='bye'){lobby();dst('L’autre joueur a quitté la régate.')}
-  else if(m.k==='end'&&!G.done){const f=v=>v==null?null:num(v,null);(m.b||[]).forEach((q,i)=>{const b=boats[i];if(b)Object.assign(b,{fin:f(q.fin),dsq:!!q.dsq,pens:num(q.pens)|0,lt:Array.isArray(q.lt)?q.lt.map(f):[],st:q.st==null?undefined:num(q.st),nt:num(q.nt)|0,wasOcs:!!q.oc})});G.done=true;showRow(null);showEnd()}}
-function cleanCfg(c){const o={...CFG0},ok={top:['simple','offset'],bot:['mark','gate','pin'],len:['court','moyen','long'],wind:['stable','osc'],gust:['oui','non'],arrow:['oui','non'],line:['equerre','biais'],lvl:['debutant','club','expert'],n:['4','6','8'],spi:['oui','non'],fin:['ligne','bleue'],pen:['1','2']};
-  for(const k in ok)if(ok[k].includes(c?.[k]))o[k]=c[k];o.laps=Math.max(1,Math.min(3,num(c?.laps,2)|0));o.arrow=cfgNow().arrow;return o}
+  else if(m.k==='end'&&!G.done){const f=v=>v==null?null:num(v,null);(m.b||[]).forEach((q,i)=>{const b=boats[i];if(b)Object.assign(b,{fin:f(q.fin),dsq:!!q.dsq,pens:num(q.pens)|0,lt:Array.isArray(q.lt)?q.lt.map(f):[],st:q.st==null?undefined:num(q.st),nt:num(q.nt)|0,wasOcs:!!q.oc,penD:num(q.pd)|0})});if(mr()){if(!boats[m.w])return;G.win=m.w;G.why=String(m.y);horn(.5)}G.done=true;showRow(null);showEnd()}}
+function cleanCfg(c){const o={...CFG0},ok={top:['simple','offset'],bot:['mark','gate','pin'],len:['court','moyen','long'],wind:['stable','osc'],gust:['oui','non'],arrow:['oui','non'],line:['equerre','biais'],lvl:['debutant','club','expert'],n:['2','4','6','8'],duel:['oui','non'],side:['bleu','jaune'],seq:['court','complet'],spi:['oui','non'],fin:['ligne','bleue'],pen:['1','2']};
+  for(const k in ok)if(ok[k].includes(c?.[k]))o[k]=c[k];o.laps=Math.max(1,Math.min(3,num(c?.laps,2)|0));o.arrow=cfgNow().arrow;o.hint=duelCfg().hint;if(o.duel==='oui')o.n='2';return o}
 function guestInit(m){
   if(G.duo&&G.rid===m.rid){NET.lastI=-1;NET.dh=[];return} // simple reprise après une coupure
   tuOff();for(const id of['end','card','rules','intro'])$(id).classList.remove('on');
   reset({cfg:cleanCfg(m.cfg),wb:num(m.wb)});Object.assign(G,{duo:true,host:false,rid:String(m.rid),log:[],ph1:num(m.ph1),ph2:num(m.ph2),t:num(m.t,-60),xOn:!!m.x});setBoats();P=boats[1];P.net=0;cam={x:P.x,y:P.y};
+  if(mr()&&G.t>mrT()[0]-2)G.sig={mw:1};
   if(G.t>-50)G.sig={warn:1,prep:1,one:1,bh:1,ten:G.t>-10,go:G.t>=0,ba:G.t>7};
-  NET.snap=null;NET.lastI=-1;NET.dh=[];NET.sentC=0;NET.seen=performance.now();$('duo').classList.remove('on');G.paused=false;last=performance.now();toast('Tu es Jaune. L’autre joueur est Bleu')}
+  NET.snap=null;NET.lastI=-1;NET.dh=[];NET.sentC=0;NET.seen=performance.now();$('duo').classList.remove('on');G.paused=false;last=performance.now();toast(`Tu es ${cn(P)}. L’autre joueur est ${boats[0].name}`)}
 function applySnap(m){const now=m.at;G.gx=num(m.g?.[0]);G.gy=num(m.g?.[1]);
   m.b.forEach((a,i)=>{const b=boats[i],n=j=>num(a[j]);b.s={x:n(0),y:n(1),h:n(2)};b.v=n(3);b.tack=a[4]?'S':'P';b.tacking=!!a[5];b.pen=n(6);b.penAcc=n(7);b.started=!!a[8];b.ocs=!!a[9];b.leg=Math.max(0,Math.min(LEGS.length,n(10)|0));b.spi=n(11);
-    if(b!==P||!(now<b.spiHold))b.spiOn=!!a[12];b.fin=a[13]==null?null:n(13);b.sh=n(14);b.shBy=boats[a[15]]||null;b.gu=n(16);b.lastTackT=n(17);b.pens=n(18);b.st=a[19]==null?undefined:n(19);b.bubble=a[20]?{txt:String(a[20]).slice(0,40),until:G.t+.5}:null});
+    if(b!==P||!(now<b.spiHold))b.spiOn=!!a[12];b.fin=a[13]==null?null:n(13);b.sh=n(14);b.shBy=boats[a[15]]||null;b.gu=n(16);b.lastTackT=n(17);b.pens=n(18);b.st=a[19]==null?undefined:n(19);b.bubble=a[20]?{txt:String(a[20]).slice(0,40),until:G.t+.5}:null;b.mp=Math.max(0,Math.min(2,n(21)|0));b.entered=n(22);b.finBack=n(23);b.tkp=a[24]?{}:null});
   showRow(Array.isArray(m.h)?[m.h[0],String(m.h[1]).slice(0,200)]:null)}
 function guestStep(dt,now){
   const m=NET.snap,age=m?Math.min(.6,(now-m.at)/1000):0,quiet=now-(m?m.at:NET.seen)>1500,mute=quiet||now-NET.seen>2000;
@@ -1725,28 +1968,31 @@ function guestStep(dt,now){
     b.x+=hx*dt;b.y+=hy*dt;b.x+=(tx-b.x)*q;b.y+=(ty-b.y)*q;b.ra=rel(b.h)}
   trail(dt)}
 /* des deux côtés */
-function linkUI(ms,wait){const t=ms==null?(wait?'L’autre joueur s’est absenté, la course attend':NET.role==='host'?'Jaune déconnecté':'Liaison coupée, on réessaie…'):`${direct()?'Liaison directe':'Relais'} ${Math.round(ms/10)*10} ms`,e=$('lk');e.hidden=false;if(e.textContent!==t){e.textContent=t;e.className='pill'+(ms==null?' bad':'')}}
+function linkUI(ms,wait){const t=ms==null?(wait?'L’autre joueur s’est absenté, la course attend':NET.role==='host'?`${boats[1].name} déconnecté`:'Liaison coupée, on réessaie…'):`${direct()?'Liaison directe':'Relais'} ${Math.round(ms/10)*10} ms`,e=$('lk');e.hidden=false;if(e.textContent!==t){e.textContent=t;e.className='pill'+(ms==null?' bad':'')}}
 function onGo(ids){const oc=ids.map(i=>boats[i]);
-  if(!oc.length){toast('Départ ! Pavillon de classe amené');return}
-  G.xOn=true;horn(.6,1.1);learn('29');toast(oc.includes(P)?'Rappel ! Tu étais au-dessus de la ligne : repasse dessous, puis coupe-la à nouveau':'Pavillon X : rappel individuel pour '+oc.map(b=>b.name).join(', '))}
+  if(!oc.length){toast(mr()?'Départ !':'Départ ! Pavillon de classe amené');return}
+  G.xOn=true;horn(.6,1.1);learn('29');if(mr()){toast(oc.includes(P)?'Rappel ! Tu étais au-dessus de la ligne : repasse dessous, puis recoupe-la':`Rappel : ${oc[0].name} doit repasser sous la ligne`);return}toast(oc.includes(P)?'Rappel ! Tu étais au-dessus de la ligne : repasse dessous, puis coupe-la à nouveau':'Pavillon X : rappel individuel pour '+oc.map(b=>b.name).join(', '))}
 function onInc(e){const f=boats[e.f],me=f===P;G.log.push(e);learn(e.rule,'44');sfx(e.m?'tock':e.kind==='contact'?'thud':'bad');
   toast(e.m?'Marque touchée : fais un tour (règle 31)':me?`Règle ${e.rule}, ${R[e.rule][0].toLowerCase()} : tu es en faute, fais ${p2T()}`:`Règle ${e.rule}, ${R[e.rule][0].toLowerCase()} : ${f.name} est en faute`)}
-function duoLog(){const l=G.duo?G.log:[];$('dlog').hidden=!l.length;if(!l.length)return;
-  $('dlist').replaceChildren(...l.map(e=>{const li=document.createElement('li'),b=document.createElement('button'),f=boats[e.f],n=document.createElement('span'),t=document.createElement('span'),x=document.createElement('b');n.className='num s';n.textContent=e.rule;x.textContent=R[e.rule][0];t.append(x,e.m?'Tu as touché une marque':f===P?`Ta faute, face à ${boats[e.o].name}`:`Faute de ${f.name}`);b.append(n,t);b.onclick=()=>duoCard(e);li.append(b);return li}))}
-function duoCard(e){const f=boats[e.f],o=boats[e.o],ps=(Array.isArray(e.pos)?e.pos:[]).slice(0,2).map(a=>a.slice(0,3).map(q=>({x:num(q.x),y:num(q.y),h:num(q.h),tack:q.tack==='S'?'S':'P',wd:num(q.wd)})));if(!ps.length||ps.some(a=>a.length<3))return;
-  if(e.m)openCard('31',R['31'][0],`Tu as touché ${String(e.m).slice(0,60)}.`,R['31'][1],'La pénalité était d’un tour (règle 44.2).',true,{wd:num(e.wd),boats:[{b:f,pos:ps[0]}]});
-  else{const tf=f.tack,to=o.tack;f.tack=ps[0][2].tack;o.tack=ps[1][2].tack;const sit=incSit(f,o,e.rule,e.kind,e.x?.[0],e.x?.[1]);f.tack=tf;o.tack=to;
-    openCard(e.rule,R[e.rule][0],sit,R[e.rule][1],f===P?`Tu étais en faute. La pénalité était de ${p2T()} (règle 44.2).`:`${f.name} était en faute.`,f===P,{wd:num(e.wd),boats:[{b:f,pos:ps[0]},{b:o,pos:ps[1]}],bubble:{b:1,i:1,txt:HAIL[e.rule]||'Attention !'},contact:e.kind==='contact'})}
+function duoLog(){const l=G.duo||mr()?G.log:[];$('dlog').querySelector('h3').textContent=mr()?'Les décisions des arbitres':'Les fautes de la course';$('dlog').hidden=!l.length;if(!l.length)return;
+  $('dlist').replaceChildren(...l.map(e=>{const li=document.createElement('li'),b=document.createElement('button'),f=boats[e.f??e.b],n=document.createElement('span'),t=document.createElement('span'),x=document.createElement('b');n.className='num s';n.textContent=e.rule;x.textContent=R[e.rule][0];t.append(x,mr()?(e.s==='N'?`Faute ${f===P?'de toi':'de '+f.name}, non réclamée`:f===P?'Tu as été pénalisé':`${f.name} a été pénalisé`):e.m?'Tu as touché une marque':f===P?`Ta faute, face à ${boats[e.o].name}`:`Faute de ${f.name}`);b.append(n,t);b.onclick=()=>duoCard(e);li.append(b);return li}))}
+function duoCard(e){const f=boats[e.f??e.b],o=boats[e.o],ps=(Array.isArray(e.pos)?e.pos:[]).slice(0,2).map(a=>a.slice(0,3).map(q=>({x:num(q.x),y:num(q.y),h:num(q.h),tack:q.tack==='S'?'S':'P',wd:num(q.wd)})));if(!ps.length||ps.some(a=>a.length<3))return;
+  if(mr()&&e.o==null)openCard(e.rule,R[e.rule][0],e.m?`${f===P?'Tu as':f.name+' a'} touché ${String(e.m).slice(0,60)}.`:e.rule==='C4'?`${f===P?'Tu n’es pas entré':f.name+' n’est pas entré'} dans la zone de départ comme il faut.`:`${f===P?'Tu n’as':f.name+' n’a'} pas fait assez vite une de ses deux pénalités.`,rTxt(e.rule),mrVer(e),f===P,{wd:num(e.wd),boats:[{b:f,pos:ps[0]}]});
+  else if(e.m)openCard('31',R['31'][0],`Tu as touché ${String(e.m).slice(0,60)}.`,R['31'][1],'La pénalité était d’un tour (règle 44.2).',true,{wd:num(e.wd),boats:[{b:f,pos:ps[0]}]});
+  else{const tf=f.tack,to=o.tack;f.tack=ps[0][2].tack;o.tack=ps[1][2].tack;const sit=incSit(f,o,e.rule,e.kind,e.x?.[0],e.x?.[1],e.x?.[2]);f.tack=tf;o.tack=to;
+    openCard(e.rule,R[e.rule][0],sit,rTxt(e.rule),mr()?mrVer(e):f===P?`Tu étais en faute. La pénalité était de ${p2T()} (règle 44.2).`:`${f.name} était en faute.`,f===P,{wd:num(e.wd),boats:[{b:f,pos:ps[0]},{b:o,pos:ps[1]}],bubble:{b:1,i:1,txt:HAIL[e.rule]||'Attention !'},contact:e.kind==='contact'})}
   $('cok').textContent='Retour au bilan'}
 function lobby(){duoDrop(); // le salon : avant la course, et entre deux courses
   if(G.duo){for(const id of['end','card','rules'])$(id).classList.remove('on');reset()}
   $('lk').hidden=true;$('intro').classList.remove('on');$('duo').classList.add('on');const h=NET.role==='host',ok=h&&alive();
   $('d0').hidden=!!NET.role;$('d1').hidden=!NET.role;$('dBig').textContent=h?NET.code:'';$('dShare').hidden=!h||ok;$('dGo').hidden=!ok;
+  $('dmode').hidden=!h;for(const b of $('dmode').children){const q=(b.dataset.d==='duel')===(saved.duoM==='duel');b.classList.toggle('on',q);b.setAttribute('aria-pressed',q)}$('dWhat').hidden=!h;$('dWhat').textContent=saved.duoM==='duel'?'Rien que vous deux, avec les arbitres et le pavillon Y. Vous changez de couleur à chaque match. Les réglages sont ceux de la page « Match racing ».':'Vous deux et des concurrents, sur le parcours réglé dans « Course simple ».';
   $('dTxt').textContent=h?(ok?'':'Donne ce code à l’autre joueur, ou envoie-lui le lien. Garde cette page ouverte.'):`Régate ${NET.code}`;
   if(h)dst(ok?'L’autre joueur est là.':NET.ws?.readyState===1?'En attente de l’autre joueur…':'Connexion…');else if(NET.on)dst('Connecté ! L’autre joueur va donner le départ.')}
 // l'adresse garde ?duo : si l'iPhone recharge la page, on revient au salon et non au menu
 function duoUrl(){if(!DUO)try{history.replaceState(null,'','?duo')}catch(e){}}
 $('duoBtn').addEventListener('click',()=>{duoUrl();lobby();$('duo').querySelector('.panel').scrollTop=0});
+$('dmode').addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.d;if(!d)return;saved.duoM=d;save();lobby()});
 $('dNew').addEventListener('click',()=>{audio();create()});
 $('dJoin').addEventListener('click',()=>{const c=$('dCode').value.trim().toUpperCase();audio();if(!/^[A-Z]{4}$/.test(c)){$('dCode').focus();return}$('dCode').blur();join(c)});
 $('dGo').addEventListener('click',()=>{if(alive())startDuo();else lobby()});
