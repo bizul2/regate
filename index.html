@@ -794,9 +794,9 @@ function contact(){ // deux fois par seconde : qui est au contact, et à quelle 
   const back=ai.slice().sort((a,b)=>a.tg-b.tg);
   back.forEach((b,i)=>{const h=b.hunt||ref,g=b.tg-h.tg,last=LEGS[b.leg]?.t==='fin';
     // derrière : il revient jusqu'au contact, sans plus ; très loin devant : il lève un peu le pied
-    const slot=b.hunt?0:1.5+i;let k=g>slot?Math.min(1.12-b.sk,(g-slot)*.06):g<-2?Math.max(-.09,(g+2)*.018):0;
+    const soft=mr()&&CFG.lvl!=='debutant'?.2:1,slot=b.hunt?0:1.5+i;let k=g>slot?Math.min(1.12-b.sk,(g-slot)*.06):g<-2?Math.max(-.09,(g+2)*.018):0;
     if(b.hunt&&!last&&g<-.7)k=Math.max(-.1,(g+.7)*.04);
-    b.pace=1+k*ag})}
+    b.pace=1+(k<0?k*soft:k)*ag})} // en match racing, il ne lève presque plus le pied quand il mène
 // a sur l'amure s couperait-il la route de h ? temps et distance au croisement
 const meet=(a,s,h)=>cpa(a,absH(s*(a.ch||44)),VREF*(a.sk||1),h);
 function huntBeat(b,p,cur,since){ // au près : aller croiser, tribord amures si possible
@@ -1340,7 +1340,7 @@ function mrSet(){ // Bleu attend côté bouée, Jaune côté comité (C4.1)
   const sw=CFG.side==='jaune',ev={debutant:7,club:5.5,expert:4.5}[CFG.lvl];
   boats.forEach((b,i)=>{const blue=(i===0)!==sw;b.col=blue?'blue':'yel';b.pale=blue?'pblue':'pyel';b.name=i===0&&!G.duo?'Toi':blue?'Bleu':'Jaune';
     Object.assign(b,blue?{x:-72,y:-12,h:100}:{x:78,y:-17,h:-100});b.ra=b.h;b.tack=b.h>=0?'P':'S';b.px=b.pbx=b.x;b.py=b.pby=b.epy=b.y;
-    Object.assign(b,{mp:0,penD:0,entered:0,inX:0,finBack:0,crossT:null,tkp:null,tkGo:0,tkd:null,wp:0,yT:-1e9,p2T:null,run:0,ev,goR:{debutant:2.5,club:1,expert:.3}[CFG.lvl]+Math.random()*1.4,...(!b.player&&CFG.lvl==='debutant'?{sk:.93}:{}),tr:null,mg:b.gybeT,mt:false,lane:32+Math.random()*14});
+    Object.assign(b,{mp:0,penD:0,entered:0,inX:0,finBack:0,crossT:null,tkp:null,tkGo:0,tkd:null,wp:0,yT:-1e9,p2T:null,run:0,ev,goR:{debutant:2.5,club:.3,expert:.1}[CFG.lvl]+Math.random()*{debutant:1.4,club:.7,expert:.3}[CFG.lvl],...(b.player?{}:{sk:{debutant:.93,club:.985,expert:1.045}[CFG.lvl]}),tr:null,mg:b.gybeT,mt:false,lane:32+Math.random()*14});
     const q=i&&!G.duo&&TNB[CFG.foe];if(q){b.tr=q;b.name=q.n;b.sk=q.sk;if(q.hd)b.hd=q.hd;if(q.ev)b.ev=q.ev;if(q.goR!=null)b.goR=q.goR+Math.random()*.6}})}
 const legUp=b=>{const l=LEGS[b.leg];return!!l&&(l.t==='top'||l.t==='off')};
 const inRound=b=>[b.leg-1,b.leg].some(i=>LEGS[i]&&LEGS[i].t!=='fin'&&legMarks(LEGS[i]).some(m=>inZoneOf(b,m))); // C7.3(b)
@@ -1421,9 +1421,9 @@ function mrPre(b){
   const h=foe(b),s=b.col==='blue'?-1:1,p=mrT()[0],d=dist(b,h);
   if(!b.entered&&!b.inX){if(G.t<p)return s<0?100:-100;return aim(b,Math.abs(b.x)>27?{x:s*21,y:s<0?-6:-10}:{x:s*8,y:16})}
   if(b.y<3&&!b.run)return aim(b,{x:b.x*.5,y:16});
-  if(b.run||CFG.lvl==='debutant'||b.tr?.pre===0)return null;const tl=(b.tr?.tail||2.1)*L;
+  if(CFG.lvl==='debutant')return null;if(b.tr?.pre===0)return G.t>-30?mrGo(b,h):null;if(b.run)return mrGo(b,h);const tl=(b.tr?.tail||2.1)*L;
   const[dx,dy]=FW(absH(-(b.ch||44))),H={x:b.tx-dx*28,y:-dy*28};
-  if(-G.t<dist(b,H)/4+13+b.goR){b.run=1;b.tx=Math.max(-24,Math.min(22,h.x+(h.x>0?-1:1)*2.6*L));return null}
+  if(-G.t<dist(b,H)/4+13+b.goR){b.run=1;b.tx=Math.max(-24,Math.min(22,h.x+(h.x>0?-1:1)*2.6*L));return mrGo(b,h)}
   if(d<1.7*L&&!b.tacking){const v=n180(Math.atan2(b.x-h.x,-(b.y-h.y))/D-G.wd);return Math.abs(v)<50?(v>=0?60:-60):v} // trop près : on se dégage avant de revenir
   const f=fwd(h),al=(b.x-h.x)*f[0]+(b.y-h.y)*f[1],row=rights(b,h,pairOf(b,h)).row===b;let q;
   if(al<0)q={x:h.x-f[0]*tl,y:h.y-f[1]*tl}; // derrière lui : on reste dans son tableau arrière, il ne peut plus virer
@@ -1432,6 +1432,21 @@ function mrPre(b){
   q.x=Math.max(-48,Math.min(48,q.x));q.y=Math.max(9,Math.min(58,q.y));
   if(row&&d<4*L&&!(G.t-(b.taunt??-1e9)<14)){b.taunt=G.t;say(b,'Je te tiens !')}
   return aim(b,q)}
+/* le départ lui-même : prendre la place juste sous le vent de l'autre, et couper la ligne lancé, au signal */
+function mrGo(b,h){
+  if(b.player&&!b.sharp)return null;
+  const ch=b.ch||44,[dx,dy]=FW(absH(-ch)),V=polar(ch)*SPD*(b.sk||1)*(1+.3*(b.gu||0))*(1-.25*(b.sh||0)),left=-G.t;
+  const run=(b.y+dy*L/2)/-dy;let arr=0;for(let v=b.v,q=0;q<run&&arr<60;arr+=.1){v+=(V-v)*.1/2.2;q+=v*.1} // étrave sur la ligne, relance comprise
+  const px=b.x-Math.max(0,run)*dx/dy; // où il couperait la ligne tribord amures
+  if(b.go&&px<pin.x+5&&left>arr+4)b.go=0; // il ne passe pas la bouée : il se replace
+  if(!b.go){
+    if(h.y>0&&h.y<50){const hx=h.x-h.y*dx/dy,lee=hx-1.5*L;b.tx=Math.max(pin.x+13,Math.min(cb.x-7,lee>pin.x+13?lee:hx+1.8*L))}
+    const H={x:b.tx-dx*26,y:-dy*26};
+    if(left>arr+4.5+b.goR){if(b.x-H.x>7)b.dir=-1;else if(b.x-H.x<-7)b.dir=1;b.dir||=1;return b.dir*Math.max(60,Math.min(120,90-(b.y-H.y)*2))}
+    b.go=1}
+  if(px<pin.x+3)b.gp=1;else if(px>pin.x+8)b.gp=0;const s=b.gp&&b.x<cb.x-14?1:-1;
+  if(b.y<3.5&&left>1.2)return s*20;
+  return s*(arr<left+b.goR?33:ch)}
 /* signaux et annonces, des deux côtés */
 function mrSig(){const s=G.sig,t=G.t,[p,e]=mrT(),first=(k,at)=>t>=at&&!s[k]&&(s[k]=1)&&t<at+3;
   if(first('mw',p-7))toast(P.col==='blue'?'Match racing : tu es Bleu. Attends dehors, côté bouée':'Match racing : tu es Jaune. Attends dehors, côté comité');
