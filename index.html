@@ -584,6 +584,19 @@ function hintFor(me,{d,o,r,c,pr}){
   return['ok',d>2.5*L?`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route`:`Prioritaire sur ${o.name} (règle ${r.rule}). Garde ta route, ou change-la en lui laissant la place (règle 16)`];
 }
 function showRow(h){const el=$('row');if(!h){el.style.display='none';return}el.className='pill '+(h[0]==='bad'?'bad':'ok');el.textContent=h[1];el.style.display='block'}
+/* « ça passait ou pas ? » : quand un bateau évite un joueur, on prolonge la route qu'il aurait suivie sans bouger.
+   Il n'y a faute que si les coques se seraient touchées */
+function setGhost(pr,f,o,rule,kind,ok=true){if(!pr.gh)pr.gh={x:o.x,y:o.y,h:o.h,v:o.v,t:G.t,f:f.id,rule,kind,ok,ft:f.tack,ot:o.tack}}
+function ghost(a,b,pr,dt){
+  const g=pr.gh,f=a.id===g.f?a:b,o=f===a?b:a,[fx,fy]=fwd(g);
+  if(pr.cool>0){pr.gh=null;return} // contact réel entre-temps : déjà jugé
+  g.x+=fx*g.v*dt;g.y+=fy*g.v*dt;
+  if(touch(g,f)&&!g.ok){pr.gh=null;return}
+  if(touch(g,f)){ // le schéma montre l'autre là où il aurait été
+    const k={x:o.x,y:o.y,h:o.h,tack:o.tack},ft=f.tack;pr.gh=null;pr.forced=true;pr.cool=6;
+    Object.assign(o,{x:g.x,y:g.y,h:g.h,tack:g.ot});f.tack=g.ft;incident(f,o,g.rule,g.kind);Object.assign(o,k);f.tack=ft}
+  else if(G.t-g.t>2.5){pr.gh=null;if(!pr.passed&&!G.ff){pr.passed=true;tell(f,`De justesse avec ${o.name}, mais ça passait : pas de faute`)}}
+}
 function interactions(dt){
   const act=boats.filter(b=>!b.fin);
   if(!G.ff){$('row').style.display='none'}
@@ -591,7 +604,7 @@ function interactions(dt){
   for(let i=0;i<act.length;i++)for(let j=i+1;j<act.length;j++){
     const a=act[i],b=act[j],pr=pairOf(a,b),d=dist(a,b);
     pr.cool=Math.max(0,pr.cool-dt);
-    if(d>8*L){pr.near=false;pr.hailed=false;pr.okd=false;pr.forced=false;roomEnd(pr);pr.keepId=null;pr.astern=null;pr.ovT=null;continue}
+    if(d>8*L){pr.near=false;pr.hailed=false;pr.okd=false;pr.forced=false;pr.gh=null;pr.passed=false;roomEnd(pr);pr.keepId=null;pr.astern=null;pr.ovT=null;continue}
     if(!pr.near){pr.near=true;pr.ignore=(a.player||b.player)&&(G.sc?!!(a.forceIgn||b.forceIgn):Math.random()<(LVL[CFG.lvl]||LVL.club).ign)}
     // engagement : depuis quand, et qui venait de derrière
     const same=a.tack===b.tack,geo=overlapped(a,b),ov=same&&geo;
@@ -628,7 +641,8 @@ function interactions(dt){
     }
     const c16=pr.c16&&pr.c16.id===rw.id&&G.t-pr.c16.t<3&&Math.abs(n180(kc.h-pr.c16.kh))<25?pr.c16:null,wasClear=!!c16;
     // 16.2 : au près, tribord ne doit pas abattre sur un bâbord qui passe déjà derrière lui
-    if(c16?.bear&&rw.player&&live&&pr.cool<=0&&c.d<2.4&&c.t<1.6&&d<3*L){pr.cool=6;incident(rw,kc,'16','bear')}
+    if(c16?.bear&&rw.player&&live&&pr.cool<=0&&c.d<2.4&&c.t<1.6&&d<3*L)setGhost(pr,rw,kc,'16','bear')
+    if(pr.gh)ghost(a,b,pr,dt);
     // keep-clear AI avoids
     if(!kc.player&&!kc.penGo&&!(pr.ignore&&rw.player)&&c.t<4.5&&c.d<(kc.ev||8)-(kc.hunt===rw?1.2:0)&&d<6*L){
       kc.avoid=evade(kc,rw);kc.avoidT=G.t+.8;
@@ -637,8 +651,9 @@ function interactions(dt){
     // right-of-way AI: hail, then last-moment avoid (rule 14)
     if(!rw.player&&c.t<4&&c.d<7&&d<4*L&&!pr.hailed&&kc.player){pr.hailed=true;say(rw,HAIL[r.rule]||'Attention !')}
     if(!rw.player&&rw.pen<=0&&c.t<1.3&&c.d<2.8&&d<3*L){
-      rw.avoid=evade(rw,kc);rw.avoidT=G.t+1;
-      if(kc.player&&!pr.forced&&pr.cool<=0&&live&&!fresh&&!wasClear&&above<=8){pr.forced=true;pr.cool=6;incident(kc,rw,r.rule,'forced')}
+      if(!(G.t<rw.rwT)){rw.avoid=evade(rw,kc);rw.rwT=G.t+.6} // une esquive franche, sans zigzag
+      rw.avoidT=G.t+1;
+      if(kc.player&&pr.cool<=0&&live)setGhost(pr,kc,rw,r.rule,'forced',!pr.forced&&!fresh&&!wasClear&&above<=8)
     }
     // player hint
     for(const me of[a,b])if(me.player&&d<(nears[me.id]?.d??1e9))nears[me.id]={d,o:me===a?b:a,r,c,pr}
@@ -652,7 +667,9 @@ function interactions(dt){
       const other=fault===a?b:a;
       const px=b.x-a.x,py=b.y-a.y,m=Math.hypot(px,py)||1;a.x-=px/m*.7;a.y-=py/m*.7;b.x+=px/m*.7;b.y+=py/m*.7;a.v*=.4;b.v*=.4;
       fault.hitT=other.hitT=G.t;
-      if(G.t<-240&&!G.sc&&!G.tu){if(!G.ff)toast('Contact avant le signal préparatoire : pas encore en course, pas de pénalité')}
+      const g=pr.gh; // le prioritaire a esquivé vers toi alors que, sans bouger, il passait : personne n'est puni
+      if(g&&g.f===fault.id&&fault.player&&!touch(g,fault)&&!wouldTouch(fault,fault.h,g)){pr.gh=null;tell(fault,`Contact en s’évitant avec ${other.name} : sans son esquive, ça passait, pas de faute`)}
+      else if(G.t<-240&&!G.sc&&!G.tu){if(!G.ff)toast('Contact avant le signal préparatoire : pas encore en course, pas de pénalité')}
       else if((a.player||b.player)&&!G.ff)incident(fault,other,rule,'contact');
       else{givePen(fault,p2());if(!G.ff)toast(`Contact ${a.name}/${b.name} : ${fault.name} se pénalise (règle ${rule})`)}
     }
@@ -1011,7 +1028,7 @@ function incVer(fault,other,kind){
   if(fault===P&&G.tu)ver=`${other.name} était prioritaire : écarte-toi plus tôt, en abattant franchement pour passer derrière lui. On recommence l’étape.`;
   else if(fault===P&&G.sc)ver='Ce qu’il fallait faire : '+G.sc.obj;
   else if(fault===P&&kind==='luff')ver='Tu as lofé alors que la règle 17 te l’interdisait. Pénalité : fais '+p2T()+' (règle 44.2) avec le bouton « Tours ».';
-  else if(fault===P){ver=(kind==='push'?`${other.name} a touché la marque parce que tu ne lui as pas laissé la place : il est exonéré (règle 43.1). `:kind==='bear'?`${other.name} a dû changer de route aussitôt pour continuer à s’écarter. `:kind==='forced'?`${other.name} a dû changer de route pour t’éviter : tu ne t’es pas maintenu à l’écart. `:'Contact ! ')+'Pénalité : fais '+p2T()+' (règle 44.2) avec le bouton « Tours ».'}
+  else if(fault===P){ver=(kind==='push'?`${other.name} a touché la marque parce que tu ne lui as pas laissé la place : il est exonéré (règle 43.1). `:kind==='bear'?`${other.name} a dû changer de route aussitôt. Sans ça, vous vous touchiez : c’est la position 3 du schéma. `:kind==='forced'?`${other.name} a dû changer de route pour t’éviter. Sans ça, vous vous touchiez : c’est la position 3 du schéma. `:'Contact ! ')+'Pénalité : fais '+p2T()+' (règle 44.2) avec le bouton « Tours ».'}
   else ver=`${fault.name} est en faute et fait ${CFG.pen==='1'?'son tour':'ses deux tours'} (règle 44.2). ${kind==='push'?'Tu as touché la marque à cause de lui : tu es exonéré (règle 43.1).':'Tu devais quand même éviter le contact si possible (règle 14), mais sans dommage tu n’es pas pénalisé.'}`;
   return ver}
 function incident(fault,other,rule,kind){

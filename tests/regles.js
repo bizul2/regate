@@ -64,6 +64,22 @@ sweep('15/13 virement sous l’étrave',(x,y)=>[[20+x,-80+y,44],[28,-79,-44]],-4
 sweep('16.1 lof sur un bateau qui passait devant',(x,y)=>[[10,-80,-44],[-2+x,-86+y,44]],-8,['16','13']);
 sweep('16.2 abattée sur un bâbord qui passe derrière',(x,y)=>[[12,-85,-44],[-1+x,-82+y,58]],-85,['16']);
 sweep('15 empannage devant un autre',(x,y)=>[[12+x,-80+y,170],[2,-80,165]],-130,['15','16'],{leg:1});
+// passages serrés : un prioritaire qui évite n'est une faute que si les coques se seraient touchées
+function serre(name,mk2,range,opt,man){let nF=0,nP=0,bad=[];
+  const barre=(t,q)=>man?Math.max(-1,Math.min(1,n180(man(t,q)-boats[0].h)/6)):0;
+  for(const q of range){
+    set(mk2(q),opt);let hit=false; // témoin : l'autre garde sa route, sans arbitrage
+    for(let i=0;i<160&&!hit;i++){phys(boats[1],0,.05);phys(boats[0],barre(i*.05,q),.05);G.t+=.05;hit=touch(...boats)}
+    set(mk2(q),opt);
+    for(let i=0;i<160&&!inc.length;i++){interactions(.05);const o=boats[1];phys(o,G.t<o.avoidT?Math.max(-1,Math.min(1,n180(o.avoid-o.h)/12)):0,.05);phys(boats[0],barre(i*.05,q),.05);G.t+=.05}
+    const f=inc.some(i=>i[0]===0);hit?nF++:nP++;if(f!==hit)bad.push(q+(f?' puni à tort':' oublié'))}
+  T(`${name} (${nF} fautes, ${nP} passages)`,nF&&nP&&!bad.length?'ok':nF+'/'+nP+' '+bad.join(', '),'ok')}
+const R1=Array.from({length:49},(_,i)=>-12+i*.5);
+serre('serré : croisement au près, bâbord contre tribord',q=>[[0,-80,44],[26,-80+q,-44]],R1);
+serre('serré : au portant, bords opposés',q=>[[0,-80,165],[14,-80+q,-150]],R1,{leg:1});
+const R2=Array.from({length:51},(_,i)=>+(1+i*.1).toFixed(1));
+serre('serré : bâbord abat au dernier moment pour passer derrière',q=>[[0,-80,44],[26,-80,-44]],R2,{},(t,q)=>t<q?44:100);
+serre('serré : au vent, il lofe au dernier moment',q=>[[0,-85,-95],[0,-80,-95]],R2,{},(t,q)=>t<q?-110:-85);
 // pénalité au choix : deux tours (livre) ou un seul (instructions de course)
 for(const [v,want] of [['2',720],['1',360]]){const b=set([[0,-80,44],[60,-80,-44]],{cfg:{pen:v}});givePen(b[0],p2());T(`44.1 réglage ${v} tour(s)`,b[0].pen,want);
   let turned=0;for(let i=0;i<2000&&b[0].pen>0;i++){const h=b[0].h;phys(b[0],1,.05);turned+=Math.abs(n180(b[0].h-h))}T(`44.2 ${v} tour(s) effectué(s)`,Math.round(turned/360)+'/'+b[0].pen,v+'/0')}
